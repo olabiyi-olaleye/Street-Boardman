@@ -45,6 +45,7 @@ const Users = fromRole(admin, 'Users');
 const Ledger = fromRole(admin, 'Ledger');
 const AuditLogs = fromRole(admin, 'AuditLogs');
 const Security = fromRole(admin, 'Security');
+const PilotMetrics = fromRole(admin, 'PilotMetrics');
 
 export default function App() {
   const { t } = useTranslation('common');
@@ -87,6 +88,7 @@ export default function App() {
         <Route path="/admin/ledger" element={<ProtectedRoute role="ADMIN"><Ledger /></ProtectedRoute>} />
         <Route path="/admin/audit-logs" element={<ProtectedRoute role="ADMIN"><AuditLogs /></ProtectedRoute>} />
         <Route path="/admin/security" element={<ProtectedRoute role="ADMIN"><Security /></ProtectedRoute>} />
+        <Route path="/admin/pilot" element={<ProtectedRoute role="ADMIN"><PilotMetrics /></ProtectedRoute>} />
 
         <Route path="*" element={<Landing />} />
       </Routes>

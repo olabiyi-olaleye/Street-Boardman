@@ -5,6 +5,7 @@ const settingsService = require('../services/settingsService');
 const resultService = require('../services/resultService');
 const adjustmentService = require('../services/adjustmentService');
 const reportService = require('../services/reportService');
+const pilotMetricsService = require('../services/pilotMetricsService');
 const { STAFF_VISIBLE_USER_FIELDS } = require('../utils/userSelect');
 
 const listPendingBoardmen = asyncHandler(async (req, res) => {
@@ -77,6 +78,10 @@ const getReportSummary = asyncHandler(async (req, res) => {
   res.json({ report: await reportService.summary(req.query) });
 });
 
+const getPilotMetrics = asyncHandler(async (req, res) => {
+  res.json({ metrics: await pilotMetricsService.summary() });
+});
+
 const getSettings = asyncHandler(async (req, res) => {
   res.json({ settings: await settingsService.getAllSettings() });
 });
@@ -121,6 +126,7 @@ module.exports = {
   approveAdjustment,
   rejectAdjustment,
   getReportSummary,
+  getPilotMetrics,
   getSettings,
   updateSettings,
   getOverview,

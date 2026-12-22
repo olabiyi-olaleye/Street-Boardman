@@ -18,7 +18,8 @@
     "allCompetitions": "All Competitions",
     "financialLedger": "Financial Ledger",
     "auditLogs": "Audit Logs",
-    "accountSecurity": "Account Security"
+    "accountSecurity": "Account Security",
+    "pilotMetrics": "Pilot Metrics"
   },
   "boardmen": {
     "title": "Boardmen",
@@ -95,5 +96,36 @@
     "saving": "Saving...",
     "changePassword": "Change password",
     "passwordMismatch": "The new passwords do not match"
+  },
+  "pilot": {
+    "title": "Pilot Metrics",
+    "intro": "How far people get through the app. Counts only, from data the platform already keeps; staff accounts are not included.",
+    "ofPrevious": "{{share}}% of previous step",
+    "bettersTitle": "Betters",
+    "betters": {
+      "signedUp": "Signed up",
+      "deposited": "Added money",
+      "placedBet": "Placed a bet",
+      "placedRepeatBets": "Placed 2+ bets"
+    },
+    "boardmenTitle": "Boardmen",
+    "boardmen": {
+      "applied": "Applied",
+      "approved": "Approved",
+      "createdCompetition": "Created a competition",
+      "completedCompetition": "Completed a competition"
+    },
+    "activityTitle": "Activity",
+    "measure": "Measure",
+    "last7Days": "Last 7 days",
+    "last30Days": "Last 30 days",
+    "activity": {
+      "newBetters": "New Betters",
+      "newBoardmen": "New Boardmen",
+      "activeBetters": "Betters who bet",
+      "betsPlaced": "Bets placed",
+      "competitionsCreated": "Competitions created",
+      "disputesOpened": "Disputes opened"
+    }
   }
 }
