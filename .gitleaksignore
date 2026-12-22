@@ -1,0 +1,7 @@
+# Reviewed false positives, pinned by fingerprint (commit:file:rule:line) so a
+# real secret on any other line or commit still fails the scan.
+# s3Storage.test.js: an upload storage key (random UUID + .jpg), not an API key.
+930d8b90f88d1e6e3cc8251f11886598689d3351:tests/unit/s3Storage.test.js:generic-api-key:12
+# settlementReconciliation.test.js: an 18-character placeholder Paystack key used
+# only to put the mocked client in PRODUCTION mode; real keys are sk_test_ + 40 hex.
+7f702f3de8b6749c00157d279fa6e037b13c38a7:tests/integration/settlementReconciliation.test.js:stripe-access-token:29

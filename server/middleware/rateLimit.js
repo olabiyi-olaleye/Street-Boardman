@@ -30,6 +30,20 @@ const apiLimiter = rateLimit({
   message: { error: 'Too many requests, slow down.' },
 });
 
+// The Paystack webhook is mounted before apiLimiter (it needs the raw body),
+// and every call does an HMAC check. Paystack sends from a few fixed IPs, so
+// a plain per-IP cap could throttle real payments on a busy day; counting
+// only rejected calls limits forged-signature floods without ever touching
+// genuine webhooks.
+const webhookLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, slow down.' },
+});
+
 // Per signed-in user rather than per IP: these sit behind requireAuth, and
 // a user's own account is what's being protected (or, for KYC, what each
 // paid provider lookup is charged to).
@@ -80,4 +94,4 @@ const exportLimiter = perUserLimiter({
   message: 'You can download your data 3 times a day.',
 });
 
-module.exports = { exportLimiter, uploadLimiter, authLimiter, bettingLimiter, apiLimiter, kycLimiter, withdrawalLimiter, mfaManageLimiter };
+module.exports = { exportLimiter, uploadLimiter, authLimiter, bettingLimiter, apiLimiter, webhookLimiter, kycLimiter, withdrawalLimiter, mfaManageLimiter };

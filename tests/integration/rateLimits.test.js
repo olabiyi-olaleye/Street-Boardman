@@ -1,9 +1,12 @@
+const crypto = require('crypto');
 const request = require('supertest');
 const { generate: totpGenerate } = require('@otplib/totp');
 const app = require('../../server/app');
 const { resetDatabase, prisma } = require('../helpers/reset');
 const password = require('../../server/utils/password');
 const { base32Plugin, cryptoPlugin } = require('../../server/utils/totpPlugins');
+const env = require('../../server/config/env');
+const { webhookLimiter } = require('../../server/middleware/rateLimit');
 
 // Limits added after CodeQL flagged handlers that do authorization work
 // with no rate limit (PR #167).
@@ -82,5 +85,33 @@ describe('Disabling MFA', () => {
     expect(locked.status).toBe(429);
     expect(locked.body.error).toMatch(/Too many failed attempts/);
     expect((await prisma.user.findUnique({ where: { id: user.id } })).mfaEnabledAt).not.toBeNull();
+  });
+
+  // CodeQL js/missing-rate-limiting: the webhook sits before apiLimiter.
+  it('limits forged Paystack webhooks without ever limiting genuine ones', async () => {
+    const secret = 'rate-limit-webhook-secret';
+    const original = env.paystack.webhookSecret;
+    env.paystack.webhookSecret = secret;
+    for (const ip of ['::ffff:127.0.0.1', '127.0.0.1', '::1']) await webhookLimiter.resetKey(ip);
+    const send = (signature) => request(app)
+      .post('/api/deposits/paystack/webhook')
+      .set('Content-Type', 'application/json')
+      .set('x-paystack-signature', signature)
+      .send('{"event":"subscription.create","data":{}}');
+    const valid = crypto.createHmac('sha512', secret).update('{"event":"subscription.create","data":{}}').digest('hex');
+    try {
+      // Well past the cap: a busy day of real webhooks is never counted.
+      for (let i = 0; i < 40; i += 1) {
+        // eslint-disable-next-line no-await-in-loop
+        expect((await send(valid)).status).toBe(200);
+      }
+      for (let i = 0; i < 30; i += 1) {
+        // eslint-disable-next-line no-await-in-loop
+        expect((await send('forged')).status).toBe(401);
+      }
+      expect((await send('forged')).status).toBe(429);
+    } finally {
+      env.paystack.webhookSecret = original;
+    }
   });
 });

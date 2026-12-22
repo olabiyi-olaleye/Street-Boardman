@@ -9,7 +9,7 @@ const depositController = require('./controllers/depositController');
 const { errorHandler, notFound } = require('./middleware/errorHandler');
 const { requestId, httpLogger } = require('./middleware/requestLogger');
 const requireSameOrigin = require('./middleware/sameOrigin');
-const { apiLimiter } = require('./middleware/rateLimit');
+const { apiLimiter, webhookLimiter } = require('./middleware/rateLimit');
 
 const app = express();
 
@@ -55,6 +55,7 @@ app.use(cookieParser());
 // bypasses the normal JSON body parser entirely.
 app.post(
   '/api/deposits/paystack/webhook',
+  webhookLimiter,
   express.raw({ type: 'application/json' }),
   depositController.paystackWebhook
 );
