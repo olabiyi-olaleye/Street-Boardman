@@ -133,3 +133,18 @@ fields @timestamp, level, msg, @message | filter requestId = "<id from the error
 ```
 
 When one of these alarms actually fires, [`runbooks/ON_CALL.md`](runbooks/ON_CALL.md) has the severity, incident flow, and per-alarm notes this table doesn't cover.
+
+## Free demo from a PC (FEAT-063)
+
+While there is no hosting budget, the DEMO can run on any PC with Docker and be shared through a free Cloudflare quick tunnel: no account, no card, no router changes. It uses the same single-server stack as `docker-compose.oracle.yml` (fresh secrets, staff two-factor enforced, nginx bound to `127.0.0.1`, so the tunnel is the only way in).
+
+```bash
+ops/tunnel-demo.sh init    # once: secrets + demo logins in ~/streetboardman-demo (outside the repo)
+ops/tunnel-demo.sh start   # every time; prints the public link; keep the window open
+```
+
+Needs `cloudflared` on PATH (or in `~/streetboardman-demo`). Limits, which are fine for a small pilot and not beyond it:
+
+- The site is up only while the PC is awake, Docker is running and the `start` window is open.
+- The link is random and changes on every `start`; `start` updates `CLIENT_ORIGIN` to match. A brand-new link can take a few minutes to resolve.
+- Data lives in the `sbdemo` Docker volumes on that PC. It is seeded once (`~/streetboardman-demo/.seeded`), so restarts keep testers' data.
