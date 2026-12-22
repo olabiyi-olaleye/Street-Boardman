@@ -76,25 +76,24 @@ jobs:
           upload: never
           output: codeql-results
       - name: Fail on CodeQL findings
+        shell: node {0}
         run: |
-          node -e '
-            const fs = require("fs");
-            const files = fs.readdirSync("codeql-results").filter((f) => f.endsWith(".sarif"));
-            let count = 0;
-            for (const f of files) {
-              const sarif = JSON.parse(fs.readFileSync(`codeql-results/${f}`, "utf8"));
-              for (const run of sarif.runs) {
-                for (const r of run.results || []) {
-                  if ((r.suppressions || []).length) continue;
-                  const loc = r.locations?.[0]?.physicalLocation;
-                  console.log(`::error file=${loc?.artifactLocation?.uri},line=${loc?.region?.startLine}::${r.ruleId}: ${r.message.text}`);
-                  count++;
-                }
+          const fs = require('fs');
+          const files = fs.readdirSync('codeql-results').filter((f) => f.endsWith('.sarif'));
+          let count = 0;
+          for (const f of files) {
+            const sarif = JSON.parse(fs.readFileSync(`codeql-results/${f}`, 'utf8'));
+            for (const run of sarif.runs) {
+              for (const r of run.results || []) {
+                if ((r.suppressions || []).length) continue;
+                const loc = r.locations?.[0]?.physicalLocation;
+                console.log(`::error file=${loc?.artifactLocation?.uri},line=${loc?.region?.startLine}::${r.ruleId}: ${r.message.text}`);
+                count++;
               }
             }
-            console.log(`${count} CodeQL finding(s)`);
-            process.exit(count ? 1 : 0);
-          '
+          }
+          console.log(`${count} CodeQL finding(s)`);
+          process.exit(count ? 1 : 0);
       - uses: actions/upload-artifact@v7
         if: always()
         with:
