@@ -1,5 +1,6 @@
 // Scheduled sweeps (auto-confirm, payout retry, reconciliation) run in the
-// separate worker process (server/worker.js), not here — see TASK-022.
+// separate worker process (server/worker.js), not here — see TASK-022 —
+// unless RUN_JOBS_IN_API=true (single-service hosting, FEAT-065).
 //
 // Order matters: env loads .env (where SENTRY_DSN may live), and error
 // tracking must initialise before Express is required so the SDK can
@@ -16,6 +17,12 @@ const logger = require('./utils/logger');
 const server = app.listen(env.port, () => {
   logger.info({ port: env.port, appMode: env.appMode }, 'StreetBoardman API listening');
 });
+
+// Single-service mode only (FEAT-065); normally the worker runs these.
+if (env.singleService.runJobs) {
+  logger.info({ event: 'jobs_in_api' }, 'Running scheduled sweeps inside the API process');
+  require('./jobs').startAllJobs();
+}
 
 // Node as a container's PID 1 ignores SIGTERM unless handled, so without
 // this every deploy waits out the stop timeout and gets SIGKILLed with
