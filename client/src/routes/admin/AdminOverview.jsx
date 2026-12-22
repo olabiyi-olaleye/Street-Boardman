@@ -57,6 +57,7 @@ export default function AdminOverview() {
 
         <h2 className="mt-6">{t('overview.manage')}</h2>
         <Button asChild variant="secondary"><Link to="/admin/pilot">{t('overview.pilotMetrics')}</Link></Button>
+        <Button asChild variant="secondary"><Link to="/admin/feedback">{t('overview.feedback')}</Link></Button>
         <Button asChild variant="secondary"><Link to="/admin/users">{t('overview.users')}</Link></Button>
         <Button asChild variant="secondary"><Link to="/admin/competitions">{t('overview.allCompetitions')}</Link></Button>
         <Button asChild variant="secondary"><Link to="/admin/ledger">{t('overview.financialLedger')}</Link></Button>

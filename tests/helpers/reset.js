@@ -25,6 +25,7 @@ async function resetDatabase() {
   }
   await prisma.otpCode.deleteMany();
   await prisma.notification.deleteMany();
+  await prisma.feedback.deleteMany();
   await prisma.consentRecord.deleteMany();
   await prisma.gamblingLimit.deleteMany();
   await prisma.upload.deleteMany();

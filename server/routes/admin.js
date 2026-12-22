@@ -89,6 +89,7 @@ router.patch(
   validate(adjustmentRejectSchema),
   adminController.rejectAdjustment
 );
+router.get('/feedback', requirePermission(PERMISSIONS.VIEW_ONLY), adminListController.listFeedback);
 router.get('/audit-logs', requirePermission(PERMISSIONS.VIEW_AUDIT_LOGS), adminListController.listAuditLogs);
 
 router.get('/settings', requirePermission(PERMISSIONS.VIEW_ONLY), adminController.getSettings);

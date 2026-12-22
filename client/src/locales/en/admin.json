@@ -19,7 +19,8 @@
     "financialLedger": "Financial Ledger",
     "auditLogs": "Audit Logs",
     "accountSecurity": "Account Security",
-    "pilotMetrics": "Pilot Metrics"
+    "pilotMetrics": "Pilot Metrics",
+    "feedback": "Tester Feedback"
   },
   "boardmen": {
     "title": "Boardmen",
@@ -127,5 +128,19 @@
       "competitionsCreated": "Competitions created",
       "disputesOpened": "Disputes opened"
     }
+  },
+  "feedback": {
+    "title": "Tester Feedback",
+    "empty": "No feedback yet.",
+    "all": "All",
+    "filterLabel": "Show feedback from",
+    "roles": {
+      "BETTER": "Betters",
+      "BOARDMAN": "Boardmen",
+      "ADMIN": "Staff"
+    },
+    "fromPage": "{{role}} on {{page}}",
+    "downloadCsv": "Download CSV",
+    "total": "{{count}} messages"
   }
 }

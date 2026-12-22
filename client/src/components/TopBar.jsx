@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 
@@ -6,6 +6,7 @@ export default function TopBar({ title }) {
   const { t } = useTranslation('common');
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   // Leave the protected page before clearing the user. Clearing it first
   // makes ProtectedRoute redirect to /login, racing this navigate — and
@@ -24,7 +25,14 @@ export default function TopBar({ title }) {
         {t('skipToContent')}
       </a>
       <h1 className="m-0 text-[17px] font-bold">{title}</h1>
-      <button className="border-none bg-transparent text-sm text-white" onClick={onLogout}>{t('logOut')}</button>
+      <div className="flex items-center gap-4">
+        {/* On every signed-in screen, so a pilot tester can say what's wrong
+            where it happens; the form records which screen (FEAT-066). */}
+        {pathname !== '/feedback' && (
+          <Link to="/feedback" state={{ from: pathname }} className="text-sm text-white">{t('feedback.link')}</Link>
+        )}
+        <button className="border-none bg-transparent text-sm text-white" onClick={onLogout}>{t('logOut')}</button>
+      </div>
     </header>
   );
 }

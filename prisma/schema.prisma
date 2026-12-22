@@ -189,6 +189,7 @@ model User {
   commissionsEarned Commission[]
   kycVerifications KycVerification[]
   notifications        Notification[]
+  feedback             Feedback[]
   consents             ConsentRecord[]
   gamblingLimits       GamblingLimit[]
   uploads              Upload[]
@@ -697,4 +698,20 @@ model GamblingLimit {
   updatedAt          DateTime            @updatedAt
 
   @@unique([userId, kind, period])
+}
+
+// What a pilot tester says is confusing or broken, and the screen they
+// were on (FEAT-066). Free text can hold personal data, so it is part of
+// the data export, deleted with the account, and kept for a year at most.
+model Feedback {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  role      Role
+  page      String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
 }
