@@ -54,7 +54,10 @@ jobs:
     name: CodeQL
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # actions: read is required on a private repo: the analyze step reads the
+    # workflow run, and without it every run fails before uploading results.
     permissions:
+      actions: read
       contents: read
       security-events: write
     steps:
