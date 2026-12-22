@@ -42,6 +42,11 @@ jobs:
     name: Secret scan
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # On a private repo the action lists the PR's commits through the API,
+    # which contents: read alone does not allow (403 on every PR).
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -54,16 +59,44 @@ jobs:
     name: CodeQL
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # actions: read is required on a private repo: the analyze step reads the
-    # workflow run, and without it every run fails before uploading results.
     permissions:
       actions: read
       contents: read
-      security-events: write
     steps:
       - uses: actions/checkout@v7
       - uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript
           queries: security-extended
+      # The repo is private, and code scanning (where results used to be
+      # uploaded and reviewed) is unavailable there without a paid licence.
+      # So the analysis still runs, and this job is what fails on a finding.
       - uses: github/codeql-action/analyze@v4
+        with:
+          upload: never
+          output: codeql-results
+      - name: Fail on CodeQL findings
+        run: |
+          node -e '
+            const fs = require("fs");
+            const files = fs.readdirSync("codeql-results").filter((f) => f.endsWith(".sarif"));
+            let count = 0;
+            for (const f of files) {
+              const sarif = JSON.parse(fs.readFileSync(`codeql-results/${f}`, "utf8"));
+              for (const run of sarif.runs) {
+                for (const r of run.results || []) {
+                  if ((r.suppressions || []).length) continue;
+                  const loc = r.locations?.[0]?.physicalLocation;
+                  console.log(`::error file=${loc?.artifactLocation?.uri},line=${loc?.region?.startLine}::${r.ruleId}: ${r.message.text}`);
+                  count++;
+                }
+              }
+            }
+            console.log(`${count} CodeQL finding(s)`);
+            process.exit(count ? 1 : 0);
+          '
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: codeql-results
+          path: codeql-results/
