@@ -68,6 +68,13 @@ jobs:
         with:
           languages: javascript-typescript
           queries: security-extended
+          # CSRF is blocked by an Origin check (server/middleware/sameOrigin.js,
+          # ASVS 13.2.3, covered by tests), which this query can't recognise:
+          # it only accepts CSRF-token middleware, so it flags every route.
+          config: |
+            query-filters:
+              - exclude:
+                  id: js/missing-token-validation
       # The repo is private, and code scanning (where results used to be
       # uploaded and reviewed) is unavailable there without a paid licence.
       # So the analysis still runs, and this job is what fails on a finding.
