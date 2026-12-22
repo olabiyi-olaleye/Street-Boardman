@@ -5,6 +5,7 @@ export { default as AuditLogs } from './AuditLogs';
 export { default as Boardmen } from './Boardmen';
 export { default as Disputes } from './Disputes';
 export { default as Ledger } from './Ledger';
+export { default as PilotMetrics } from './PilotMetrics';
 export { default as Security } from './Security';
 export { default as Settings } from './Settings';
 export { default as Users } from './Users';

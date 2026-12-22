@@ -133,3 +133,47 @@ fields @timestamp, level, msg, @message | filter requestId = "<id from the error
 ```
 
 When one of these alarms actually fires, [`runbooks/ON_CALL.md`](runbooks/ON_CALL.md) has the severity, incident flow, and per-alarm notes this table doesn't cover.
+
+## Free demo from a PC (FEAT-063)
+
+While there is no hosting budget, the DEMO can run on any PC with Docker and be shared through a free Cloudflare quick tunnel: no account, no card, no router changes. It uses the same single-server stack as `docker-compose.oracle.yml` (fresh secrets, staff two-factor enforced, nginx bound to `127.0.0.1`, so the tunnel is the only way in).
+
+```bash
+ops/tunnel-demo.sh init    # once: secrets + demo logins in ~/streetboardman-demo (outside the repo)
+ops/tunnel-demo.sh start   # every time; prints the public link; keep the window open
+```
+
+Needs `cloudflared` on PATH (or in `~/streetboardman-demo`). Limits, which are fine for a small pilot and not beyond it:
+
+- The site is up only while the PC is awake, Docker is running and the `start` window is open.
+- The link is random and changes on every `start`; `start` updates `CLIENT_ORIGIN` to match. A brand-new link can take a few minutes to resolve.
+- Data lives in the `sbdemo` Docker volumes on that PC. It is seeded once (`~/streetboardman-demo/.seeded`), so restarts keep testers' data.
+
+## Free always-on demo: one web service + free Postgres (FEAT-065)
+
+When the pilot needs to stay up without a PC, the whole app can run as **one** Node web service, the shape free tiers offer (for example Render's free web service plus a free Neon Postgres). Two settings make the API do the work nginx and the worker do elsewhere:
+
+| Variable | Effect |
+|---|---|
+| `SERVE_CLIENT_DIR=client/dist` | The API serves the built SPA, with nginx's page headers (CSP, `no-cache` on `index.html`, year-long cache on `/assets`). |
+| `RUN_JOBS_IN_API=true` | The API runs the scheduled sweeps (auto-confirm, payouts, reconciliation, retention) instead of a separate worker. |
+
+Both are off by default; Docker, compose and AWS are unchanged. Free tiers change often, so check the current limits first. The settings below were verified locally (the four Playwright journeys pass against one process with these values), not on a live Render account.
+
+**Database (e.g. Neon).** Create a Postgres 16 database and copy its direct connection string (with `sslmode=require`). On a single free database the owner role runs both migrations and the app, so set `DATABASE_URL` and `APP_DATABASE_URL` to the same value; the least-privilege role (`prisma/roles.sql`) returns on AWS.
+
+**Web service (e.g. Render, Node runtime, not Docker).** The repo is private, so its owner has to let the host's GitHub app read it.
+
+- Build: `npm ci --include=dev && npx prisma generate && npm ci --prefix client --include=dev && npm run build --prefix client`
+- Start: `npx prisma migrate deploy && node server/index.js`
+- Health check path: `/health`
+- Environment: `NODE_VERSION=22`, `NODE_ENV=production`, `APP_MODE=DEMO`, `SERVE_CLIENT_DIR=client/dist`, `RUN_JOBS_IN_API=true`, `CLIENT_ORIGIN=https://<service>.onrender.com`, `TRUST_PROXY_HOPS=1`, `DATABASE_URL`, `APP_DATABASE_URL`, and three different `openssl rand -hex 32` values for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_MFA_CHALLENGE_SECRET`.
+- After the first deploy, confirm `TRUST_PROXY_HOPS`: request logs should show testers' own IPs, not one shared proxy IP (if they share one, rate limits and lockouts hit everyone at once).
+
+**Demo accounts.** Seed once from your PC against the new database: `DATABASE_URL=<connection string> NODE_ENV=production ALLOW_PROD_SEED=true SEED_ADMIN_PASSWORD=… SEED_BOARDMAN_PASSWORD=… SEED_BETTER_PASSWORD=… npm run seed` (fresh random passwords; the admin's needs 12+ characters and two-factor is enforced at first login).
+
+**What a free tier costs you in behaviour:**
+
+- The service sleeps when idle; the first visit after that can take up to about a minute, and sweeps pause while it sleeps (fine in DEMO).
+- The disk is wiped on every restart, so evidence photos (`UPLOAD_DIR`) don't survive. Disputes still work; the photos are lost.
+- One instance only. More than one would each run the sweeps; the advisory locks keep that correct, but it's wasted work.

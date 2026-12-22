@@ -79,6 +79,11 @@ app.use('/api', (req, res, next) => {
 });
 app.use('/api', apiLimiter, requireSameOrigin, routes);
 
+// Behind the same per-IP ceiling as the API: these handlers read files.
+if (env.singleService.clientDir) {
+  app.use(apiLimiter, require('./middleware/serveClient')(env.singleService.clientDir));
+}
+
 app.use(notFound);
 app.use(errorHandler);
 

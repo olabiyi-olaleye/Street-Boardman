@@ -96,6 +96,15 @@ module.exports = {
   // load balancer/proxy (see infra work) sets this to the exact hop count.
   trustProxyHops: process.env.TRUST_PROXY_HOPS !== undefined ? Number(process.env.TRUST_PROXY_HOPS) : 0,
 
+  // Single-service mode for free hosts that allow one web service and no
+  // background worker (FEAT-065): the API also serves the built SPA and
+  // runs the scheduled sweeps. Both off by default; the normal deployments
+  // keep nginx in front and the separate worker (TASK-022).
+  singleService: {
+    clientDir: process.env.SERVE_CLIENT_DIR ? require('path').resolve(process.env.SERVE_CLIENT_DIR) : '',
+    runJobs: process.env.RUN_JOBS_IN_API === 'true',
+  },
+
   jwt: {
     accessSecret: requiredJwtSecret('JWT_ACCESS_SECRET', DEV_DEFAULT_ACCESS_SECRET),
     refreshSecret: requiredJwtSecret('JWT_REFRESH_SECRET', DEV_DEFAULT_REFRESH_SECRET),

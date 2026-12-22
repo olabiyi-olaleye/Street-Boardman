@@ -25,6 +25,7 @@ const { requireStaffSecurity } = require('../services/staffSecurityService');
 router.use(requireAuth, requireRole('ADMIN'), requireStaffSecurity);
 
 router.get('/overview', requirePermission(PERMISSIONS.VIEW_ONLY), adminController.getOverview);
+router.get('/pilot-metrics', requirePermission(PERMISSIONS.VIEW_ONLY), adminController.getPilotMetrics);
 
 router.get('/boardmen', requirePermission(PERMISSIONS.VIEW_ONLY), adminController.listAllBoardmen);
 router.get('/boardmen/pending', requirePermission(PERMISSIONS.VIEW_ONLY), adminController.listPendingBoardmen);
