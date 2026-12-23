@@ -89,8 +89,8 @@ describe('S3 storage (B1)', () => {
     const saved = await uploadService.saveEvidence('user-1', jpeg);
     expect(fake.objects.has(`evidence/${saved.id}.jpg`)).toBe(true);
 
-    prisma.upload.findUnique.mockResolvedValueOnce({ id: saved.id, contentType: 'image/jpeg' });
-    const { bytes, contentType } = await uploadService.readEvidence(saved.id);
+    prisma.upload.findUnique.mockResolvedValueOnce({ id: saved.id, contentType: 'image/jpeg', ownerUserId: 'u1' });
+    const { bytes, contentType } = await uploadService.readEvidence(saved.id, { id: 'u1', role: 'BOARDMAN' });
     expect(contentType).toBe('image/jpeg');
     expect(Buffer.compare(bytes, jpeg)).toBe(0);
   });
