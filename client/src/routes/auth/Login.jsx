@@ -139,6 +139,9 @@ export default function Login() {
             {submitting ? t('login.submitting') : t('login.submit')}
           </Button>
         </form>
+        <p className="m-0 text-center text-sm">
+          <Link to="/forgot-pin" className="font-semibold text-lime">{t('login.forgotPin')}</Link>
+        </p>
         <p className="m-0 text-center text-sm text-on-ink-muted">
           {t('login.noAccount')} <Link to="/" className="font-semibold text-lime">{t('login.register')}</Link>
         </p>

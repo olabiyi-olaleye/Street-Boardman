@@ -532,6 +532,7 @@ model SystemSetting {
 enum OtpPurpose {
   SIGNUP
   BANK_ACCOUNT_CHANGE
+  PIN_RESET
 }
 
 enum KycTier {

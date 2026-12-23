@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 const TITLES = [
   [/^\/$/, 'home'],
   [/^\/login$/, 'login'],
+  [/^\/forgot-pin$/, 'forgotPin'],
   [/^\/register\/better$/, 'registerBetter'],
   [/^\/register\/boardman$/, 'registerBoardman'],
   [/^\/tickets\//, 'ticket'],

@@ -88,6 +88,14 @@ const updateMeSchema = z.object({
   email: z.string().trim().email('Enter a valid email').max(254).optional(),
 });
 
+// Forgot PIN (FEAT-100).
+const pinResetRequestSchema = z.object({ phone });
+const pinResetConfirmSchema = z.object({
+  phone,
+  code: z.string().length(6, 'Enter the 6-digit code'),
+  newPin,
+});
+
 const otpRequestSchema = z.object({
   phone,
   purpose: z.enum(['SIGNUP', 'BANK_ACCOUNT_CHANGE']),
@@ -246,6 +254,8 @@ module.exports = {
   mfaCodeSchema,
   otpRequestSchema,
   otpVerifySchema,
+  pinResetRequestSchema,
+  pinResetConfirmSchema,
   kycVerifySchema,
   setStaffRoleSchema,
   demoDepositSchema,

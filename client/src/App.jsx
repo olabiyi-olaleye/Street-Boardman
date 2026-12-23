@@ -6,6 +6,7 @@ import PageTitle from './components/PageTitle';
 
 import Landing from './routes/auth/Landing';
 import Login from './routes/auth/Login';
+import ForgotPin from './routes/auth/ForgotPin';
 import RegisterBetter from './routes/auth/RegisterBetter';
 import RegisterBoardman from './routes/auth/RegisterBoardman';
 import SharedTicket from './routes/public/SharedTicket';
@@ -67,6 +68,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-pin" element={<ForgotPin />} />
         <Route path="/register/better" element={<RegisterBetter />} />
         <Route path="/register/boardman" element={<RegisterBoardman />} />
         <Route path="/tickets/:token" element={<SharedTicket />} />

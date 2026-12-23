@@ -5,6 +5,7 @@
   "titles": {
     "home": "StreetBoardman",
     "login": "Log in",
+    "forgotPin": "Reset your PIN",
     "registerBetter": "Register as a Better",
     "registerBoardman": "Become a Boardman",
     "ticket": "Bet ticket",
