@@ -21,6 +21,7 @@ ACCOUNTS_FILE="$DEMO_DIR/DEMO_ACCOUNTS.txt"
 LOG="$DEMO_DIR/tunnel.log"
 PID_FILE="$DEMO_DIR/tunnel.pid"
 SEEDED="$DEMO_DIR/.seeded"
+TUNNEL_TARGET="http://localhost:8080"
 
 compose() {
   docker compose -p "$PROJECT" --env-file "$ENV_FILE" \
@@ -77,11 +78,22 @@ EOF
   echo "Next: ops/tunnel-demo.sh start"
 }
 
+# A Git Bash pid only means something inside the window that started it, so
+# a tunnel left running by a closed window can't be stopped by the saved
+# pid. It then holds the log and the new tunnel never reports its link. On
+# Windows, find leftovers by their command line instead (FEAT-073).
 stop_old_tunnel() {
   if [ -f "$PID_FILE" ]; then
     kill "$(cat "$PID_FILE")" 2>/dev/null || true
     rm -f "$PID_FILE"
   fi
+  case "$(uname -s)" in
+    MINGW* | MSYS* | CYGWIN*)
+      powershell.exe -NoProfile -NonInteractive -Command \
+        "Get-CimInstance Win32_Process -Filter \"Name='cloudflared.exe'\" | Where-Object { \$_.CommandLine -like '*--url $TUNNEL_TARGET*' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }" \
+        >/dev/null 2>&1 || true
+      ;;
+  esac
 }
 
 start() {
@@ -91,17 +103,22 @@ start() {
   cloudflared="$(find_cloudflared)"
 
   stop_old_tunnel
-  "$cloudflared" tunnel --no-autoupdate --url http://localhost:8080 >"$LOG" 2>&1 &
+  "$cloudflared" tunnel --no-autoupdate --url "$TUNNEL_TARGET" >"$LOG" 2>&1 &
   echo $! >"$PID_FILE"
   trap stop_old_tunnel EXIT
 
   url=""
-  for _ in $(seq 1 30); do
+  # Cloudflare usually answers in seconds, but a slow line can take longer.
+  for _ in $(seq 1 60); do
     url="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$LOG" | head -1 || true)"
     [ -n "$url" ] && break
     sleep 1
   done
-  [ -n "$url" ] || { echo "Tunnel did not start; see $LOG" >&2; exit 1; }
+  if [ -z "$url" ]; then
+    echo "Tunnel did not start. Last lines of $LOG:" >&2
+    tail -n 5 "$LOG" >&2 || true
+    exit 1
+  fi
 
   # CLIENT_ORIGIN must be the public https origin or the same-origin check
   # rejects every browser POST; up -d recreates api/worker when it changes.
