@@ -52,6 +52,7 @@ const AdminWithdrawals = fromRole(admin, 'Withdrawals');
 // Every role can send feedback (FEAT-066), so it's its own small chunk.
 const Feedback = lazy(() => import('./routes/Feedback'));
 const Notifications = lazy(() => import('./routes/Notifications'));
+const YourData = lazy(() => import('./routes/YourData'));
 
 export default function App() {
   const { t } = useTranslation('common');
@@ -101,6 +102,7 @@ export default function App() {
 
         <Route path="/feedback" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />
         <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+        <Route path="/account/data" element={<ProtectedRoute><YourData /></ProtectedRoute>} />
 
         <Route path="*" element={<Landing />} />
       </Routes>

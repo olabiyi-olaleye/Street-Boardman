@@ -167,5 +167,20 @@
   },
   "profile": {
     "moreLabel": "More settings"
+  },
+  "yourData": {
+    "link": "Your data: download or delete",
+    "title": "Your data",
+    "exportTitle": "Download your data",
+    "exportText": "Everything StreetBoardman holds about you: profile, wallet history, bets, deposits, withdrawals and messages, as one file.",
+    "exportButton": "Download my data",
+    "preparing": "Preparing…",
+    "deleteTitle": "Delete your account",
+    "deleteText": "Your account is closed and your name and phone number are removed. Records of money movements are kept without your name, so the books still balance. You must withdraw your balance and have no open bets first. This cannot be undone.",
+    "deleteStart": "Delete my account",
+    "pinLabel": "Your PIN",
+    "confirmLabel": "Type DELETE to confirm",
+    "keep": "Keep it",
+    "deleteButton": "Delete for good"
   }
 }

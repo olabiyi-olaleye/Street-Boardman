@@ -11,6 +11,8 @@ import IdVerification from './IdVerification';
 export default function ProfileView({ ns, children, links = [] }) {
   const { t } = useTranslation(ns);
   const { user } = useAuth();
+  // FEAT-081: every role with a profile can download or delete its data.
+  const allLinks = [...links, { to: '/account/data', label: t('yourData.link', { ns: 'common' }) }];
   const initials = (user?.fullName || '')
     .split(/\s+/)
     .filter(Boolean)
@@ -45,9 +47,9 @@ export default function ProfileView({ ns, children, links = [] }) {
         {children}
       </dl>
       <IdVerification />
-      {links.length > 0 && (
+      {allLinks.length > 0 && (
         <nav aria-label={t('profile.moreLabel', { ns: 'common' })} className="mb-3 rounded-[20px] bg-surface px-4">
-          {links.map(({ to, label }) => (
+          {allLinks.map(({ to, label }) => (
             <Link key={to} to={to} className="flex min-h-12 items-center justify-between gap-3 border-b border-line text-sm font-semibold text-ink no-underline last:border-b-0">
               {label}
               <Icon name="next" size={18} />
