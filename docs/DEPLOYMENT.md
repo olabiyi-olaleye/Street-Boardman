@@ -158,15 +158,15 @@ When the pilot needs to stay up without a PC, the whole app can run as **one** N
 | `SERVE_CLIENT_DIR=client/dist` | The API serves the built SPA, with nginx's page headers (CSP, `no-cache` on `index.html`, year-long cache on `/assets`). |
 | `RUN_JOBS_IN_API=true` | The API runs the scheduled sweeps (auto-confirm, payouts, reconciliation, retention) instead of a separate worker. |
 
-Both are off by default; Docker, compose and AWS are unchanged. Free tiers change often, so check the current limits first. The settings below were verified locally (the four Playwright journeys pass against one process with these values), not on a live Render account.
+Both are off by default; Docker, compose and AWS are unchanged. Free tiers change often, so check the current limits first. The settings below run the pilot demo on Render's free web service with a free Neon database (Frankfurt for both, the closest region to Nigeria), live since 23 December 2026.
 
-**Database (e.g. Neon).** Create a Postgres 16 database and copy its direct connection string (with `sslmode=require`). On a single free database the owner role runs both migrations and the app, so set `DATABASE_URL` and `APP_DATABASE_URL` to the same value; the least-privilege role (`prisma/roles.sql`) returns on AWS.
+**Database (e.g. Neon).** Create a Postgres database (Neon's free plan gave Postgres 18, and the migrations run unchanged on it) and copy its **direct** connection string, the host without `-pooler`, with `sslmode=require`. On a single free database the owner role runs both migrations and the app, so set `DATABASE_URL` and `APP_DATABASE_URL` to the same value; the least-privilege role (`prisma/roles.sql`) returns on AWS.
 
 **Web service (e.g. Render, Node runtime, not Docker).** The repo is private, so its owner has to let the host's GitHub app read it.
 
 - Build: `npm ci --include=dev && npx prisma generate && npm ci --prefix client --include=dev && npm run build --prefix client`
 - Start: `npx prisma migrate deploy && node server/index.js`
-- Health check path: `/health`
+- Health check path: **leave it empty**. With `/health` set, Render's internal deploy check timed out after 15 minutes and failed the deploy, although the app was listening on `PORT` and answered `/health` publicly in under a second once the check was removed. Render still restarts a crashed instance without it.
 - Environment: `NODE_VERSION=22`, `NODE_ENV=production`, `APP_MODE=DEMO`, `SERVE_CLIENT_DIR=client/dist`, `RUN_JOBS_IN_API=true`, `CLIENT_ORIGIN=https://<service>.onrender.com`, `TRUST_PROXY_HOPS=1`, `DATABASE_URL`, `APP_DATABASE_URL`, and three different `openssl rand -hex 32` values for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_MFA_CHALLENGE_SECRET`.
 - After the first deploy, confirm `TRUST_PROXY_HOPS`: request logs should show testers' own IPs, not one shared proxy IP (if they share one, rate limits and lockouts hit everyone at once).
 
@@ -175,5 +175,6 @@ Both are off by default; Docker, compose and AWS are unchanged. Free tiers chang
 **What a free tier costs you in behaviour:**
 
 - The service sleeps when idle; the first visit after that can take up to about a minute, and sweeps pause while it sleeps (fine in DEMO).
+- Don't keep it awake with an uptime pinger. While awake, the in-process sweeps query the database every minute, so the database never suspends either. Awake all month uses about 180 compute-hours, well over Neon's free 100.
 - The disk is wiped on every restart, so evidence photos (`UPLOAD_DIR`) don't survive. Disputes still work; the photos are lost.
 - One instance only. More than one would each run the sweeps; the advisory locks keep that correct, but it's wasted work.
