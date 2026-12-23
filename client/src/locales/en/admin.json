@@ -51,7 +51,9 @@
     "confirmationWindowLabel": "Result confirmation window (hours)",
     "minimumBettersLabel": "Minimum betters to run a competition",
     "minimumBettersHint": "Below this many distinct people, every stake is refunded in full with no commission taken — it never runs as a real competition.",
-    "save": "Save Settings"
+    "save": "Save Settings",
+    "confirmationWindowHint": "How long Betters have to report a problem before a result confirms itself.",
+    "saveNote": "Only affects competitions created from now on. Saved changes are audited."
   },
   "users": {
     "title": "Users",
@@ -143,7 +145,10 @@
     },
     "fromPage": "{{role}} on {{page}}",
     "downloadCsv": "Download CSV",
-    "total": "{{count}} messages"
+    "total": "{{count}} messages",
+    "search": "Search feedback",
+    "searchPlaceholder": "Search messages",
+    "noMatch": "No feedback matches that search."
   },
   "cols": {
     "name": "Name",
