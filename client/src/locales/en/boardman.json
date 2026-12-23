@@ -67,7 +67,7 @@
     "closeConfirm": "Close betting now? Betters can't add stakes after this, and it can't be undone.",
     "cancel": "Cancel",
     "winnerLabel": "Who won?",
-    "pendingNotice": "Result submitted. Betters can report a problem until it is confirmed; payouts wait until then.",
+    "pendingNotice": "Waiting for confirmation. Betters can report a problem until then; payouts wait.",
     "resultFinal": "Result confirmed: {{winner}}."
   },
   "revenue": {

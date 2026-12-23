@@ -5,12 +5,12 @@ import { api } from '../../api/client';
 import TopBar from '../../components/TopBar';
 import BottomNav from '../../components/BottomNav';
 import BoardmanCompCard, { groupOf } from '../../components/BoardmanCompCard';
-import { Icon } from '../../components/icons';
 import { useAuth } from '../../context/AuthContext';
 import { Page } from '../../components/ui/page';
 import { naira } from '../../lib/money';
 
-// FEAT-070: commission balance and Create in the header panel; below it
+// FEAT-070: commission balance in the header panel (Create is the lime tab);
+// below it
 // only the competitions waiting on the Boardman, so the dashboard answers
 // "what do I need to do now".
 export default function BoardmanDashboard() {
@@ -38,15 +38,6 @@ export default function BoardmanDashboard() {
               {wallet ? naira(wallet.balance) : '₦…'}
             </p>
           </div>
-          {isApproved && (
-            <Link
-              to="/boardman/create"
-              className="flex h-[46px] shrink-0 items-center gap-1.5 rounded-[14px] bg-cream px-4 font-bold text-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
-            >
-              <Icon name="plus" size={18} strokeWidth={2.4} />
-              {t('dashboard.create')}
-            </Link>
-          )}
         </div>
       </TopBar>
       <Page>

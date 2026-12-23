@@ -117,7 +117,7 @@ export default function BetTicket() {
               <span className="text-[11px] font-bold tracking-[0.12em] text-on-ink-muted">
                 {t('betTicket.betId')} · <span>{bet.betCode}</span>
               </span>
-              <StatusBadge kind="bet" status={bet.status} />
+              <span data-testid="ticket-status-row"><StatusBadge kind="bet" status={bet.status} /></span>
             </div>
             <h2 className="m-0 text-[26px] font-extrabold leading-tight">{bet.betOption.competition.title}</h2>
             <dl className="m-0 grid grid-cols-2 gap-2.5 text-[13px]">

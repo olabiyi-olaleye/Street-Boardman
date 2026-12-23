@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import TopBar from '../../components/TopBar';
@@ -15,6 +16,8 @@ export default function ActiveCompetitions() {
   const { t } = useTranslation('boardman');
   const [competitions, setCompetitions] = useState(null);
   const [tab, setTab] = useState(null);
+  // Right after creating one, open the tab it landed in so it is in view.
+  const { state } = useLocation();
 
   useEffect(() => {
     api.get('/competitions/mine/list').then((d) => setCompetitions(d.competitions));
@@ -22,7 +25,8 @@ export default function ActiveCompetitions() {
 
   const list = competitions || [];
   const counts = Object.fromEntries(TABS.map((k) => [k, list.filter((c) => groupOf(c) === k).length]));
-  const active = tab || (counts.needs ? 'needs' : 'waiting');
+  const created = list.find((c) => c.id === state?.createdId);
+  const active = tab || (created ? groupOf(created) : counts.needs ? 'needs' : 'waiting');
   const shown = list.filter((c) => groupOf(c) === active);
 
   return (

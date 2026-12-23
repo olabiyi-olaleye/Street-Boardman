@@ -38,6 +38,8 @@ test('Better disputes a submitted result and Admin resolves it', async ({ page }
   // the other way, so there's a real reason to dispute it.
   await loginAs(page, SEED_ACCOUNTS.boardman);
   await page.goto(competitionUrl);
+  // Closing betting asks for a second tap (FEAT-070).
+  await page.getByRole('button', { name: 'Close Betting' }).click();
   await page.getByRole('button', { name: 'Close Betting' }).click();
   await page.getByRole('radio', { name: 'Bravo wins' }).check();
   await page.getByRole('button', { name: 'Submit Result' }).click();
