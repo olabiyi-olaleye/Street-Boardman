@@ -1,6 +1,7 @@
 const request = require('supertest');
 const app = require('../../server/app');
 const { resetDatabase, prisma } = require('../helpers/reset');
+const { resetAuthLimiter } = require('../helpers/fixtures');
 
 beforeEach(async () => {
   await resetDatabase();
@@ -47,5 +48,17 @@ describe('POST /api/auth/refresh (TASK-009)', () => {
 
     const res = await agent.post('/api/auth/refresh');
     expect(res.status).toBe(401);
+  });
+
+  // The client calls refresh on any 401, logged-out page loads included
+  // (FEAT-075). Sharing the login limiter would let page loads lock a
+  // whole network out of logging in.
+  it('has its own limiter, so refresh attempts never use up login attempts', async () => {
+    await resetAuthLimiter();
+    const res = await request(app).post('/api/auth/refresh');
+    expect(res.headers['ratelimit-limit']).toBe('200');
+    const login = await request(app).post('/api/auth/login').send({ phone: '08000000001', pin: '0000' });
+    expect(login.headers['ratelimit-limit']).toBe('20');
+    expect(login.headers['ratelimit-remaining']).toBe('19');
   });
 });

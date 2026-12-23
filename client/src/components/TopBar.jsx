@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { api } from '../api/client';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { cn } from '../lib/utils';
@@ -11,9 +13,20 @@ import { Icon } from './icons';
 // seen, without a second header duplicating feedback / log out.
 export default function TopBar({ title, back, children }) {
   const { t } = useTranslation('common');
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [unread, setUnread] = useState(0);
+  const onInbox = pathname === '/notifications';
+
+  // FEAT-078: the unread count is re-read on each screen, which is enough
+  // for the pilot: wins and refunds arrive minutes apart, not seconds.
+  useEffect(() => {
+    if (!user || onInbox) return undefined;
+    let live = true;
+    api.get('/notifications/me').then((d) => { if (live) setUnread(d.unread); }).catch(() => {});
+    return () => { live = false; };
+  }, [user, onInbox, pathname]);
 
   // Leave the protected page before clearing the user. Clearing it first
   // makes ProtectedRoute redirect to /login, racing this navigate — and
@@ -43,6 +56,20 @@ export default function TopBar({ title, back, children }) {
         <h1 className="m-0 min-w-0 flex-1 truncate font-display text-[20px] font-extrabold tracking-tight">{title}</h1>
         {/* On every signed-in screen, so a pilot tester can say what's wrong
             where it happens; the form records which screen (FEAT-066). */}
+        {!onInbox && (
+          <Link
+            to="/notifications"
+            className={`${iconBtn} relative`}
+            aria-label={unread > 0 ? t('notifications.linkUnread', { count: unread }) : t('notifications.link')}
+          >
+            <Icon name="bell" />
+            {unread > 0 && (
+              <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-lime px-1 text-[11px] font-extrabold text-ink tabular-nums">
+                {unread > 9 ? '9+' : unread}
+              </span>
+            )}
+          </Link>
+        )}
         {pathname !== '/feedback' && (
           <Link to="/feedback" state={{ from: pathname }} className={iconBtn} aria-label={t('feedback.link')}>
             <Icon name="chat" />

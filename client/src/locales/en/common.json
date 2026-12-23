@@ -68,6 +68,14 @@
       "UNDER_REVIEW": "Under review",
       "RESOLVED_CONFIRMED": "Result confirmed",
       "RESOLVED_CANCELLED": "Cancelled · refunded"
+    },
+    "withdrawal": {
+      "PENDING": "Waiting for review",
+      "APPROVED": "Approved",
+      "PROCESSING": "Sending",
+      "PROCESSED": "Paid",
+      "FAILED": "Failed · refunded",
+      "REJECTED": "Rejected · refunded"
     }
   },
   "demo": "DEMO",
@@ -92,7 +100,8 @@
       "pilot": "Pilot metrics",
       "feedback": "Tester feedback",
       "audit": "Audit logs",
-      "security": "Account security"
+      "security": "Account security",
+      "withdrawals": "Withdrawals"
     }
   },
   "txnType": {
@@ -104,5 +113,56 @@
     "REFUND": "Refund",
     "ADJUSTMENT": "Adjustment"
   },
-  "txnBalanceAfter": "Balance after {{amount}}"
+  "txnBalanceAfter": "Balance after {{amount}}",
+  "kyc": {
+    "title": "ID verification",
+    "verified": "Verified",
+    "notVerified": "Not verified",
+    "verifiedText": "Your ID is verified. You can withdraw to your bank.",
+    "why": "Verify your BVN or NIN once before your first withdrawal. It confirms the money goes to you and that you are 18 or older.",
+    "typeLabel": "ID type",
+    "BVN": "BVN",
+    "NIN": "NIN",
+    "numberLabel": "Your {{type}} (11 digits)",
+    "numberHint": "We check it with the ID provider and keep only a scrambled copy, never the number itself.",
+    "submit": "Verify my ID",
+    "checking": "Checking…",
+    "noMatch": "We couldn't match that number. Check it and try again.",
+    "underage": "This ID belongs to someone under 18. Betting on StreetBoardman is for adults only."
+  },
+  "withdrawals": {
+    "available": "Available to withdraw:",
+    "amountLabel": "Amount (₦)",
+    "destination": "Send to",
+    "bankNameLabel": "Bank name",
+    "accountNumberLabel": "Account number",
+    "accountNameLabel": "Account name",
+    "pinLabel": "Your PIN",
+    "pinHint": "Re-enter your PIN to confirm. This keeps your money safe if someone else has your phone.",
+    "requesting": "Requesting...",
+    "submit": "Request Withdrawal",
+    "requested": "Withdrawal requested. An admin will review it shortly.",
+    "verifyFirstTitle": "Verify your ID first",
+    "verifyFirstText": "Withdrawals open once your BVN or NIN is verified. It takes a minute and you only do it once.",
+    "verifyFirstAction": "Verify my ID",
+    "historyTitle": "Your withdrawals",
+    "historyEmpty": "No withdrawals yet."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "link": "Notifications",
+    "linkUnread_one": "Notifications, {{count}} new",
+    "linkUnread_other": "Notifications, {{count}} new",
+    "new": "New",
+    "emptyTitle": "Nothing yet",
+    "emptyText": "Wins, refunds and withdrawal updates will show up here.",
+    "types": {
+      "BET_WON": "You won",
+      "COMPETITION_CANCELLED": "Competition cancelled · refunded",
+      "WITHDRAWAL_PAID": "Withdrawal paid",
+      "WITHDRAWAL_FAILED": "Withdrawal failed · refunded",
+      "WITHDRAWAL_REJECTED": "Withdrawal rejected · refunded",
+      "OTHER": "Update"
+    }
+  }
 }

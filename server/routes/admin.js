@@ -13,6 +13,7 @@ const {
   adjustmentRequestSchema,
   adjustmentApproveSchema,
   adjustmentRejectSchema,
+  withdrawalRejectSchema,
 } = require('../validators/schemas');
 const { PERMISSIONS } = require('../config/staffPermissions');
 const { requireStaffSecurity } = require('../services/staffSecurityService');
@@ -64,6 +65,7 @@ router.patch(
 router.patch(
   '/withdrawals/:id/reject',
   requirePermission(PERMISSIONS.MANAGE_WITHDRAWALS),
+  validate(withdrawalRejectSchema),
   withdrawalController.adminRejectWithdrawal
 );
 

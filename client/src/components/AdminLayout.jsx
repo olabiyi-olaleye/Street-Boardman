@@ -10,7 +10,7 @@ import { Icon, Wordmark } from './icons';
 // phones the menu becomes a scrolling row above the content, with feedback
 // and log out as icon buttons beside the wordmark so they never scroll away.
 const GROUPS = [
-  { key: 'today', items: [['/admin', 'overview', true], ['/admin/boardmen', 'boardmen'], ['/admin/disputes', 'disputes']] },
+  { key: 'today', items: [['/admin', 'overview', true], ['/admin/boardmen', 'boardmen'], ['/admin/disputes', 'disputes'], ['/admin/withdrawals', 'withdrawals']] },
   { key: 'platform', items: [['/admin/competitions', 'competitions'], ['/admin/users', 'users'], ['/admin/ledger', 'ledger'], ['/admin/settings', 'settings']] },
   { key: 'pilot', items: [['/admin/pilot', 'pilot'], ['/admin/feedback', 'feedback']] },
   { key: 'safety', items: [['/admin/audit-logs', 'audit'], ['/admin/security', 'security']] },
