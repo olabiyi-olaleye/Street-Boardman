@@ -77,6 +77,32 @@ describe('kycService.verifyBvnOrNin (TASK-026)', () => {
     expect(record.valueHash).not.toBe('98765432109');
     expect(record.valueHash).toHaveLength(64); // sha256 hex digest
   });
+
+  // FEAT-087 regression: the old keyless SHA-256 is reversible by trying
+  // all 10^11 numbers. The stored value must be keyed.
+  it('stores a keyed hash, not a plain SHA-256 of the number', async () => {
+    const crypto = require('crypto');
+    const env = require('../../server/config/env');
+    const { userId } = await setupBetter();
+    await kycService.verifyBvnOrNin(userId, { idType: 'BVN', value: '98765432109' });
+
+    const record = await prisma.kycVerification.findFirst({ where: { userId } });
+    expect(record.valueHash).not.toBe(crypto.createHash('sha256').update('98765432109').digest('hex'));
+    expect(record.valueHash).toBe(crypto.createHmac('sha256', env.kyc.hashSecret).update('98765432109').digest('hex'));
+  });
+
+  it('answers 503 and records nothing when no key is configured', async () => {
+    const env = require('../../server/config/env');
+    const { userId } = await setupBetter();
+    const saved = env.kyc.hashSecret;
+    env.kyc.hashSecret = null;
+    try {
+      await expect(kycService.verifyBvnOrNin(userId, { idType: 'BVN', value: '12345678901' })).rejects.toMatchObject({ statusCode: 503 });
+    } finally {
+      env.kyc.hashSecret = saved;
+    }
+    expect(await prisma.kycVerification.count({ where: { userId } })).toBe(0);
+  });
 });
 
 describe('POST /api/users/me/kyc/verify', () => {

@@ -129,6 +129,18 @@ describe('Delete my account (FEAT-060)', () => {
     expect((await request(app).post('/api/auth/register/better').send({ fullName: 'New Owner', phone: u.phone, pin: '9999', confirmAdult: true })).status).toBe(201);
   });
 
+  // FEAT-087: the ID hash used to survive deletion; only the date of
+  // birth was cleared. The outcome (matched, underage) is kept for audit.
+  it('clears the BVN/NIN hash and date of birth, keeping the outcome', async () => {
+    const u = await register();
+    await u.agent.post('/api/users/me/kyc/verify').send({ idType: 'BVN', value: '12345678901' });
+    expect((await prisma.kycVerification.findFirst({ where: { userId: u.userId } })).valueHash).not.toBeNull();
+
+    expect((await del(u.agent)).status).toBe(200);
+    const record = await prisma.kycVerification.findFirst({ where: { userId: u.userId } });
+    expect(record).toMatchObject({ valueHash: null, dateOfBirth: null, matched: true });
+  });
+
   it('refuses while money or obligations remain, on a wrong PIN, without DELETE, and for staff', async () => {
     const bm = await approvedBoardman();
     const competition = await openCompetition(bm);

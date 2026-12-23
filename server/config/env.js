@@ -40,6 +40,20 @@ function requiredJwtSecret(name, devDefault) {
 
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
+// Key for hashing BVN/NIN values (FEAT-087). An 11-digit ID has only 10^11
+// possible values, so a keyless hash can be reversed by trying them all;
+// with a key kept outside the database, a leaked table alone reveals
+// nothing. Unlike the JWT secrets, a missing key in production does not
+// stop the app (that would take the whole demo down): ID checks answer
+// 503 until it is set. A weak or default key is still refused at start.
+const DEV_DEFAULT_KYC_HASH_SECRET = 'dev-kyc-hash-secret';
+function kycHashSecret() {
+  const value = process.env.KYC_HASH_SECRET;
+  if ((process.env.NODE_ENV || 'development') !== 'production') return value || DEV_DEFAULT_KYC_HASH_SECRET;
+  if (!value) return null;
+  return requiredJwtSecret('KYC_HASH_SECRET', DEV_DEFAULT_KYC_HASH_SECRET);
+}
+
 // When the staff security gate (MFA + 12-char password) starts blocking
 // admin actions. A future date is a grace period: staff see a warning
 // banner until then. Production defaults to enforced now; elsewhere it's
@@ -117,6 +131,10 @@ module.exports = {
     accessTtl: process.env.JWT_ACCESS_TTL || '15m',
     refreshTtl: process.env.JWT_REFRESH_TTL || '7d',
     mfaChallengeTtl: process.env.JWT_MFA_CHALLENGE_TTL || '5m',
+  },
+
+  kyc: {
+    hashSecret: kycHashSecret(),
   },
 
   paystack: {

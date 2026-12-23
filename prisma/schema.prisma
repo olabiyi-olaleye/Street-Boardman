@@ -560,7 +560,9 @@ model KycVerification {
   userId       String
   user         User      @relation(fields: [userId], references: [id])
   idType       KycIdType
-  valueHash    String
+  // HMAC of the BVN/NIN (FEAT-087). null after account deletion, and for
+  // checks made before FEAT-087, whose keyless hashes were cleared.
+  valueHash    String?
   matched      Boolean
   // The provider's own record of date of birth (TASK-028) — never
   // self-reported, since that would be trivially fakeable. Only set when

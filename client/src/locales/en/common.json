@@ -127,7 +127,7 @@
     "BVN": "BVN",
     "NIN": "NIN",
     "numberLabel": "Your {{type}} (11 digits)",
-    "numberHint": "We check it with the ID provider and keep only a scrambled copy, never the number itself.",
+    "numberHint": "We check it with the ID provider. We keep only a protected one-way code made from it, never the number itself, and delete that code if you delete your account.",
     "submit": "Verify my ID",
     "checking": "Checking…",
     "noMatch": "We couldn't match that number. Check it and try again.",

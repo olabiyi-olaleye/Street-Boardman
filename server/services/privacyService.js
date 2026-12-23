@@ -175,7 +175,9 @@ async function deleteAccount(userId, pin) {
     await tx.notification.deleteMany({ where: { userId } });
     await tx.feedback.deleteMany({ where: { userId } });
     await tx.otpCode.deleteMany({ where: { phone: user.phone } });
-    await tx.kycVerification.updateMany({ where: { userId }, data: { dateOfBirth: null } });
+    // The ID hash goes too (FEAT-087): the matched/underage outcome is all
+    // the audit trail needs.
+    await tx.kycVerification.updateMany({ where: { userId }, data: { dateOfBirth: null, valueHash: null } });
     await recordAuditLog(
       { actorUserId: userId, action: 'ACCOUNT_DELETED', entityType: 'User', entityId: userId, beforeState: { role: user.role } },
       tx
