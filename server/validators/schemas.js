@@ -217,6 +217,9 @@ const updateSettingsSchema = z.object({
   boardmanCommissionRate: z.number().min(0).max(1).optional(),
   platformCommissionRate: z.number().min(0).max(1).optional(),
   resultConfirmationWindowHours: z.number().min(0).optional(),
+  // Missing from this schema, so zod dropped it and the Settings page's
+  // value was silently never saved.
+  minimumBetters: z.number().int().min(1).max(1000).optional(),
   tier0DailyDepositNgn: z.number().int().min(0).max(1_000_000_000).optional(),
   tier0MaxStakeNgn: z.number().int().min(0).max(1_000_000_000).optional(),
   tier1DailyDepositNgn: z.number().int().min(0).max(1_000_000_000).optional(),

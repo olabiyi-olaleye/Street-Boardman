@@ -92,3 +92,15 @@ describe('changing the limits', () => {
     expect(await prisma.auditLog.count({ where: { action: 'SETTING_UPDATED', entityId: 'tier0MaxStakeNgn' } })).toBe(1);
   });
 });
+
+// Regression: minimumBetters was missing from updateSettingsSchema, so zod
+// dropped it and the admin's change was silently never saved.
+describe('minimum betters setting', () => {
+  it('is saved when staff change it', async () => {
+    const admin = (await staffAgent('SUPER_ADMIN')).agent;
+    const saved = await admin.patch('/api/admin/settings').send({ minimumBetters: 4 });
+    expect(saved.status).toBe(200);
+    expect(saved.body.settings.minimumBetters).toBe(4);
+    expect((await admin.patch('/api/admin/settings').send({ minimumBetters: 0 })).status).toBe(422);
+  });
+});
