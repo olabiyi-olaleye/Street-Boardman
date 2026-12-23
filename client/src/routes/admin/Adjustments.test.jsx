@@ -61,3 +61,21 @@ describe('Balance adjustments (FEAT-083)', () => {
     await waitFor(() => expect(api.get).toHaveBeenLastCalledWith('/admin/users?q=0802'));
   });
 });
+
+describe('Staff roles on the Users page (FEAT-084)', () => {
+  it("changes another admin's role, and locks your own", async () => {
+    api.get.mockResolvedValue({ users: [
+      { id: 'me', fullName: 'Me', phone: '08000000000', role: 'ADMIN', staffRole: 'SUPER_ADMIN', status: 'ACTIVE' },
+      { id: 'a2', fullName: 'Second Admin', phone: '08000000009', role: 'ADMIN', staffRole: 'SUPER_ADMIN', status: 'ACTIVE' },
+    ] });
+    at('/admin/users', <Users />);
+
+    expect(await screen.findByLabelText('Staff role for Me')).toBeDisabled();
+    const theirs = screen.getByLabelText('Staff role for Second Admin');
+    expect(theirs).toHaveValue('SUPER_ADMIN');
+    fireEvent.change(theirs, { target: { value: 'FINANCE' } });
+    await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/admin/staff/a2/role', { staffRole: 'FINANCE' }));
+    fireEvent.change(theirs, { target: { value: '' } });
+    await waitFor(() => expect(api.patch).toHaveBeenLastCalledWith('/admin/staff/a2/role', { staffRole: null }));
+  });
+});

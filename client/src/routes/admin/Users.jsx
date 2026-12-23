@@ -6,10 +6,12 @@ import AdminLayout from '../../components/AdminLayout';
 import { DataTable } from '../../components/AdminKit';
 import { StatusBadge } from '../../components/ui/status-badge';
 import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
+import { Input, Select } from '../../components/ui/input';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Users() {
   const { t } = useTranslation('admin');
+  const { user: me } = useAuth();
   const [users, setUsers] = useState([]);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
@@ -22,6 +24,18 @@ export default function Users() {
     setError('');
     try {
       await api.patch(`/admin/users/${id}/${action}`);
+      load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  // FEAT-084: staff roles decide what each admin can do (TASK-030). Only a
+  // super admin may change them, and never their own (the server refuses).
+  const setRole = async (id, staffRole) => {
+    setError('');
+    try {
+      await api.patch(`/admin/staff/${id}/role`, { staffRole: staffRole || null });
       load();
     } catch (err) {
       setError(err.message);
@@ -45,7 +59,26 @@ export default function Users() {
           columns={[
             { key: 'fullName', label: t('cols.name'), render: (u) => <strong>{u.fullName}</strong> },
             { key: 'phone', label: t('cols.phone') },
-            { key: 'role', label: t('cols.role'), render: (u) => t(`roles.${u.role}`, { defaultValue: u.role }) },
+            {
+              key: 'role', label: t('cols.role'),
+              render: (u) => u.role !== 'ADMIN' ? t(`roles.${u.role}`, { defaultValue: u.role }) : (
+                <>
+                  <label htmlFor={`staff-role-${u.id}`} className="sr-only">{t('users.staffRoleFor', { name: u.fullName })}</label>
+                  <Select
+                    id={`staff-role-${u.id}`}
+                    value={u.staffRole ?? ''}
+                    disabled={u.id === me?.id}
+                    title={u.id === me?.id ? t('users.ownRole') : undefined}
+                    onChange={(e) => setRole(u.id, e.target.value)}
+                    className="w-auto py-2 text-sm"
+                  >
+                    {['', 'SUPPORT', 'FINANCE', 'COMPLIANCE', 'SUPER_ADMIN'].map((r) => (
+                      <option key={r || 'none'} value={r}>{t(`users.staffRoles.${r || 'NONE'}`)}</option>
+                    ))}
+                  </Select>
+                </>
+              ),
+            },
             { key: 'status', label: t('cols.status'), render: (u) => <StatusBadge kind="user" status={u.status} /> },
             {
               key: 'action', label: t('cols.action'), align: 'right',

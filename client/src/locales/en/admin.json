@@ -62,7 +62,16 @@
     "search": "Search users",
     "searchPlaceholder": "Name or phone number",
     "searchButton": "Search",
-    "adjust": "Adjust balance"
+    "adjust": "Adjust balance",
+    "staffRoleFor": "Staff role for {{name}}",
+    "ownRole": "Another super admin must change your role",
+    "staffRoles": {
+      "NONE": "Admin · no access",
+      "SUPPORT": "Admin · Support (view only)",
+      "FINANCE": "Admin · Finance",
+      "COMPLIANCE": "Admin · Compliance",
+      "SUPER_ADMIN": "Admin · Super admin"
+    }
   },
   "ledger": {
     "title": "Financial Ledger",

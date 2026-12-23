@@ -109,4 +109,15 @@ describe('Staff permission gating on admin routes (TASK-030)', () => {
     expect(logs).toHaveLength(1);
     expect(logs[0].afterState.staffRole).toBe('FINANCE');
   });
+
+  // FEAT-084: the Users screen can now change roles; a slip on your own
+  // row would leave you with no permissions and no way back.
+  it("refuses to change one's own staff role, so the last super admin can't demote themselves", async () => {
+    const { agent, userId } = await loginAsAdmin('SUPER_ADMIN');
+    const res = await agent.patch(`/api/admin/staff/${userId}/role`).send({ staffRole: null });
+    expect(res.status).toBe(403);
+    expect(res.body.error).toMatch(/own staff role/);
+    const after = await prisma.user.findUnique({ where: { id: userId } });
+    expect(after.staffRole).toBe('SUPER_ADMIN');
+  });
 });
