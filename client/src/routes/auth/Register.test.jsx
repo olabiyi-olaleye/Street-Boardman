@@ -13,7 +13,7 @@ describe('Register screens (FEAT-068)', () => {
     expect(screen.getByLabelText('Choose a PIN (4+ digits)')).toHaveAccessibleDescription(
       'You will use it to log in and to confirm withdrawals.'
     );
-    expect(screen.getByText('Your stake is held by the platform, not the Boardman.')).toBeInTheDocument();
+    expect(screen.getByText('Your stake goes into the competition pool, not to the Boardman.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/');
   });
 
