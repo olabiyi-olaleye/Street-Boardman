@@ -7,6 +7,7 @@ import PageTitle from './components/PageTitle';
 import Landing from './routes/auth/Landing';
 import Login from './routes/auth/Login';
 import ForgotPin from './routes/auth/ForgotPin';
+import LegalPage from './routes/public/LegalPage';
 import RegisterBetter from './routes/auth/RegisterBetter';
 import RegisterBoardman from './routes/auth/RegisterBoardman';
 import SharedTicket from './routes/public/SharedTicket';
@@ -72,6 +73,7 @@ export default function App() {
         <Route path="/register/better" element={<RegisterBetter />} />
         <Route path="/register/boardman" element={<RegisterBoardman />} />
         <Route path="/tickets/:token" element={<SharedTicket />} />
+        <Route path="/legal/:doc" element={<LegalPage />} />
 
         <Route path="/better" element={<ProtectedRoute role="BETTER"><BetterHome /></ProtectedRoute>} />
         <Route path="/better/competitions" element={<ProtectedRoute role="BETTER"><Competitions /></ProtectedRoute>} />

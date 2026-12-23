@@ -6,6 +6,7 @@
     "home": "StreetBoardman",
     "login": "Log in",
     "forgotPin": "Reset your PIN",
+    "legal": "Terms and policies",
     "registerBetter": "Register as a Better",
     "registerBoardman": "Become a Boardman",
     "ticket": "Bet ticket",
@@ -239,5 +240,14 @@
     "confirmLabel": "Type DELETE to confirm",
     "keep": "Keep it",
     "deleteButton": "Delete for good"
+  },
+  "legal": {
+    "back": "Back to home",
+    "notFound": "We could not find that page",
+    "home": "Go to the home page",
+    "draft": "Pilot notice — draft pending legal review",
+    "updated": "Last updated {{date}}",
+    "pending": "Being prepared — contact us via Feedback.",
+    "contactFeedback": "Open Feedback"
   }
 }
