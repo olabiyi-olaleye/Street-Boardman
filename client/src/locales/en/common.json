@@ -104,5 +104,21 @@
     "REFUND": "Refund",
     "ADJUSTMENT": "Adjustment"
   },
-  "txnBalanceAfter": "Balance after {{amount}}"
+  "txnBalanceAfter": "Balance after {{amount}}",
+  "kyc": {
+    "title": "ID verification",
+    "verified": "Verified",
+    "notVerified": "Not verified",
+    "verifiedText": "Your ID is verified. You can withdraw to your bank.",
+    "why": "Verify your BVN or NIN once before your first withdrawal. It confirms the money goes to you and that you are 18 or older.",
+    "typeLabel": "ID type",
+    "BVN": "BVN",
+    "NIN": "NIN",
+    "numberLabel": "Your {{type}} (11 digits)",
+    "numberHint": "We check it with the ID provider and keep only a scrambled copy, never the number itself.",
+    "submit": "Verify my ID",
+    "checking": "Checking…",
+    "noMatch": "We couldn't match that number. Check it and try again.",
+    "underage": "This ID belongs to someone under 18. Betting on StreetBoardman is for adults only."
+  }
 }

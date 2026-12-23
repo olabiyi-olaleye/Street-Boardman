@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { StatusBadge } from './ui/status-badge';
+import IdVerification from './IdVerification';
 
 // FEAT-069: one profile layout for Betters and Boardmen — who you are at the
 // top, account facts as a list, help last. `children` adds role-specific
@@ -41,6 +42,7 @@ export default function ProfileView({ ns, children }) {
         </div>
         {children}
       </dl>
+      <IdVerification />
       <section className="rounded-[20px] bg-ink p-4 text-on-ink">
         <h2 className="mb-1 mt-0 text-[17px] font-bold">{t('profile.needHelp')}</h2>
         <p className="m-0 text-sm leading-normal text-on-ink-muted">{t('profile.helpText')}</p>
