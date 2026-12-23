@@ -68,7 +68,17 @@
     "cancel": "Cancel",
     "winnerLabel": "Who won?",
     "pendingNotice": "Waiting for confirmation. Betters can report a problem until then; payouts wait.",
-    "resultFinal": "Result confirmed: {{winner}}."
+    "resultFinal": "Result confirmed: {{winner}}.",
+    "cancelCompetition": "Cancel competition",
+    "cancelTitle": "Cancel and refund everyone?",
+    "cancelExplain_one": "The {{count}} bet placed is refunded in full and no commission is taken. This cannot be undone.",
+    "cancelExplain_other": "All {{count}} bets placed are refunded in full and no commission is taken. This cannot be undone.",
+    "cancelReasonLabel": "Tell your Betters why",
+    "cancelReasonPlaceholder": "e.g. The match was called off because of rain",
+    "keepIt": "Keep it",
+    "cancelConfirm": "Cancel & Refund",
+    "cancelledMessage_one": "Competition cancelled. {{count}} bet refunded.",
+    "cancelledMessage_other": "Competition cancelled. {{count}} bets refunded."
   },
   "revenue": {
     "title": "Revenue & Commission",

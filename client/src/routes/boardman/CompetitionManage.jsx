@@ -24,6 +24,8 @@ export default function CompetitionManage() {
   const [submitting, setSubmitting] = useState(false);
   // FEAT-070: closing betting can't be undone, so it takes a second tap.
   const [confirmClose, setConfirmClose] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
 
   const load = () => {
     api.get(`/competitions/${id}`).then((d) => setCompetition(d.competition));
@@ -39,6 +41,22 @@ export default function CompetitionManage() {
     try {
       await api.patch(`/competitions/${id}/close-betting`);
       setConfirmClose(false);
+      load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  // FEAT-079: a match that doesn't happen (rain, no-show) needs a way to
+  // give everyone their stake back. Only before a result is in, as the
+  // server enforces; after that it is a dispute for an admin.
+  const onCancel = async (e) => {
+    e.preventDefault();
+    setError('');
+    try {
+      const d = await api.post(`/competitions/${id}/cancel`, { reason: cancelReason.trim() });
+      setCancelOpen(false);
+      setMessage(t('manage.cancelledMessage', { count: d.refundedBets }));
       load();
     } catch (err) {
       setError(err.message);
@@ -152,6 +170,23 @@ export default function CompetitionManage() {
         {status === 'DISPUTED' && <p className="error-banner">{t('manage.disputedNotice')}</p>}
         {['RESULT_CONFIRMED', 'PAYOUT_PROCESSING', 'COMPLETED'].includes(status) && competition.result && (
           <p className="success-banner">{t('manage.resultFinal', { winner: competition.betOptions.find((o) => o.id === competition.result.winningOptionId)?.label ?? '' })}</p>
+        )}
+
+        {['DRAFT', 'BETTING_OPEN', 'BETTING_CLOSED'].includes(status) && (
+          cancelOpen ? (
+            <form className={`${card} mt-3 border-[1.5px] border-risk`} onSubmit={onCancel} aria-labelledby="cancel-title">
+              <h2 id="cancel-title" className="mb-1 mt-0 text-[17px] font-bold">{t('manage.cancelTitle')}</h2>
+              <p className="mb-3 mt-0 text-sm leading-normal text-muted">{t('manage.cancelExplain', { count: bets.length })}</p>
+              <Label htmlFor="cancel-reason">{t('manage.cancelReasonLabel')}</Label>
+              <Textarea id="cancel-reason" rows={2} maxLength={500} className="mb-3 resize-none" value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} placeholder={t('manage.cancelReasonPlaceholder')} />
+              <div className="grid grid-cols-[1fr_2fr] gap-2.5">
+                <Button variant="secondary" type="button" className="mb-0" onClick={() => setCancelOpen(false)}>{t('manage.keepIt')}</Button>
+                <Button variant="destructive" type="submit" className="mb-0" disabled={cancelReason.trim().length < 5}>{t('manage.cancelConfirm')}</Button>
+              </div>
+            </form>
+          ) : (
+            <Button variant="destructive" className="mt-3" onClick={() => setCancelOpen(true)}>{t('manage.cancelCompetition')}</Button>
+          )
         )}
 
         <h2 className="mb-3 mt-6 text-xl font-bold">{t('manage.betsReceived')}</h2>

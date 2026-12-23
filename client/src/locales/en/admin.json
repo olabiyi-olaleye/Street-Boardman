@@ -58,7 +58,20 @@
   "users": {
     "title": "Users",
     "suspend": "Suspend",
-    "reactivate": "Reactivate"
+    "reactivate": "Reactivate",
+    "search": "Search users",
+    "searchPlaceholder": "Name or phone number",
+    "searchButton": "Search",
+    "adjust": "Adjust balance",
+    "staffRoleFor": "Staff role for {{name}}",
+    "ownRole": "Another super admin must change your role",
+    "staffRoles": {
+      "NONE": "Admin · no access",
+      "SUPPORT": "Admin · Support (view only)",
+      "FINANCE": "Admin · Finance",
+      "COMPLIANCE": "Admin · Compliance",
+      "SUPER_ADMIN": "Admin · Super admin"
+    }
   },
   "ledger": {
     "title": "Financial Ledger",
@@ -189,6 +202,84 @@
     "reasonLabel": "Reason for rejecting",
     "reasonPlaceholder": "e.g. Account name does not match",
     "reject": "Reject & Refund",
-    "rejectHint": "The amount goes back to their wallet and they see your reason."
+    "rejectHint": "The amount goes back to their wallet and they are notified. Your reason is kept on the ledger."
+  },
+  "reports": {
+    "title": "Reports",
+    "from": "From",
+    "to": "Up to (not including)",
+    "moneyIn": "Betting and earnings",
+    "platformCommission": "Platform commission earned",
+    "staked_one": "Staked ({{count}} bet)",
+    "staked_other": "Staked ({{count}} bets)",
+    "deposits_one": "Deposits ({{count}})",
+    "deposits_other": "Deposits ({{count}})",
+    "bettors": "Different Betters",
+    "moneyOut": "Paid out",
+    "winnings": "Winnings",
+    "refunds": "Refunds",
+    "boardmanCommission": "Boardman commission",
+    "withdrawalsPaid_one": "Withdrawals paid ({{count}})",
+    "withdrawalsPaid_other": "Withdrawals paid ({{count}})",
+    "adjustments": "Manual adjustments",
+    "floatTitle": "Payout balance",
+    "floatDemo": "Demo mode: there is no real payout account to check. This shows what is still owed to users.",
+    "floatOk": "The payout account covers everything still owed.",
+    "floatLow": "The payout account is running low. Top it up before paying more withdrawals.",
+    "owed": "Owed to users (waiting withdrawals)",
+    "balance": "Payout account balance",
+    "waiting_one": "{{count}} withdrawal waiting.",
+    "waiting_other": "{{count}} withdrawals waiting.",
+    "refresh": "Refresh"
+  },
+  "bets": {
+    "title": "Bets",
+    "filterLabel": "Show bets",
+    "all": "All",
+    "search": "Search by bet code",
+    "searchPlaceholder": "Bet code, e.g. SB-000123",
+    "searchButton": "Search",
+    "count_one": "{{count}} bet",
+    "count_other": "{{count}} bets",
+    "csv": "Download CSV",
+    "none": "No bets match.",
+    "code": "Bet code",
+    "competition": "Competition · pick",
+    "stake": "Stake",
+    "placed": "Placed"
+  },
+  "adjustments": {
+    "title": "Balance adjustments",
+    "howTo": "To correct a balance, find the user on the Users page and choose \"Adjust balance\". A second admin must approve before any money moves.",
+    "proposeTitle": "Adjust {{name}}'s balance",
+    "proposeText": "Nothing changes until a different admin approves this.",
+    "direction": "Direction",
+    "credit": "Add money",
+    "debit": "Take money",
+    "amount": "Amount (₦)",
+    "reason": "Reason",
+    "reasonHint": "At least 10 characters. It is kept on the ledger with the adjustment.",
+    "propose": "Send for approval",
+    "cancel": "Cancel",
+    "proposed": "Sent. Another admin must approve it.",
+    "approved": "Approved. The balance has changed.",
+    "rejected": "Rejected. No money moved.",
+    "filterLabel": "Show adjustments",
+    "filter": {
+      "PENDING": "Waiting",
+      "ALL": "All"
+    },
+    "none": "No adjustments.",
+    "status": {
+      "PENDING": "Waiting for approval",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "by": "Proposed by {{name}} · {{date}}",
+    "needsOther": "You proposed this, so a different admin must review it.",
+    "note": "Review note",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectHint": "A note is optional to approve and needed (5+ characters) to reject."
   }
 }

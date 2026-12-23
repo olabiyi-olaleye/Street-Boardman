@@ -28,6 +28,7 @@ const Deposit = fromRole(better, 'Deposit');
 const Withdraw = fromRole(better, 'Withdraw');
 const TransactionHistory = fromRole(better, 'TransactionHistory');
 const Profile = fromRole(better, 'Profile');
+const PlaySafely = fromRole(better, 'PlaySafely');
 const BoardmanDashboard = fromRole(boardman, 'BoardmanDashboard');
 const CreateCompetition = fromRole(boardman, 'CreateCompetition');
 const ActiveCompetitions = fromRole(boardman, 'ActiveCompetitions');
@@ -48,9 +49,13 @@ const Security = fromRole(admin, 'Security');
 const PilotMetrics = fromRole(admin, 'PilotMetrics');
 const AdminFeedback = fromRole(admin, 'AdminFeedback');
 const AdminWithdrawals = fromRole(admin, 'Withdrawals');
+const Reports = fromRole(admin, 'Reports');
+const AdminBets = fromRole(admin, 'Bets');
+const Adjustments = fromRole(admin, 'Adjustments');
 // Every role can send feedback (FEAT-066), so it's its own small chunk.
 const Feedback = lazy(() => import('./routes/Feedback'));
 const Notifications = lazy(() => import('./routes/Notifications'));
+const YourData = lazy(() => import('./routes/YourData'));
 
 export default function App() {
   const { t } = useTranslation('common');
@@ -74,6 +79,7 @@ export default function App() {
         <Route path="/better/withdraw" element={<ProtectedRoute role="BETTER"><Withdraw /></ProtectedRoute>} />
         <Route path="/better/transactions" element={<ProtectedRoute role="BETTER"><TransactionHistory /></ProtectedRoute>} />
         <Route path="/better/profile" element={<ProtectedRoute role="BETTER"><Profile /></ProtectedRoute>} />
+        <Route path="/better/play-safely" element={<ProtectedRoute role="BETTER"><PlaySafely /></ProtectedRoute>} />
 
         <Route path="/boardman" element={<ProtectedRoute role="BOARDMAN"><BoardmanDashboard /></ProtectedRoute>} />
         <Route path="/boardman/create" element={<ProtectedRoute role="BOARDMAN"><CreateCompetition /></ProtectedRoute>} />
@@ -95,10 +101,14 @@ export default function App() {
         <Route path="/admin/security" element={<ProtectedRoute role="ADMIN"><Security /></ProtectedRoute>} />
         <Route path="/admin/pilot" element={<ProtectedRoute role="ADMIN"><PilotMetrics /></ProtectedRoute>} />
         <Route path="/admin/feedback" element={<ProtectedRoute role="ADMIN"><AdminFeedback /></ProtectedRoute>} />
+        <Route path="/admin/reports" element={<ProtectedRoute role="ADMIN"><Reports /></ProtectedRoute>} />
+        <Route path="/admin/adjustments" element={<ProtectedRoute role="ADMIN"><Adjustments /></ProtectedRoute>} />
+        <Route path="/admin/bets" element={<ProtectedRoute role="ADMIN"><AdminBets /></ProtectedRoute>} />
         <Route path="/admin/withdrawals" element={<ProtectedRoute role="ADMIN"><AdminWithdrawals /></ProtectedRoute>} />
 
         <Route path="/feedback" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />
         <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+        <Route path="/account/data" element={<ProtectedRoute><YourData /></ProtectedRoute>} />
 
         <Route path="*" element={<Landing />} />
       </Routes>

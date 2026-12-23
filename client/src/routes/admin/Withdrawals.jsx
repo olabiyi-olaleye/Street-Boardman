@@ -14,7 +14,7 @@ const FILTERS = ['PENDING', ''];
 // FEAT-077: the server has had approve/reject since TASK-002, but no screen,
 // so a requested withdrawal just sat there holding the user's money. Each
 // request is a decision card with the bank details the admin checks before
-// paying. Rejecting needs a reason: the user sees it on their refund.
+// paying. Rejecting needs a reason, kept as the ledger note on the refund.
 export default function Withdrawals() {
   const { t } = useTranslation('admin');
   const [status, setStatus] = useState('PENDING');

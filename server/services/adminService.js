@@ -98,6 +98,13 @@ async function reactivateUser(userId, adminUserId) {
 async function setStaffRole(targetUserId, staffRole, actingAdminId) {
   const target = await prisma.user.findUnique({ where: { id: targetUserId } });
   if (!target) throw new AppError('User not found', 404);
+  // With the Users screen able to change roles (FEAT-084), one slip could
+  // leave an admin with no permissions and no way back. Blocking self-changes
+  // also means the last SUPER_ADMIN can never be demoted: only another
+  // SUPER_ADMIN can change roles.
+  if (targetUserId === actingAdminId) {
+    throw new AppError('You cannot change your own staff role; ask another super admin', 403);
+  }
   if (target.role !== 'ADMIN') {
     throw new AppError('Only an ADMIN-role account can hold a staff role', 422);
   }

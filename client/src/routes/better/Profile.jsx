@@ -10,7 +10,8 @@ export default function Profile() {
     <>
       <TopBar title={t('profile.title')} />
       <Page>
-        <ProfileView ns="better" />
+        {/* FEAT-080: limits, breaks and exclusion live one tap away, not on the betting screens. */}
+        <ProfileView ns="better" links={[{ to: '/better/play-safely', label: t('profile.playSafely') }]} />
       </Page>
       <BottomNav role="BETTER" />
     </>
