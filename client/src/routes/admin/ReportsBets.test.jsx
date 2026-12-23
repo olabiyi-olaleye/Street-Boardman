@@ -54,3 +54,17 @@ describe('Admin bets (FEAT-082)', () => {
     expect(screen.getByRole('link', { name: 'Download CSV' })).toHaveAttribute('href', '/api/admin/bets?status=WON&q=SB-000042&format=csv');
   });
 });
+
+describe('Admin reports default period', () => {
+  it('starts on the 1st of this month in local time, not the UTC date', async () => {
+    const tz = process.env.TZ;
+    process.env.TZ = 'Africa/Lagos'; // ahead of UTC, like the pilot's admins
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 23, 0, 30));
+    api.get.mockResolvedValue({ report, float: null });
+    render(<MemoryRouter><Reports /></MemoryRouter>);
+    expect(api.get.mock.calls[0][0]).toBe('/admin/reports/summary?from=2026-12-01&to=2026-12-24');
+    vi.useRealTimers();
+    process.env.TZ = tz;
+  });
+});

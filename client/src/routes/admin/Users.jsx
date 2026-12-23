@@ -70,7 +70,7 @@ export default function Users() {
                     disabled={u.id === me?.id}
                     title={u.id === me?.id ? t('users.ownRole') : undefined}
                     onChange={(e) => setRole(u.id, e.target.value)}
-                    className="w-auto py-2 text-sm"
+                    className="w-auto py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {['', 'SUPPORT', 'FINANCE', 'COMPLIANCE', 'SUPER_ADMIN'].map((r) => (
                       <option key={r || 'none'} value={r}>{t(`users.staffRoles.${r || 'NONE'}`)}</option>

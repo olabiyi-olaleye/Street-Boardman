@@ -8,7 +8,9 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 
-const day = (d) => d.toISOString().slice(0, 10);
+// Local calendar date: toISOString() is UTC, which turned 1 December into
+// 30 November for anyone ahead of UTC (Lagos is UTC+1).
+const day = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // FEAT-082: the money summary (/admin/reports/summary, TASK-044) and the
 // payout balance check had no screen; finance had to call the API. One
@@ -18,7 +20,7 @@ export default function Reports() {
   const { t } = useTranslation('admin');
   const today = new Date();
   const [from, setFrom] = useState(day(new Date(today.getFullYear(), today.getMonth(), 1)));
-  const [to, setTo] = useState(day(new Date(today.getTime() + 86400e3)));
+  const [to, setTo] = useState(day(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)));
   const [report, setReport] = useState(null);
   const [float, setFloat] = useState(null);
   const [error, setError] = useState('');
