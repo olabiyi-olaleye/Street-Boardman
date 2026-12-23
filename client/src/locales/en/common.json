@@ -94,5 +94,15 @@
       "audit": "Audit logs",
       "security": "Account security"
     }
-  }
+  },
+  "txnType": {
+    "DEPOSIT": "Deposit",
+    "WITHDRAWAL": "Withdrawal",
+    "BET_STAKE": "Bet stake",
+    "BET_WIN": "Winnings",
+    "COMMISSION": "Commission",
+    "REFUND": "Refund",
+    "ADJUSTMENT": "Adjustment"
+  },
+  "txnBalanceAfter": "Balance after {{amount}}"
 }

@@ -5,10 +5,13 @@ import { api } from '../../api/client';
 import TopBar from '../../components/TopBar';
 import BottomNav from '../../components/BottomNav';
 import { Button } from '../../components/ui/button';
-import { Card } from '../../components/ui/card';
+import { cn } from '../../lib/utils';
+import { naira } from '../../lib/money';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Page } from '../../components/ui/page';
+
+const QUICK_AMOUNTS = [1000, 5000, 10000, 20000];
 
 export default function Deposit() {
   const { t } = useTranslation('better');
@@ -35,20 +38,37 @@ export default function Deposit() {
 
   return (
     <>
-      <TopBar title={t('deposit.title')} />
+      <TopBar title={t('deposit.title')} back="/better/wallet" />
       <Page>
-        <Card>
-          <strong>{t('deposit.demoMode')}</strong>
-          <p className="text-sm text-muted">{t('deposit.demoHint')}</p>
-        </Card>
+        {/* FEAT-069: dashed, not a solid card — it's a caveat, not content. */}
+        <div className="mb-4 rounded-[18px] border-[1.5px] border-dashed border-border px-4 py-3">
+          <strong className="text-[11px] tracking-[0.1em]">{t('deposit.demoMode')}</strong>
+          <p className="mb-0 mt-1 text-[13px] leading-snug text-muted">{t('deposit.demoHint')}</p>
+        </div>
         {error && <div className="error-banner" role="alert">{error}</div>}
         {success && <div className="success-banner" role="status">{success}</div>}
         <form onSubmit={onSubmit}>
           <div className="mb-4">
             <Label htmlFor="deposit-amount">{t('deposit.amountLabel')}</Label>
-            <Input id="deposit-amount" type="number" min="1" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+            <Input id="deposit-amount" type="number" min="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} className="font-display text-[28px] font-extrabold" required />
           </div>
-          <Button variant="primary" type="submit" disabled={submitting}>
+          <div className="mb-5 grid grid-cols-4 gap-2">
+            {QUICK_AMOUNTS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-pressed={Number(amount) === n}
+                onClick={() => setAmount(String(n))}
+                className={cn(
+                  'h-11 cursor-pointer rounded-xl border-[1.5px] bg-surface text-sm font-semibold tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-ink',
+                  Number(amount) === n ? 'border-ink' : 'border-line'
+                )}
+              >
+                {naira(n)}
+              </button>
+            ))}
+          </div>
+          <Button variant="money" type="submit" disabled={submitting}>
             {submitting ? t('deposit.processing') : t('deposit.submit')}
           </Button>
         </form>

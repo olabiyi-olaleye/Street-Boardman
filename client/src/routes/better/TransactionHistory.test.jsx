@@ -17,13 +17,16 @@ beforeEach(() => {
 });
 
 describe('TransactionHistory', () => {
-  it('lists transactions', async () => {
+  it('lists transactions with readable labels and signed amounts (FEAT-069)', async () => {
     api.get.mockResolvedValueOnce({
       transactions: [{ id: 't1', type: 'BET_STAKE', amount: -5000, balanceAfter: 10000, createdAt: '2026-01-15T00:00:00.000Z' }],
     });
     render(<MemoryRouter><TransactionHistory /></MemoryRouter>);
 
-    expect(await screen.findByText('BET STAKE')).toBeInTheDocument();
+    expect(await screen.findByText('Bet stake')).toBeInTheDocument();
+    expect(screen.queryByText(/BET_STAKE|BET STAKE/)).not.toBeInTheDocument();
+    expect(screen.getByText('−₦5,000')).toBeInTheDocument();
+    expect(screen.getByText(/Balance after ₦10,000/)).toBeInTheDocument();
   });
 
   it('offers a CSV statement download for the chosen month (FEAT-044)', async () => {

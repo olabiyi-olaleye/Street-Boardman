@@ -43,6 +43,9 @@ function makeCompetition({ pool, boardman = null, status = 'BETTING_OPEN', ...ov
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // The screen also reads /wallet/me for the balance hint (FEAT-069); any
+  // call a test doesn't set up resolves empty instead of returning undefined.
+  api.get.mockResolvedValue({});
 });
 
 describe('CompetitionDetail', () => {
@@ -51,7 +54,8 @@ describe('CompetitionDetail', () => {
     renderDetail();
 
     expect(await screen.findByText('Alpha vs Bravo')).toBeInTheDocument();
-    expect(screen.getByText(/₦15,000 in the pot so far/)).toBeInTheDocument();
+    expect(screen.getByText('In the pot so far')).toBeInTheDocument();
+    expect(screen.getByText('₦15,000')).toBeInTheDocument();
   });
 
   it('hides per-option payout odds while betting is open — no confident number, just the pot notice', async () => {
