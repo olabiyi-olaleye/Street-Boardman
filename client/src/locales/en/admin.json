@@ -58,7 +58,11 @@
   "users": {
     "title": "Users",
     "suspend": "Suspend",
-    "reactivate": "Reactivate"
+    "reactivate": "Reactivate",
+    "search": "Search users",
+    "searchPlaceholder": "Name or phone number",
+    "searchButton": "Search",
+    "adjust": "Adjust balance"
   },
   "ledger": {
     "title": "Financial Ledger",
@@ -189,7 +193,7 @@
     "reasonLabel": "Reason for rejecting",
     "reasonPlaceholder": "e.g. Account name does not match",
     "reject": "Reject & Refund",
-    "rejectHint": "The amount goes back to their wallet and they see your reason."
+    "rejectHint": "The amount goes back to their wallet and they are notified. Your reason is kept on the ledger."
   },
   "reports": {
     "title": "Reports",
@@ -234,5 +238,39 @@
     "competition": "Competition · pick",
     "stake": "Stake",
     "placed": "Placed"
+  },
+  "adjustments": {
+    "title": "Balance adjustments",
+    "howTo": "To correct a balance, find the user on the Users page and choose \"Adjust balance\". A second admin must approve before any money moves.",
+    "proposeTitle": "Adjust {{name}}'s balance",
+    "proposeText": "Nothing changes until a different admin approves this.",
+    "direction": "Direction",
+    "credit": "Add money",
+    "debit": "Take money",
+    "amount": "Amount (₦)",
+    "reason": "Reason",
+    "reasonHint": "At least 10 characters. It is kept on the ledger with the adjustment.",
+    "propose": "Send for approval",
+    "cancel": "Cancel",
+    "proposed": "Sent. Another admin must approve it.",
+    "approved": "Approved. The balance has changed.",
+    "rejected": "Rejected. No money moved.",
+    "filterLabel": "Show adjustments",
+    "filter": {
+      "PENDING": "Waiting",
+      "ALL": "All"
+    },
+    "none": "No adjustments.",
+    "status": {
+      "PENDING": "Waiting for approval",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "by": "Proposed by {{name}} · {{date}}",
+    "needsOther": "You proposed this, so a different admin must review it.",
+    "note": "Review note",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectHint": "A note is optional to approve and needed (5+ characters) to reject."
   }
 }

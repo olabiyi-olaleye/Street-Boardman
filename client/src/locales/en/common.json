@@ -103,7 +103,8 @@
       "security": "Account security",
       "withdrawals": "Withdrawals",
       "reports": "Reports",
-      "bets": "Bets"
+      "bets": "Bets",
+      "adjustments": "Balance adjustments"
     }
   },
   "txnType": {

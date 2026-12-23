@@ -1,18 +1,22 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import AdminLayout from '../../components/AdminLayout';
 import { DataTable } from '../../components/AdminKit';
 import { StatusBadge } from '../../components/ui/status-badge';
 import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
 
 export default function Users() {
   const { t } = useTranslation('admin');
   const [users, setUsers] = useState([]);
   const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
 
-  const load = () => api.get('/admin/users').then((d) => setUsers(d.users));
-  useEffect(() => { load(); }, []);
+  const load = () => api.get(`/admin/users${query ? `?q=${encodeURIComponent(query)}` : ''}`).then((d) => setUsers(d.users));
+  useEffect(() => { load(); }, [query]);
 
   const act = async (id, action) => {
     setError('');
@@ -29,6 +33,12 @@ export default function Users() {
     <>
       <AdminLayout title={t('users.title')}>
         {error && <div className="error-banner" role="alert">{error}</div>}
+        {/* FEAT-083: find a user by name or phone; the list shows one page. */}
+        <form role="search" className="mb-4 flex max-w-xl gap-2" onSubmit={(e) => { e.preventDefault(); setQuery(search.trim()); }}>
+          <label htmlFor="users-search" className="sr-only">{t('users.search')}</label>
+          <Input id="users-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('users.searchPlaceholder')} className="min-w-0 py-2.5" />
+          <Button variant="primary" size="sm" type="submit">{t('users.searchButton')}</Button>
+        </form>
         <DataTable
           caption={t('users.title')}
           rows={users}
@@ -39,9 +49,16 @@ export default function Users() {
             { key: 'status', label: t('cols.status'), render: (u) => <StatusBadge kind="user" status={u.status} /> },
             {
               key: 'action', label: t('cols.action'), align: 'right',
-              render: (u) => u.role === 'ADMIN' ? null : u.status === 'ACTIVE'
-                ? <Button variant="destructive" size="sm" onClick={() => act(u.id, 'suspend')}>{t('users.suspend')}</Button>
-                : <Button variant="primary" size="sm" onClick={() => act(u.id, 'reactivate')}>{t('users.reactivate')}</Button>,
+              render: (u) => u.role === 'ADMIN' ? null : (
+                <div className="flex justify-end gap-2">
+                  <Button asChild variant="secondary" size="sm">
+                    <Link to={`/admin/adjustments?${new URLSearchParams({ user: u.id, name: u.fullName })}`}>{t('users.adjust')}</Link>
+                  </Button>
+                  {u.status === 'ACTIVE'
+                    ? <Button variant="destructive" size="sm" onClick={() => act(u.id, 'suspend')}>{t('users.suspend')}</Button>
+                    : <Button variant="primary" size="sm" onClick={() => act(u.id, 'reactivate')}>{t('users.reactivate')}</Button>}
+                </div>
+              ),
             },
           ]}
         />
