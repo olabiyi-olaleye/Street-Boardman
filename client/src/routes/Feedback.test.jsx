@@ -6,7 +6,8 @@ import TopBar from '../components/TopBar';
 import { api } from '../api/client';
 
 vi.mock('../api/client', () => ({
-  api: { post: vi.fn() },
+  // get: TopBar reads the unread notification count (FEAT-078).
+  api: { post: vi.fn(), get: vi.fn(() => Promise.resolve({ notifications: [], unread: 0 })) },
 }));
 
 vi.mock('../context/AuthContext', () => ({

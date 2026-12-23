@@ -147,5 +147,22 @@
     "verifyFirstAction": "Verify my ID",
     "historyTitle": "Your withdrawals",
     "historyEmpty": "No withdrawals yet."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "link": "Notifications",
+    "linkUnread_one": "Notifications, {{count}} new",
+    "linkUnread_other": "Notifications, {{count}} new",
+    "new": "New",
+    "emptyTitle": "Nothing yet",
+    "emptyText": "Wins, refunds and withdrawal updates will show up here.",
+    "types": {
+      "BET_WON": "You won",
+      "COMPETITION_CANCELLED": "Competition cancelled · refunded",
+      "WITHDRAWAL_PAID": "Withdrawal paid",
+      "WITHDRAWAL_FAILED": "Withdrawal failed · refunded",
+      "WITHDRAWAL_REJECTED": "Withdrawal rejected · refunded",
+      "OTHER": "Update"
+    }
   }
 }
