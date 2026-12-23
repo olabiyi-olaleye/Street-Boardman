@@ -43,14 +43,14 @@ export default function BoardmanWithdraw() {
 
   return (
     <>
-      <TopBar title={t('boardmanWithdraw.title')} />
+      <TopBar title={t('boardmanWithdraw.title')} back="/boardman/wallet" />
       <Page>
         {error && <div className="error-banner" role="alert">{error}</div>}
         {success && <div className="success-banner" role="status">{success}</div>}
         <form onSubmit={onSubmit}>
           <div className="mb-4">
             <Label htmlFor="withdraw-amount">{t('boardmanWithdraw.amountLabel')}</Label>
-            <Input id="withdraw-amount" type="number" min="1" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+            <Input id="withdraw-amount" type="number" min="1" inputMode="numeric" className="font-display text-[28px] font-extrabold" value={amount} onChange={(e) => setAmount(e.target.value)} required />
           </div>
           <div className="mb-4">
             <Label htmlFor="withdraw-bank-name">{t('boardmanWithdraw.bankNameLabel')}</Label>
@@ -66,10 +66,10 @@ export default function BoardmanWithdraw() {
           </div>
           <div className="mb-4">
             <Label htmlFor="withdraw-pin">{t('boardmanWithdraw.pinLabel')}</Label>
-            <Input id="withdraw-pin" type="password" inputMode="numeric" autoComplete="current-password" value={pin} onChange={(e) => setPin(e.target.value)} required />
-            <p className="text-sm text-muted">{t('boardmanWithdraw.pinHint')}</p>
+            <Input id="withdraw-pin" type="password" inputMode="numeric" autoComplete="current-password" value={pin} onChange={(e) => setPin(e.target.value)} aria-describedby="withdraw-pin-hint" required />
+            <p id="withdraw-pin-hint" className="mb-0 mt-1.5 text-xs leading-snug text-muted">{t('boardmanWithdraw.pinHint')}</p>
           </div>
-          <Button variant="primary" type="submit" disabled={submitting}>
+          <Button variant="money" type="submit" disabled={submitting}>
             {submitting ? t('boardmanWithdraw.requesting') : t('boardmanWithdraw.submit')}
           </Button>
         </form>

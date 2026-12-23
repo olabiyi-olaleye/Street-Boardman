@@ -4,12 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import TopBar from '../../components/TopBar';
 import BottomNav from '../../components/BottomNav';
+import BoardmanCompCard, { groupOf } from '../../components/BoardmanCompCard';
 import { useAuth } from '../../context/AuthContext';
-import { Button } from '../../components/ui/button';
-import { Card } from '../../components/ui/card';
-import { Badge } from '../../components/ui/badge';
 import { Page } from '../../components/ui/page';
+import { naira } from '../../lib/money';
 
+// FEAT-070: commission balance in the header panel (Create is the lime tab);
+// below it
+// only the competitions waiting on the Boardman, so the dashboard answers
+// "what do I need to do now".
 export default function BoardmanDashboard() {
   const { t } = useTranslation('boardman');
   const { user, boardmanProfile } = useAuth();
@@ -22,42 +25,39 @@ export default function BoardmanDashboard() {
   }, []);
 
   const isApproved = boardmanProfile?.approvalStatus === 'APPROVED';
+  const needs = competitions.filter((c) => groupOf(c) === 'needs');
+  const running = competitions.filter((c) => groupOf(c) === 'waiting');
 
   return (
     <>
-      <TopBar title={t('dashboard.title')} />
+      <TopBar title={t('dashboard.welcome', { name: user?.fullName })}>
+        <div className="mt-4 flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="m-0 text-[13px] text-on-ink-muted">{t('dashboard.commissionBalance')}</p>
+            <p className="mb-0 mt-1 font-display text-[42px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
+              {wallet ? naira(wallet.balance) : '₦…'}
+            </p>
+          </div>
+        </div>
+      </TopBar>
       <Page>
-        <h2>{t('dashboard.welcome', { name: user?.fullName })}</h2>
-
         {!isApproved && (
-          <div className="error-banner" role="alert">
-            {t('dashboard.notApproved', { status: boardmanProfile?.approvalStatus })}
+          <div className="notice-banner" role="status">
+            {t('dashboard.notApproved', {
+              status: t(`common:status.approval.${boardmanProfile?.approvalStatus}`, { defaultValue: boardmanProfile?.approvalStatus }),
+            })}
           </div>
         )}
 
-        <Card>
-          <p className="text-sm text-muted">{t('dashboard.commissionBalance')}</p>
-          <p className="text-[18px] font-bold">₦{wallet ? Number(wallet.balance).toLocaleString() : '...'}</p>
-        </Card>
-
-        <Button asChild variant="primary">
-          <Link to="/boardman/create">{t('dashboard.createCompetition')}</Link>
-        </Button>
-
-        <h2 className="mt-6">{t('dashboard.yourCompetitions')}</h2>
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="m-0 text-xl font-bold">{t('dashboard.needsYou', { count: needs.length })}</h2>
+          <Link to="/boardman/active" className="text-[13px] font-semibold text-ink">{t('dashboard.seeAll')}</Link>
+        </div>
         {competitions.length === 0 && <p className="text-sm text-muted">{t('dashboard.none')}</p>}
-        {competitions.slice(0, 5).map((c) => (
-          <Card key={c.id}>
-            <div className="flex justify-between">
-              <strong>{c.title}</strong>
-              <Badge variant="open">{c.status.replace('_', ' ')}</Badge>
-            </div>
-            <p className="text-sm text-muted">{c.category}</p>
-          </Card>
-        ))}
-        <Button asChild variant="secondary">
-          <Link to="/boardman/active">{t('dashboard.manage')}</Link>
-        </Button>
+        {competitions.length > 0 && needs.length === 0 && (
+          <p className="text-sm text-muted">{t('dashboard.nothingNeeded', { count: running.length })}</p>
+        )}
+        {needs.slice(0, 5).map((c) => <BoardmanCompCard key={c.id} competition={c} />)}
       </Page>
       <BottomNav role="BOARDMAN" />
     </>

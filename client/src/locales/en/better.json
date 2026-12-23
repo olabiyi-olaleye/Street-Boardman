@@ -7,10 +7,10 @@
     "openCompetitions": "Open competitions",
     "noneOpen": "No competitions open right now.",
     "bettingCloses": "{{category}} · Betting closes {{date}}",
-    "seeAll": "See all competitions"
+    "seeAll": "See all"
   },
   "competitions": {
-    "title": "Available Competitions",
+    "title": "Competitions",
     "searchLabel": "Search",
     "searchPlaceholder": "Team, player, or title",
     "categoryLabel": "Category",
@@ -30,7 +30,9 @@
     "closes": "{{category}} · Closes {{date}}",
     "poolInfo": "{{count}} betting options · ₦{{pool}} in the pot",
     "runBy": "Run by {{name}}",
-    "trust": "Trust {{score}}"
+    "trust": "Trust {{score}}",
+    "inPot": "{{pool}} in the pot",
+    "optionCount": "{{count}} betting options"
   },
   "competitionDetail": {
     "closes": "{{category}} · Betting closes {{date}}",
@@ -50,7 +52,12 @@
     "potNotice": "Your payout depends on how much comes in — check back once betting closes.",
     "confirmBet": "Confirm Bet",
     "placingBet": "Placing bet...",
-    "edit": "Edit"
+    "edit": "Edit",
+    "inPotSoFar": "In the pot so far",
+    "share": "{{pct}}% of the pot · {{staked}} staked",
+    "quickStake": "Quick stake",
+    "balance": "Balance {{amount}}",
+    "topTitle": "Competition"
   },
   "boardmanProfile": {
     "title": "Boardman",
@@ -66,7 +73,16 @@
   "myBets": {
     "title": "My Bets",
     "none": "You haven't placed any bets yet.",
-    "stake": "Stake: ₦{{amount}}"
+    "stake": "Stake: ₦{{amount}}",
+    "show": "Show",
+    "tabs": {
+      "open": "Open ({{count}})",
+      "settled": "Settled ({{count}})"
+    },
+    "empty": {
+      "open": "No open bets right now.",
+      "settled": "Nothing settled yet."
+    }
   },
   "wallet": {
     "title": "Wallet",
@@ -74,7 +90,7 @@
     "deposit": "Deposit",
     "withdraw": "Withdraw",
     "recentActivity": "Recent activity",
-    "fullHistory": "Full transaction history"
+    "fullHistory": "Full history"
   },
   "transactionHistory": {
     "title": "Transaction History",
@@ -103,7 +119,8 @@
     "pinHint": "Re-enter your PIN to confirm. This keeps your money safe if someone else has your phone.",
     "requesting": "Requesting...",
     "submit": "Request Withdrawal",
-    "requested": "Withdrawal requested. It will be processed shortly."
+    "requested": "Withdrawal requested. It will be processed shortly.",
+    "destination": "Send to"
   },
   "profile": {
     "title": "Profile",
@@ -144,6 +161,18 @@
     "copyLink": "Copy link",
     "gettingLink": "Getting link...",
     "getLink": "Get a shareable link",
-    "backToMyBets": "Back to My Bets"
+    "backToMyBets": "Back to My Bets",
+    "placed": "Bet placed · {{pick}}",
+    "progress": "Progress",
+    "stepDone": "(done)",
+    "steps": {
+      "placed": "Bet placed",
+      "closed": "Betting closed",
+      "submitted": "Result submitted",
+      "confirmed": "Result confirmed",
+      "paid": "Settled"
+    },
+    "disputedNotice": "This result is disputed. Payouts are frozen until a Platform Admin decides.",
+    "ifPickWins": "if your pick wins"
   }
 }

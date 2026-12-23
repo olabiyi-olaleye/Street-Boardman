@@ -1,21 +1,39 @@
 {
   "dashboard": {
-    "title": "Boardman Dashboard",
+    "title": "Dashboard",
     "welcome": "Welcome, {{name}}",
     "notApproved": "Your account is {{status}}. You can't create real competitions until an Admin approves you.",
     "commissionBalance": "Commission wallet balance",
     "createCompetition": "+ Create Competition",
     "yourCompetitions": "Your competitions",
     "none": "You haven't created any competitions yet.",
-    "manage": "Manage competitions"
+    "manage": "Manage competitions",
+    "create": "Create",
+    "needsYou": "Needs you ({{count}})",
+    "seeAll": "All competitions",
+    "nothingNeeded": "Nothing needs you right now. {{count}} competition(s) running."
   },
   "active": {
     "title": "My Competitions",
     "none": "You haven't created any competitions yet.",
-    "closes": "{{category}} · Closes {{date}}"
+    "closes": "{{category}} · Closes {{date}}",
+    "show": "Show",
+    "pot": "{{pool}} in the pot",
+    "tabs": {
+      "needs": "Needs you ({{count}})",
+      "waiting": "Waiting ({{count}})",
+      "finished": "Finished ({{count}})"
+    },
+    "empty": {
+      "needs": "Nothing needs you right now.",
+      "waiting": "Nothing running right now.",
+      "finished": "No finished competitions yet."
+    },
+    "nextClose": "Betting time is up — close betting",
+    "nextSubmit": "Submit the result"
   },
   "createCompetition": {
-    "title": "Create Competition",
+    "title": "New competition",
     "titleLabel": "Title",
     "titlePlaceholder": "e.g. Tunde vs Seyi",
     "categoryLabel": "Category",
@@ -26,7 +44,8 @@
     "deadlineLabel": "Betting deadline",
     "notesLabel": "Notes (optional)",
     "creating": "Creating...",
-    "submit": "Create Competition"
+    "submit": "Create Competition",
+    "matchup": "The matchup"
   },
   "manage": {
     "deadline": "Betting deadline: {{date}}",
@@ -43,7 +62,13 @@
     "resultStatus": "Result status",
     "disputedNotice": "This result is disputed. Only the Platform Admin can resolve it now — you cannot confirm your own disputed result.",
     "betsReceived": "Bets received",
-    "noneYet": "No bets yet."
+    "noneYet": "No bets yet.",
+    "topTitle": "Manage",
+    "closeConfirm": "Close betting now? Betters can't add stakes after this, and it can't be undone.",
+    "cancel": "Cancel",
+    "winnerLabel": "Who won?",
+    "pendingNotice": "Waiting for confirmation. Betters can report a problem until then; payouts wait.",
+    "resultFinal": "Result confirmed: {{winner}}."
   },
   "revenue": {
     "title": "Revenue & Commission",
@@ -52,11 +77,13 @@
     "none": "No commission earned yet — it lands here once a competition is completed."
   },
   "boardmanWallet": {
-    "title": "Boardman Wallet",
+    "title": "Wallet",
     "balance": "Balance",
     "withdraw": "Withdraw",
     "viewCommission": "View Commission History",
-    "recentActivity": "Recent activity"
+    "recentActivity": "Recent activity",
+    "commissionShort": "Commission",
+    "none": "No wallet activity yet."
   },
   "boardmanWithdraw": {
     "title": "Withdraw Commission",
@@ -76,6 +103,9 @@
     "phoneNumber": "Phone number",
     "location": "Location",
     "approvalStatus": "Approval status",
-    "commissionRate": "Your commission rate (set by Admin)"
+    "commissionRate": "Your commission rate (set by Admin)",
+    "accountStatus": "Account status",
+    "needHelp": "Need help?",
+    "helpText": "Questions about approval, commission or a dispute? Contact platform support through the Feedback button."
   }
 }

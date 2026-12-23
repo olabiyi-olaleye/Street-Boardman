@@ -56,6 +56,16 @@ describe('SharedTicket', () => {
     expect(screen.queryByText('Result')).not.toBeInTheDocument();
   });
 
+  it('shows bet and competition status as readable chips, not enums (FEAT-068)', async () => {
+    api.get.mockResolvedValueOnce({ ticket: makeTicket({ status: 'WON' }) });
+    renderPage();
+
+    expect(await screen.findByText('Won')).toBeInTheDocument();
+    expect(screen.getByText('Completed')).toBeInTheDocument();
+    expect(screen.getByText('Football')).toBeInTheDocument();
+    expect(screen.queryByText('COMPLETED')).not.toBeInTheDocument();
+  });
+
   it('shows an error if the ticket is not found', async () => {
     api.get.mockRejectedValueOnce(new Error('Ticket not found'));
     renderPage();

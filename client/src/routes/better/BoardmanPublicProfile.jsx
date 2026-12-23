@@ -4,9 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import TopBar from '../../components/TopBar';
 import BottomNav from '../../components/BottomNav';
-import { Card } from '../../components/ui/card';
-import { Badge } from '../../components/ui/badge';
 import { Page } from '../../components/ui/page';
+import { naira } from '../../lib/money';
 
 export default function BoardmanPublicProfile() {
   const { t } = useTranslation('better');
@@ -23,7 +22,7 @@ export default function BoardmanPublicProfile() {
   if (error) {
     return (
       <>
-        <TopBar title={t('boardmanProfile.title')} />
+        <TopBar title={t('boardmanProfile.title')} back="/better/competitions" />
         <Page>
           <div className="error-banner" role="alert">{error}</div>
         </Page>
@@ -36,32 +35,48 @@ export default function BoardmanPublicProfile() {
 
   const { track } = boardman;
 
+  // FEAT-069: the trust score is the reason this page exists, so it leads
+  // in the ink card; the record behind it follows as tiles.
+  const tiles = [
+    ['completed', track.completedCompetitions],
+    ['disputed', track.disputedCompetitions],
+    ['overturned', track.resultsOverturned],
+    ['cancelled', track.cancelledByBoardman],
+  ];
+
   return (
     <>
-      <TopBar title={boardman.name} />
+      <TopBar title={t('boardmanProfile.title')} back="/better/competitions" />
       <Page>
-        <Card>
-          <h2 className="mb-1">{boardman.name}</h2>
-          <p className="text-sm text-muted">{boardman.location}</p>
+        <section className="mb-3 flex flex-col gap-1 rounded-3xl bg-ink p-5 text-on-ink">
+          <h2 className="m-0 text-[28px] font-extrabold leading-tight">{boardman.name}</h2>
+          <p className="m-0 text-sm text-on-ink-muted">{boardman.location}</p>
           {boardman.memberSince && (
-            <p className="text-sm text-muted">{t('boardmanProfile.memberSince', { date: new Date(boardman.memberSince).toLocaleDateString() })}</p>
+            <p className="m-0 text-[13px] text-on-ink-muted">{t('boardmanProfile.memberSince', { date: new Date(boardman.memberSince).toLocaleDateString() })}</p>
           )}
           {boardman.trustScore != null ? (
-            <Badge variant="trust" className="mt-2">{t('boardmanProfile.trust', { score: boardman.trustScore })}</Badge>
+            <p className="mb-0 mt-3 inline-flex w-fit items-center rounded-xl bg-lime px-3 py-1.5 font-display text-xl font-extrabold text-ink">
+              {t('boardmanProfile.trust', { score: boardman.trustScore })}
+            </p>
           ) : (
-            <p className="mt-2 text-sm text-muted">{t('boardmanProfile.noScoreYet')}</p>
+            <p className="mb-0 mt-3 rounded-xl bg-on-ink/10 px-3 py-2 text-[13px] leading-snug text-on-ink-muted">{t('boardmanProfile.noScoreYet')}</p>
           )}
-        </Card>
+        </section>
 
-        <Card>
-          <p className="mb-1.5 flex justify-between text-[15px]"><span>{t('boardmanProfile.completed')}</span><strong>{track.completedCompetitions}</strong></p>
-          <p className="mb-1.5 flex justify-between text-[15px]"><span>{t('boardmanProfile.disputed')}</span><strong>{track.disputedCompetitions}</strong></p>
-          <p className="mb-1.5 flex justify-between text-[15px]"><span>{t('boardmanProfile.overturned')}</span><strong>{track.resultsOverturned}</strong></p>
-          <p className="mb-1.5 flex justify-between text-[15px]"><span>{t('boardmanProfile.cancelled')}</span><strong>{track.cancelledByBoardman}</strong></p>
-          <p className="mb-1.5 flex justify-between text-[15px]"><span>{t('boardmanProfile.totalStaked')}</span><strong>₦{Number(track.totalStakedOnCompleted).toLocaleString()}</strong></p>
-        </Card>
+        <dl className="m-0 mb-3 grid grid-cols-2 gap-2.5">
+          {tiles.map(([key, value]) => (
+            <div key={key} className="flex flex-col-reverse gap-1 rounded-[18px] bg-surface p-4">
+              <dt className="text-xs leading-snug text-muted">{t(`boardmanProfile.${key}`)}</dt>
+              <dd className="m-0 font-display text-[28px] font-extrabold leading-none tabular-nums">{value}</dd>
+            </div>
+          ))}
+          <div className="col-span-2 flex flex-col-reverse gap-1 rounded-[18px] bg-surface p-4">
+            <dt className="text-xs text-muted">{t('boardmanProfile.totalStaked')}</dt>
+            <dd className="m-0 font-display text-[28px] font-extrabold leading-none tabular-nums">{naira(track.totalStakedOnCompleted)}</dd>
+          </div>
+        </dl>
 
-        <p className="text-sm text-muted">{boardman.scoreExplained}</p>
+        <p className="text-[13px] leading-normal text-muted">{boardman.scoreExplained}</p>
       </Page>
       <BottomNav role="BETTER" />
     </>

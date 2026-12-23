@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
-import { Page } from '../../components/ui/page';
+import { InkScreen, onInkField } from '../../components/AuthFrame';
 
 function homeFor(role) {
   if (role === 'ADMIN') return '/admin';
@@ -77,60 +77,69 @@ export default function Login() {
     setError('');
   };
 
+  // FEAT-068: one frosted card on the ink ground for both steps, so the
+  // MFA step reads as the same login continuing rather than a new page.
+  const card = 'flex flex-col gap-4 rounded-[28px] border border-on-ink/20 bg-on-ink/10 px-[22px] py-6 shadow-[0_30px_60px_rgba(0,0,0,.35)] backdrop-blur-xl';
+
   if (mfaToken) {
     return (
-      <Page>
-        <h1>{t('login.mfaTitle')}</h1>
-        <p className="text-sm text-muted">{t('login.mfaHint')}</p>
-        {error && <div className="error-banner" role="alert">{error}</div>}
-        <form onSubmit={onSubmitCode}>
-          <div className="mb-4">
-            <Label htmlFor="mfa-code">{t('login.codeLabel')}</Label>
-            <Input
-              id="mfa-code"
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="\d{6}"
-              maxLength={6}
-              autoFocus
-              required
-            />
-          </div>
-          <Button variant="primary" disabled={submitting || code.length !== 6} type="submit">
-            {submitting ? t('login.verifying') : t('login.verify')}
-          </Button>
-        </form>
-        <p className="text-sm text-muted">
-          <Button type="button" variant="secondary" onClick={startOver}>
+      <InkScreen>
+        <div className={`mt-16 ${card}`}>
+          <span className="self-start rounded-full bg-on-ink/12 px-2.5 py-1 text-[11px] font-bold tracking-[0.08em]">{t('login.staffBadge')}</span>
+          <h1 className="m-0 text-[30px] font-extrabold tracking-tight">{t('login.mfaTitle')}</h1>
+          <p className="-mt-2 mb-0 text-sm leading-normal text-on-ink-muted">{t('login.mfaHint')}</p>
+          {error && <div className="error-banner m-0" role="alert">{error}</div>}
+          <form onSubmit={onSubmitCode} className="flex flex-col gap-4">
+            <div>
+              <Label htmlFor="mfa-code" className="text-on-ink">{t('login.codeLabel')}</Label>
+              <Input
+                id="mfa-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="\d{6}"
+                maxLength={6}
+                autoFocus
+                required
+                className={`${onInkField} text-center font-display text-2xl font-bold tracking-[0.5em]`}
+              />
+            </div>
+            <Button variant="money" className="mb-0 focus-visible:outline-lime" disabled={submitting || code.length !== 6} type="submit">
+              {submitting ? t('login.verifying') : t('login.verify')}
+            </Button>
+          </form>
+          <Button type="button" variant="onInk" className="mb-0 focus-visible:outline-lime" onClick={startOver}>
             {t('login.backToLogin')}
           </Button>
-        </p>
-      </Page>
+        </div>
+      </InkScreen>
     );
   }
 
   return (
-    <Page>
-      <h1>{t('login.title')}</h1>
-      {error && <div className="error-banner" role="alert">{error}</div>}
-      <form onSubmit={onSubmitPin}>
-        <div className="mb-4">
-          <Label htmlFor="login-phone">{t('login.phoneLabel')}</Label>
-          <Input id="login-phone" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" required />
-        </div>
-        <div className="mb-4">
-          <Label htmlFor="login-pin">{t('login.pinLabel')}</Label>
-          <Input id="login-pin" value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="current-password" required />
-        </div>
-        <Button variant="primary" disabled={submitting} type="submit">
-          {submitting ? t('login.submitting') : t('login.submit')}
-        </Button>
-      </form>
-      <p className="text-sm text-muted">
-        {t('login.noAccount')} <Link to="/">{t('login.register')}</Link>
-      </p>
-    </Page>
+    <InkScreen back="/">
+      <div className={`mt-12 ${card}`}>
+        <h1 className="m-0 text-[32px] font-extrabold tracking-tight">{t('login.title')}</h1>
+        {error && <div className="error-banner m-0" role="alert">{error}</div>}
+        <form onSubmit={onSubmitPin} className="flex flex-col gap-4">
+          <div>
+            <Label htmlFor="login-phone" className="text-on-ink">{t('login.phoneLabel')}</Label>
+            <Input id="login-phone" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" required className={onInkField} />
+          </div>
+          <div>
+            <Label htmlFor="login-pin" className="text-on-ink">{t('login.pinLabel')}</Label>
+            <Input id="login-pin" value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="current-password" required className={onInkField} />
+          </div>
+          <Button variant="money" className="mb-0 focus-visible:outline-lime" disabled={submitting} type="submit">
+            {submitting ? t('login.submitting') : t('login.submit')}
+          </Button>
+        </form>
+        <p className="m-0 text-center text-sm text-on-ink-muted">
+          {t('login.noAccount')} <Link to="/" className="font-semibold text-lime">{t('login.register')}</Link>
+        </p>
+      </div>
+      <p className="mb-0 mt-auto pt-6 text-center text-[13px] leading-normal text-on-ink-muted">{t('login.staffNote')}</p>
+    </InkScreen>
   );
 }

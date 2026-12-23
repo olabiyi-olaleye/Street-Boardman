@@ -3,11 +3,10 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
-import TopBar from '../../components/TopBar';
-import BottomNav from '../../components/BottomNav';
-import { Button } from '../../components/ui/button';
-import { Card } from '../../components/ui/card';
+import AdminLayout from '../../components/AdminLayout';
 import { Page } from '../../components/ui/page';
+import { Kpi, KpiRow } from '../../components/AdminKit';
+import { naira } from '../../lib/money';
 
 // During the grace period, says exactly what's missing and the date admin
 // tools lock. After it, ProtectedRoute redirects to /admin/security instead.
@@ -43,28 +42,18 @@ export default function AdminOverview() {
 
   return (
     <>
-      <TopBar title={t('overview.title')} />
-      <Page>
+      <AdminLayout title={t('overview.title')}>
         <StaffSecurityBanner gate={user?.staffSecurity} />
-        <Card>
-          <p className="text-sm text-muted">{t('overview.platformRevenue')}</p>
-          <p className="text-[22px] font-bold">₦{Number(overview.platformRevenue).toLocaleString()}</p>
-        </Card>
-        <Card><span className="text-sm text-muted">{t('overview.registeredBetters')}</span><strong className="float-right">{overview.userCount}</strong></Card>
-        <Card><span className="text-sm text-muted">{t('overview.boardmen')}</span><strong className="float-right">{overview.boardmanCount}</strong></Card>
-        <Card><span className="text-sm text-muted">{t('overview.competitions')}</span><strong className="float-right">{overview.competitionCount}</strong></Card>
-        <Card><span className="text-sm text-muted">{t('overview.totalBets')}</span><strong className="float-right">{overview.betCount}</strong></Card>
-
-        <h2 className="mt-6">{t('overview.manage')}</h2>
-        <Button asChild variant="secondary"><Link to="/admin/pilot">{t('overview.pilotMetrics')}</Link></Button>
-        <Button asChild variant="secondary"><Link to="/admin/feedback">{t('overview.feedback')}</Link></Button>
-        <Button asChild variant="secondary"><Link to="/admin/users">{t('overview.users')}</Link></Button>
-        <Button asChild variant="secondary"><Link to="/admin/competitions">{t('overview.allCompetitions')}</Link></Button>
-        <Button asChild variant="secondary"><Link to="/admin/ledger">{t('overview.financialLedger')}</Link></Button>
-        <Button asChild variant="secondary"><Link to="/admin/audit-logs">{t('overview.auditLogs')}</Link></Button>
-        <Button asChild variant="secondary"><Link to="/admin/security">{t('overview.accountSecurity')}</Link></Button>
-      </Page>
-      <BottomNav role="ADMIN" />
+        {/* FEAT-071: KPI tiles; the old "Manage" link list is gone because the
+            side menu now reaches every admin screen. */}
+        <KpiRow>
+          <Kpi highlight label={t('overview.platformRevenue')} value={naira(overview.platformRevenue)} />
+          <Kpi label={t('overview.registeredBetters')} value={overview.userCount} />
+          <Kpi label={t('overview.boardmen')} value={overview.boardmanCount} />
+          <Kpi label={t('overview.competitions')} value={overview.competitionCount} />
+          <Kpi label={t('overview.totalBets')} value={overview.betCount} />
+        </KpiRow>
+      </AdminLayout>
     </>
   );
 }

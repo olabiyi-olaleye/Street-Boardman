@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
-import TopBar from '../../components/TopBar';
-import BottomNav from '../../components/BottomNav';
-import { Card } from '../../components/ui/card';
-import { Page } from '../../components/ui/page';
+import AdminLayout from '../../components/AdminLayout';
+import { DataTable } from '../../components/AdminKit';
+import { naira } from '../../lib/money';
 
 export default function Ledger() {
   const { t } = useTranslation('admin');
@@ -16,20 +15,18 @@ export default function Ledger() {
 
   return (
     <>
-      <TopBar title={t('ledger.title')} />
-      <Page>
-        {transactions.map((txn) => (
-          <Card key={txn.id}>
-            <div className="flex justify-between">
-              <span>{txn.type.replace('_', ' ')}</span>
-              <strong>{Number(txn.amount) >= 0 ? '+' : ''}₦{Number(txn.amount).toLocaleString()}</strong>
-            </div>
-            <p className="text-sm text-muted">{txn.wallet.walletType} — {txn.wallet.user?.fullName || t('ledger.platform')}</p>
-            <p className="text-sm text-muted">{new Date(txn.createdAt).toLocaleString()}</p>
-          </Card>
-        ))}
-      </Page>
-      <BottomNav role="ADMIN" />
+      <AdminLayout title={t('ledger.title')}>
+        <DataTable
+          caption={t('ledger.title')}
+          rows={transactions}
+          columns={[
+            { key: 'createdAt', label: t('cols.when'), render: (x) => new Date(x.createdAt).toLocaleString() },
+            { key: 'type', label: t('cols.type'), render: (x) => t(`common:txnType.${x.type}`, { defaultValue: x.type }) },
+            { key: 'wallet', label: t('cols.wallet'), render: (x) => `${x.wallet.walletType} — ${x.wallet.user?.fullName || t('ledger.platform')}` },
+            { key: 'amount', label: t('cols.amount'), align: 'right', render: (x) => <strong className={Number(x.amount) >= 0 ? 'text-won' : ''}>{Number(x.amount) >= 0 ? '+' : '−'}{naira(Math.abs(Number(x.amount)))}</strong> },
+          ]}
+        />
+      </AdminLayout>
     </>
   );
 }

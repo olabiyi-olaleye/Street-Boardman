@@ -38,7 +38,9 @@
     "none": "No disputes.",
     "raisedBy": "Raised by {{name}} ({{phone}})",
     "confirmPayout": "Confirm Result & Pay Out",
-    "cancelRefund": "Cancel & Refund"
+    "cancelRefund": "Cancel & Refund",
+    "confirmHint": "The Boardman's result stands and winners are paid.",
+    "cancelHint": "The competition is cancelled and every stake is refunded."
   },
   "settings": {
     "title": "System Settings",
@@ -142,5 +144,27 @@
     "fromPage": "{{role}} on {{page}}",
     "downloadCsv": "Download CSV",
     "total": "{{count}} messages"
+  },
+  "cols": {
+    "name": "Name",
+    "phone": "Phone",
+    "role": "Role",
+    "status": "Status",
+    "action": "Action",
+    "when": "When",
+    "type": "Type",
+    "wallet": "Wallet",
+    "amount": "Amount",
+    "competition": "Competition",
+    "boardman": "Boardman",
+    "category": "Category",
+    "closes": "Betting closes",
+    "entity": "Record",
+    "location": "Location"
+  },
+  "roles": {
+    "BETTER": "Better",
+    "BOARDMAN": "Boardman",
+    "ADMIN": "Admin"
   }
 }

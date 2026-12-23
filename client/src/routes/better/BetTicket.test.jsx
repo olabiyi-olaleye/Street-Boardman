@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import BetTicket from './BetTicket';
 import { api } from '../../api/client';
@@ -180,5 +180,19 @@ describe('BetTicket', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Get a shareable link' }));
 
     expect(await screen.findByText('Could not create a link right now')).toBeInTheDocument();
+  });
+});
+
+describe('BetTicket progress (FEAT-069)', () => {
+  it('marks the steps the competition has reached and the one it is waiting on', async () => {
+    api.get.mockResolvedValueOnce({ bet: makeBet({ status: 'PENDING_CONFIRMATION' }) });
+    renderTicket();
+
+    const steps = await screen.findByRole('list', { name: 'Progress' });
+    const items = within(steps).getAllByRole('listitem');
+    expect(items.map((li) => li.textContent)).toEqual([
+      'Bet placed(done)', 'Betting closed(done)', 'Result submitted(done)', 'Result confirmed', 'Settled',
+    ]);
+    expect(items[3]).toHaveAttribute('aria-current', 'step');
   });
 });
