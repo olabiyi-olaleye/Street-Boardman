@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
-import TopBar from '../../components/TopBar';
-import BottomNav from '../../components/BottomNav';
+import AdminLayout from '../../components/AdminLayout';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
@@ -49,8 +48,7 @@ export default function Settings() {
 
   return (
     <>
-      <TopBar title={t('settings.title')} />
-      <Page>
+      <AdminLayout title={t('settings.title')}>
         <p className="text-sm text-muted">
           {t('settings.description')}
         </p>
@@ -76,8 +74,7 @@ export default function Settings() {
           </div>
           <Button variant="primary" type="submit">{t('settings.save')}</Button>
         </form>
-      </Page>
-      <BottomNav role="ADMIN" />
+      </AdminLayout>
     </>
   );
 }

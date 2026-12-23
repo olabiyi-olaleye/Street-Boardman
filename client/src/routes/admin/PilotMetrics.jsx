@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
-import TopBar from '../../components/TopBar';
-import BottomNav from '../../components/BottomNav';
+import AdminLayout from '../../components/AdminLayout';
 import { Card } from '../../components/ui/card';
 import { Page } from '../../components/ui/page';
 
@@ -46,8 +45,7 @@ export default function PilotMetrics() {
 
   return (
     <>
-      <TopBar title={t('pilot.title')} />
-      <Page>
+      <AdminLayout title={t('pilot.title')}>
         <p className="text-sm text-muted">{t('pilot.intro')}</p>
         <Funnel title={t('pilot.bettersTitle')} steps={BETTER_STEPS} counts={metrics.betters} labelKey="pilot.betters" />
         <Funnel title={t('pilot.boardmenTitle')} steps={BOARDMAN_STEPS} counts={metrics.boardmen} labelKey="pilot.boardmen" />
@@ -73,8 +71,7 @@ export default function PilotMetrics() {
             </tbody>
           </table>
         </Card>
-      </Page>
-      <BottomNav role="ADMIN" />
+      </AdminLayout>
     </>
   );
 }

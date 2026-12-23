@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
-import TopBar from '../../components/TopBar';
-import BottomNav from '../../components/BottomNav';
+import AdminLayout from '../../components/AdminLayout';
 import { Card } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
-import { Page } from '../../components/ui/page';
 
 export default function AdminCompetitions() {
   const { t } = useTranslation('admin');
@@ -17,8 +15,7 @@ export default function AdminCompetitions() {
 
   return (
     <>
-      <TopBar title={t('competitions.title')} />
-      <Page>
+      <AdminLayout title={t('competitions.title')}>
         {competitions.map((c) => (
           <Card key={c.id}>
             <div className="flex justify-between">
@@ -29,8 +26,7 @@ export default function AdminCompetitions() {
             <p className="text-sm text-muted">{t('competitions.closes', { category: c.category, date: new Date(c.bettingDeadline).toLocaleString() })}</p>
           </Card>
         ))}
-      </Page>
-      <BottomNav role="ADMIN" />
+      </AdminLayout>
     </>
   );
 }

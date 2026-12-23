@@ -17,12 +17,7 @@
       "wallet": "Wallet",
       "profile": "Profile"
     },
-    "admin": {
-      "overview": "Overview",
-      "boardmen": "Boardmen",
-      "disputes": "Disputes",
-      "settings": "Settings"
-    }
+    "main": "Main"
   },
   "feedback": {
     "link": "Feedback",
@@ -35,5 +30,66 @@
     "cancel": "Cancel",
     "thanks": "Thank you! Your feedback was sent.",
     "back": "Back to where I was"
+  },
+  "status": {
+    "competition": {
+      "DRAFT": "Draft",
+      "BETTING_OPEN": "Betting open",
+      "BETTING_CLOSED": "Betting closed",
+      "PENDING_CONFIRMATION": "Result pending",
+      "RESULT_CONFIRMED": "Result confirmed",
+      "DISPUTED": "Disputed",
+      "PAYOUT_PROCESSING": "Paying out",
+      "COMPLETED": "Completed",
+      "CANCELLED_REFUNDED": "Cancelled · refunded"
+    },
+    "bet": {
+      "OPEN": "Open",
+      "WON": "Won",
+      "LOST": "Lost",
+      "REFUNDED": "Refunded",
+      "VOID": "Void"
+    },
+    "approval": {
+      "PENDING_APPROVAL": "Pending approval",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "SUSPENDED": "Suspended"
+    },
+    "user": {
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended"
+    },
+    "dispute": {
+      "OPEN": "Open",
+      "UNDER_REVIEW": "Under review",
+      "RESOLVED_CONFIRMED": "Result confirmed",
+      "RESOLVED_CANCELLED": "Cancelled · refunded"
+    }
+  },
+  "demo": "DEMO",
+  "back": "Back",
+  "adminNav": {
+    "label": "Admin",
+    "staff": "STAFF",
+    "groups": {
+      "today": "Today",
+      "platform": "Platform",
+      "pilot": "Pilot",
+      "safety": "Safety"
+    },
+    "items": {
+      "overview": "Overview",
+      "boardmen": "Boardmen",
+      "disputes": "Disputes",
+      "competitions": "Competitions",
+      "users": "Users",
+      "ledger": "Financial ledger",
+      "settings": "Settings",
+      "pilot": "Pilot metrics",
+      "feedback": "Tester feedback",
+      "audit": "Audit logs",
+      "security": "Account security"
+    }
   }
 }

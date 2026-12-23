@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
-import TopBar from '../../components/TopBar';
-import BottomNav from '../../components/BottomNav';
+import AdminLayout from '../../components/AdminLayout';
 import { Card } from '../../components/ui/card';
-import { Page } from '../../components/ui/page';
 
 export default function Ledger() {
   const { t } = useTranslation('admin');
@@ -16,8 +14,7 @@ export default function Ledger() {
 
   return (
     <>
-      <TopBar title={t('ledger.title')} />
-      <Page>
+      <AdminLayout title={t('ledger.title')}>
         {transactions.map((txn) => (
           <Card key={txn.id}>
             <div className="flex justify-between">
@@ -28,8 +25,7 @@ export default function Ledger() {
             <p className="text-sm text-muted">{new Date(txn.createdAt).toLocaleString()}</p>
           </Card>
         ))}
-      </Page>
-      <BottomNav role="ADMIN" />
+      </AdminLayout>
     </>
   );
 }

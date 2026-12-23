@@ -1,11 +1,11 @@
 import * as React from 'react';
 import { cn } from '../../lib/utils';
 
-// Mirrors the old .field input/select/textarea rules in styles.css, which
-// styled all three identically via one comma-separated selector — so
-// Select/Textarea below are thin native-element wrappers sharing the same
-// box styling, not full custom listbox/autosize components.
-const fieldBoxClasses = 'w-full rounded-[10px] border border-border bg-surface px-3.5 py-3.5 text-base';
+// Input/Select/Textarea share one box style. The outline colour keeps the
+// 3:1 contrast WCAG 1.4.11 asks of field boundaries (FEAT-052); focus
+// thickens it to ink so the active field is obvious in sunlight (FEAT-067).
+const fieldBoxClasses =
+  'w-full rounded-[14px] border-[1.5px] border-border bg-surface px-3.5 py-3.5 text-base text-ink placeholder:text-muted/80 focus:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/20';
 
 const Input = React.forwardRef(({ className, type, ...props }, ref) => (
   <input type={type} ref={ref} className={cn(fieldBoxClasses, className)} {...props} />

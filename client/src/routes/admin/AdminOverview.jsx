@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
-import TopBar from '../../components/TopBar';
-import BottomNav from '../../components/BottomNav';
+import AdminLayout from '../../components/AdminLayout';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { Page } from '../../components/ui/page';
@@ -43,8 +42,7 @@ export default function AdminOverview() {
 
   return (
     <>
-      <TopBar title={t('overview.title')} />
-      <Page>
+      <AdminLayout title={t('overview.title')}>
         <StaffSecurityBanner gate={user?.staffSecurity} />
         <Card>
           <p className="text-sm text-muted">{t('overview.platformRevenue')}</p>
@@ -63,8 +61,7 @@ export default function AdminOverview() {
         <Button asChild variant="secondary"><Link to="/admin/ledger">{t('overview.financialLedger')}</Link></Button>
         <Button asChild variant="secondary"><Link to="/admin/audit-logs">{t('overview.auditLogs')}</Link></Button>
         <Button asChild variant="secondary"><Link to="/admin/security">{t('overview.accountSecurity')}</Link></Button>
-      </Page>
-      <BottomNav role="ADMIN" />
+      </AdminLayout>
     </>
   );
 }

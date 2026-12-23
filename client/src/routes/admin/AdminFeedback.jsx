@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
-import TopBar from '../../components/TopBar';
-import BottomNav from '../../components/BottomNav';
+import AdminLayout from '../../components/AdminLayout';
 import { Card } from '../../components/ui/card';
 import { Label } from '../../components/ui/label';
 import { Select } from '../../components/ui/input';
-import { Page } from '../../components/ui/page';
 
 const ROLES = ['BETTER', 'BOARDMAN', 'ADMIN'];
 
@@ -25,8 +23,7 @@ export default function AdminFeedback() {
 
   return (
     <>
-      <TopBar title={t('feedback.title')} />
-      <Page>
+      <AdminLayout title={t('feedback.title')}>
         <div className="mb-4">
           <Label htmlFor="feedback-role">{t('feedback.filterLabel')}</Label>
           <Select id="feedback-role" value={role} onChange={(e) => setRole(ROLES.includes(e.target.value) ? e.target.value : '')}>
@@ -47,8 +44,7 @@ export default function AdminFeedback() {
             <p className="m-0 text-sm text-muted">{f.user.fullName} · {f.user.phone} · {new Date(f.createdAt).toLocaleString()}</p>
           </Card>
         ))}
-      </Page>
-      <BottomNav role="ADMIN" />
+      </AdminLayout>
     </>
   );
 }

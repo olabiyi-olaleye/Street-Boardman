@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
-import TopBar from '../../components/TopBar';
-import BottomNav from '../../components/BottomNav';
+import AdminLayout from '../../components/AdminLayout';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
-import { Page } from '../../components/ui/page';
 
 export default function Boardmen() {
   const { t } = useTranslation('admin');
@@ -28,8 +26,7 @@ export default function Boardmen() {
 
   return (
     <>
-      <TopBar title={t('boardmen.title')} />
-      <Page>
+      <AdminLayout title={t('boardmen.title')}>
         {error && <div className="error-banner" role="alert">{error}</div>}
         {boardmen.map((b) => (
           <Card key={b.id}>
@@ -51,8 +48,7 @@ export default function Boardmen() {
             )}
           </Card>
         ))}
-      </Page>
-      <BottomNav role="ADMIN" />
+      </AdminLayout>
     </>
   );
 }

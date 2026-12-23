@@ -2,13 +2,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
-import TopBar from '../../components/TopBar';
-import BottomNav from '../../components/BottomNav';
+import AdminLayout from '../../components/AdminLayout';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
-import { Page } from '../../components/ui/page';
 
 function CodeInput({ value, onChange, id }) {
   return (
@@ -145,8 +143,7 @@ export default function Security() {
 
   return (
     <>
-      <TopBar title={t('security.title')} />
-      <Page>
+      <AdminLayout title={t('security.title')}>
         {gated && (
           <div className="error-banner" role="alert">
             {t('security.lockedPrefix')}
@@ -219,8 +216,7 @@ export default function Security() {
             setNotice(t('security.passwordChangedNotice'));
           }}
         />
-      </Page>
-      <BottomNav role="ADMIN" />
+      </AdminLayout>
     </>
   );
 }

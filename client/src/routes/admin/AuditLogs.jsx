@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
-import TopBar from '../../components/TopBar';
-import BottomNav from '../../components/BottomNav';
+import AdminLayout from '../../components/AdminLayout';
 import { Card } from '../../components/ui/card';
-import { Page } from '../../components/ui/page';
 
 export default function AuditLogs() {
   const { t } = useTranslation('admin');
@@ -16,8 +14,7 @@ export default function AuditLogs() {
 
   return (
     <>
-      <TopBar title={t('auditLogs.title')} />
-      <Page>
+      <AdminLayout title={t('auditLogs.title')}>
         {logs.map((log) => (
           <Card key={log.id}>
             <strong>{log.action}</strong>
@@ -25,8 +22,7 @@ export default function AuditLogs() {
             <p className="text-sm text-muted">{new Date(log.createdAt).toLocaleString()}</p>
           </Card>
         ))}
-      </Page>
-      <BottomNav role="ADMIN" />
+      </AdminLayout>
     </>
   );
 }
