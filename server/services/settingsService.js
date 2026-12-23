@@ -1,6 +1,6 @@
 const prisma = require('../config/db');
 const env = require('../config/env');
-const { SETTING_KEYS } = require('../config/constants');
+const { SETTING_KEYS, BUSINESS_KEYS } = require('../config/constants');
 const { recordAuditLog } = require('../middleware/auditLog');
 
 const DEFAULTS = {
@@ -78,4 +78,52 @@ async function updateSetting(key, value, adminUserId) {
   return updated;
 }
 
-module.exports = { getSetting, getAllSettings, updateSetting, getLimitSettings, clearLimitSettingsCache, LIMIT_KEYS };
+async function getBusinessDetails() {
+  const rows = await prisma.systemSetting.findMany({ where: { key: { in: BUSINESS_KEYS } } });
+  const stored = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  return Object.fromEntries(BUSINESS_KEYS.map((k) => [k, stored[k] || '']));
+}
+
+// Only the filled-in fields, for the public footer and Contact page.
+async function getPublicBusinessDetails() {
+  const all = await getBusinessDetails();
+  return Object.fromEntries(Object.entries(all).filter(([, v]) => v));
+}
+
+// Audited like the money settings: these are what users are told about who
+// runs the platform, so a change should be traceable (FEAT-103).
+async function updateBusinessDetails(details, adminUserId) {
+  const before = await getBusinessDetails();
+  const changed = Object.entries(details).filter(([k, v]) => BUSINESS_KEYS.includes(k) && before[k] !== v);
+  if (!changed.length) return before;
+  await prisma.$transaction(async (tx) => {
+    for (const [key, value] of changed) {
+      await tx.systemSetting.upsert({
+        where: { key },
+        update: { value, updatedByAdminId: adminUserId },
+        create: { key, value, updatedByAdminId: adminUserId },
+      });
+    }
+    await recordAuditLog({
+      actorUserId: adminUserId,
+      action: 'SETTING_UPDATED',
+      entityType: 'SystemSetting',
+      entityId: 'business',
+      beforeState: Object.fromEntries(changed.map(([k]) => [k, before[k]])),
+      afterState: Object.fromEntries(changed),
+    }, tx);
+  });
+  return getBusinessDetails();
+}
+
+module.exports = {
+  getSetting,
+  getAllSettings,
+  updateSetting,
+  getLimitSettings,
+  clearLimitSettingsCache,
+  LIMIT_KEYS,
+  getBusinessDetails,
+  getPublicBusinessDetails,
+  updateBusinessDetails,
+};

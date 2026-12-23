@@ -64,6 +64,16 @@
       "largeDailyTotalNgn": "Large-activity report: daily total",
       "tier1DailyDepositNgn": "Verified: deposits per 24 hours",
       "tier1DailyWithdrawalNgn": "Verified: withdrawals per 24 hours"
+    },
+    "businessTitle": "Business details",
+    "businessIntro": "Shown in the footer and on the Contact page. Leave a field empty to hide it. Enter only real, registered details.",
+    "business": {
+      "businessName": "Registered company name",
+      "businessRcNumber": "CAC RC number",
+      "businessLicence": "Gaming licence (number and regulator)",
+      "businessAddress": "Registered address",
+      "businessEmail": "Support email",
+      "businessPhone": "Support phone"
     }
   },
   "users": {

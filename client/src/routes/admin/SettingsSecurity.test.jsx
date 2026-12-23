@@ -45,6 +45,7 @@ describe('Admin settings and security (FEAT-072)', () => {
       tier1DailyWithdrawalNgn: 200000,
       largeTransactionNgn: 100000,
       largeDailyTotalNgn: 250000,
+      business: {},
     }));
     expect(await screen.findByRole('status')).toHaveTextContent('Settings updated');
   });
@@ -89,5 +90,28 @@ describe('Money limits on the Settings page (FEAT-096)', () => {
     fireEvent.change(stake, { target: { value: '25000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Settings' }));
     await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/admin/settings', expect.objectContaining({ tier0MaxStakeNgn: 25000 })));
+  });
+});
+
+describe('Business details on the Settings page (FEAT-103)', () => {
+  it('loads and saves the text fields', async () => {
+    api.get.mockResolvedValue({
+      settings: {
+        boardmanCommissionRate: 0.05, platformCommissionRate: 0.03, resultConfirmationWindowHours: 2, minimumBetters: 2,
+        tier0DailyDepositNgn: 50000, tier0MaxStakeNgn: 20000, kycRequiredAboveNgn: 50000, tier1DailyDepositNgn: 500000, tier1DailyWithdrawalNgn: 200000,
+        largeTransactionNgn: 100000, largeDailyTotalNgn: 250000,
+      },
+      business: { businessName: 'Example Ventures Ltd', businessRcNumber: '', businessLicence: '', businessAddress: '', businessEmail: '', businessPhone: '' },
+    });
+    api.patch.mockResolvedValue({});
+    render(<MemoryRouter><Settings /></MemoryRouter>);
+    expect(await screen.findByLabelText('Registered company name')).toHaveValue('Example Ventures Ltd');
+    const email = screen.getByLabelText('Support email');
+    expect(email).toHaveAttribute('type', 'email');
+    fireEvent.change(email, { target: { value: 'help@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Settings' }));
+    await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/admin/settings', expect.objectContaining({
+      business: expect.objectContaining({ businessName: 'Example Ventures Ltd', businessEmail: 'help@example.com' }),
+    })));
   });
 });

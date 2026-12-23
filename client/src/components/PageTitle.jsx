@@ -10,6 +10,7 @@ const TITLES = [
   [/^\/login$/, 'login'],
   [/^\/forgot-pin$/, 'forgotPin'],
   [/^\/legal\/[^/]+$/, 'legal'],
+  [/^\/contact$/, 'contact'],
   [/^\/register\/better$/, 'registerBetter'],
   [/^\/register\/boardman$/, 'registerBoardman'],
   [/^\/tickets\//, 'ticket'],

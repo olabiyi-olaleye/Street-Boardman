@@ -238,6 +238,15 @@ const updateSettingsSchema = z.object({
   kycRequiredAboveNgn: z.number().int().min(0).max(1_000_000_000).optional(),
   largeTransactionNgn: z.number().int().min(1).max(1_000_000_000).optional(),
   largeDailyTotalNgn: z.number().int().min(1).max(1_000_000_000).optional(),
+  // FEAT-103. Empty string clears a field.
+  business: z.object({
+    businessName: z.string().trim().max(120).optional(),
+    businessRcNumber: z.string().trim().max(40).optional(),
+    businessLicence: z.string().trim().max(120).optional(),
+    businessAddress: z.string().trim().max(300).optional(),
+    businessEmail: z.union([z.literal(''), z.email('Enter a valid email address').max(160)]).optional(),
+    businessPhone: z.string().trim().regex(/^[+\d][\d\s-]{0,19}$/, 'Enter a valid phone number').or(z.literal('')).optional(),
+  }).optional(),
 });
 
 module.exports = {

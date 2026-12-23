@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BackLink } from '../../components/AuthFrame';
 import { LEGAL_DOCS } from '../../legal';
+import SiteFooter from '../../components/SiteFooter';
 
 // Public legal pages (FEAT-101), read from client/src/legal/. Until a
 // document has approved text the page says so instead of showing
@@ -41,6 +42,7 @@ export default function LegalPage() {
             )}
           </article>
         )}
+        <SiteFooter />
       </div>
     </main>
   );

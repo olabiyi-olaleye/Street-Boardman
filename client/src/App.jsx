@@ -8,6 +8,7 @@ import Landing from './routes/auth/Landing';
 import Login from './routes/auth/Login';
 import ForgotPin from './routes/auth/ForgotPin';
 import LegalPage from './routes/public/LegalPage';
+import Contact from './routes/public/Contact';
 import ConsentBanner from './components/ConsentBanner';
 import RegisterBetter from './routes/auth/RegisterBetter';
 import RegisterBoardman from './routes/auth/RegisterBoardman';
@@ -76,6 +77,7 @@ export default function App() {
         <Route path="/register/boardman" element={<RegisterBoardman />} />
         <Route path="/tickets/:token" element={<SharedTicket />} />
         <Route path="/legal/:doc" element={<LegalPage />} />
+        <Route path="/contact" element={<Contact />} />
 
         <Route path="/better" element={<ProtectedRoute role="BETTER"><BetterHome /></ProtectedRoute>} />
         <Route path="/better/competitions" element={<ProtectedRoute role="BETTER"><Competitions /></ProtectedRoute>} />

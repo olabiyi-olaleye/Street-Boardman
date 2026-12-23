@@ -31,6 +31,17 @@ function SettingField({ id, label, hint, value, onChange, ...inputProps }) {
 // apply to the next deposit, bet or withdrawal, unlike the rates above.
 const LIMIT_FIELDS = ['tier0DailyDepositNgn', 'tier0MaxStakeNgn', 'kycRequiredAboveNgn', 'tier1DailyDepositNgn', 'tier1DailyWithdrawalNgn', 'largeTransactionNgn', 'largeDailyTotalNgn'];
 
+// Shown in the public footer and on the Contact page; an empty field is
+// hidden there (FEAT-103).
+const BUSINESS_FIELDS = [
+  ['businessName', { autoComplete: 'organization' }],
+  ['businessRcNumber', {}],
+  ['businessLicence', {}],
+  ['businessAddress', { autoComplete: 'street-address' }],
+  ['businessEmail', { type: 'email', autoComplete: 'email' }],
+  ['businessPhone', { type: 'tel', autoComplete: 'tel' }],
+];
+
 export default function Settings() {
   const { t } = useTranslation('admin');
   const [settings, setSettings] = useState(null);
@@ -39,6 +50,7 @@ export default function Settings() {
   const [windowHours, setWindowHours] = useState('');
   const [minimumBetters, setMinimumBetters] = useState('');
   const [limits, setLimits] = useState({});
+  const [business, setBusiness] = useState({});
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
@@ -50,6 +62,7 @@ export default function Settings() {
       setWindowHours(String(d.settings.resultConfirmationWindowHours));
       setMinimumBetters(String(d.settings.minimumBetters));
       setLimits(Object.fromEntries(LIMIT_FIELDS.map((k) => [k, String(d.settings[k])])));
+      setBusiness(d.business || {});
     });
   }, []);
 
@@ -64,6 +77,7 @@ export default function Settings() {
         resultConfirmationWindowHours: Number(windowHours),
         minimumBetters: Number(minimumBetters),
         ...Object.fromEntries(LIMIT_FIELDS.map((k) => [k, Number(limits[k])])),
+        business,
       });
       setMessage(t('settings.updated'));
     } catch (err) {
@@ -99,6 +113,22 @@ export default function Settings() {
               min="0"
               value={limits[k] ?? ''}
               onChange={(v) => setLimits((prev) => ({ ...prev, [k]: v }))}
+            />
+          ))}
+        </div>
+        <h2 className="mb-1 mt-7 text-lg font-bold">{t('settings.businessTitle')}</h2>
+        <p className="mb-3.5 mt-0 max-w-[720px] text-sm leading-relaxed text-muted">{t('settings.businessIntro')}</p>
+        <div className="grid max-w-[900px] gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
+          {BUSINESS_FIELDS.map(([k, props]) => (
+            <SettingField
+              key={k}
+              id={`business-${k}`}
+              label={t(`settings.business.${k}`)}
+              type="text"
+              className="text-base font-semibold"
+              {...props}
+              value={business[k] ?? ''}
+              onChange={(v) => setBusiness((prev) => ({ ...prev, [k]: v }))}
             />
           ))}
         </div>

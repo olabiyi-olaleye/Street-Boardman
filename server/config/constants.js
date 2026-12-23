@@ -22,6 +22,10 @@ module.exports = {
     LARGE_TRANSACTION_NGN: 'largeTransactionNgn',
     LARGE_DAILY_TOTAL_NGN: 'largeDailyTotalNgn',
   },
+  // Business details shown in the footer and on the Contact page
+  // (FEAT-103). Text, unlike SETTING_KEYS; empty until staff fill them in,
+  // and an empty one is not shown.
+  BUSINESS_KEYS: ['businessName', 'businessRcNumber', 'businessLicence', 'businessAddress', 'businessEmail', 'businessPhone'],
   // Current versions of the documents users must accept (FEAT-060).
   // Bumping one makes every user's consent "required" again.
   POLICY_VERSIONS: {

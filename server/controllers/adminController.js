@@ -105,15 +105,16 @@ const getPilotMetrics = asyncHandler(async (req, res) => {
 });
 
 const getSettings = asyncHandler(async (req, res) => {
-  res.json({ settings: await settingsService.getAllSettings() });
+  res.json({ settings: await settingsService.getAllSettings(), business: await settingsService.getBusinessDetails() });
 });
 
 const updateSettings = asyncHandler(async (req, res) => {
-  const entries = Object.entries(req.body);
-  for (const [key, value] of entries) {
+  const { business, ...numeric } = req.body;
+  for (const [key, value] of Object.entries(numeric)) {
     await settingsService.updateSetting(key, value, req.user.id);
   }
-  res.json({ settings: await settingsService.getAllSettings() });
+  if (business) await settingsService.updateBusinessDetails(business, req.user.id);
+  res.json({ settings: await settingsService.getAllSettings(), business: await settingsService.getBusinessDetails() });
 });
 
 const getOverview = asyncHandler(async (req, res) => {

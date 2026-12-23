@@ -7,6 +7,7 @@
     "login": "Log in",
     "forgotPin": "Reset your PIN",
     "legal": "Terms and policies",
+    "contact": "Contact us",
     "registerBetter": "Register as a Better",
     "registerBoardman": "Become a Boardman",
     "ticket": "Bet ticket",
@@ -255,5 +256,29 @@
     "body": "Read the <terms>terms of use</terms> and the <privacy>privacy notice</privacy>. Until you accept them you can still log in and withdraw, but not bet or deposit.",
     "accept": "I accept",
     "accepting": "Saving..."
+  },
+  "footer": {
+    "label": "About StreetBoardman",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "responsibleGambling": "Responsible gambling",
+    "cookies": "Cookies",
+    "contact": "Contact",
+    "rc": "RC {{number}}",
+    "licence": "Licence: {{licence}}",
+    "adults": "18+ only. Bet only what you can afford to lose."
+  },
+  "contact": {
+    "title": "Contact us",
+    "feedback": "Questions about a bet, a payout or your account? Log in and send us a message.",
+    "none": "Other contact details are being prepared.",
+    "fields": {
+      "businessName": "Company",
+      "businessRcNumber": "RC number",
+      "businessLicence": "Licence",
+      "businessAddress": "Address",
+      "businessEmail": "Email",
+      "businessPhone": "Phone"
+    }
   }
 }
