@@ -9,6 +9,19 @@ const authLimiter = rateLimit({
   message: { error: 'Too many attempts, please try again later.' },
 });
 
+// /auth/refresh only ever accepts a signed token, so it isn't a guessing
+// target like the PIN endpoints. The client now calls it whenever a
+// request gets a 401, including on every page load by a logged-out
+// visitor (FEAT-075). On the login limiter that would lock a whole wifi
+// network out of logging in after 20 page loads.
+const refreshLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many attempts, please try again later.' },
+});
+
 // Looser limit on betting so a script can't flood the book with bets.
 const bettingLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -102,4 +115,4 @@ const exportLimiter = perUserLimiter({
   message: 'You can download your data 3 times a day.',
 });
 
-module.exports = { feedbackLimiter, exportLimiter, uploadLimiter, authLimiter, bettingLimiter, apiLimiter, webhookLimiter, kycLimiter, withdrawalLimiter, mfaManageLimiter };
+module.exports = { refreshLimiter, feedbackLimiter, exportLimiter, uploadLimiter, authLimiter, bettingLimiter, apiLimiter, webhookLimiter, kycLimiter, withdrawalLimiter, mfaManageLimiter };
