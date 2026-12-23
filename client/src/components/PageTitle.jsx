@@ -40,6 +40,7 @@ const TITLES = [
   [/^\/admin\/pilot$/, 'adminPilot'],
   [/^\/admin\/feedback$/, 'adminFeedback'],
   [/^\/admin\/reports$/, 'adminReports'],
+  [/^\/admin\/large-activity$/, 'adminLargeActivity'],
   [/^\/admin\/adjustments$/, 'adminAdjustments'],
   [/^\/admin\/bets$/, 'adminBets'],
   [/^\/admin\/withdrawals$/, 'adminWithdrawals'],

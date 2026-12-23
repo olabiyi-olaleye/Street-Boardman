@@ -18,6 +18,9 @@ module.exports = {
     // Total an unverified user may ever deposit before the BVN/NIN check
     // is required (FEAT-097).
     KYC_REQUIRED_ABOVE_NGN: 'kycRequiredAboveNgn',
+    // What the large-activity report lists (FEAT-098).
+    LARGE_TRANSACTION_NGN: 'largeTransactionNgn',
+    LARGE_DAILY_TOTAL_NGN: 'largeDailyTotalNgn',
   },
   // Current versions of the documents users must accept (FEAT-060).
   // Bumping one makes every user's consent "required" again.

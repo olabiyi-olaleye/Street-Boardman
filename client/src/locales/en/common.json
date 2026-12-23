@@ -36,6 +36,7 @@
     "adminPilot": "Pilot metrics",
     "adminFeedback": "Feedback (admin)",
     "adminReports": "Reports",
+    "adminLargeActivity": "Large activity",
     "adminAdjustments": "Balance adjustments",
     "adminBets": "Bets (admin)",
     "adminWithdrawals": "Withdrawals (admin)",
@@ -146,7 +147,8 @@
       "withdrawals": "Withdrawals",
       "reports": "Reports",
       "bets": "Bets",
-      "adjustments": "Balance adjustments"
+      "adjustments": "Balance adjustments",
+      "largeActivity": "Large activity"
     }
   },
   "txnType": {

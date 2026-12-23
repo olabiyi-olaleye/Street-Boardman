@@ -11,7 +11,7 @@ import { Icon, Wordmark } from './icons';
 // and log out as icon buttons beside the wordmark so they never scroll away.
 const GROUPS = [
   { key: 'today', items: [['/admin', 'overview', true], ['/admin/boardmen', 'boardmen'], ['/admin/disputes', 'disputes'], ['/admin/withdrawals', 'withdrawals']] },
-  { key: 'platform', items: [['/admin/competitions', 'competitions'], ['/admin/bets', 'bets'], ['/admin/users', 'users'], ['/admin/ledger', 'ledger'], ['/admin/adjustments', 'adjustments'], ['/admin/reports', 'reports'], ['/admin/settings', 'settings']] },
+  { key: 'platform', items: [['/admin/competitions', 'competitions'], ['/admin/bets', 'bets'], ['/admin/users', 'users'], ['/admin/ledger', 'ledger'], ['/admin/adjustments', 'adjustments'], ['/admin/reports', 'reports'], ['/admin/large-activity', 'largeActivity'], ['/admin/settings', 'settings']] },
   { key: 'pilot', items: [['/admin/pilot', 'pilot'], ['/admin/feedback', 'feedback']] },
   { key: 'safety', items: [['/admin/audit-logs', 'audit'], ['/admin/security', 'security']] },
 ];

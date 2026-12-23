@@ -20,6 +20,7 @@ describe('Admin settings and security (FEAT-072)', () => {
       settings: {
         boardmanCommissionRate: 0.05, platformCommissionRate: 0.05, resultConfirmationWindowHours: 12, minimumBetters: 3,
         tier0DailyDepositNgn: 50000, tier0MaxStakeNgn: 20000, kycRequiredAboveNgn: 50000, tier1DailyDepositNgn: 500000, tier1DailyWithdrawalNgn: 200000,
+        largeTransactionNgn: 100000, largeDailyTotalNgn: 250000,
       },
     });
     api.patch.mockResolvedValue({});
@@ -42,6 +43,8 @@ describe('Admin settings and security (FEAT-072)', () => {
       kycRequiredAboveNgn: 50000,
       tier1DailyDepositNgn: 500000,
       tier1DailyWithdrawalNgn: 200000,
+      largeTransactionNgn: 100000,
+      largeDailyTotalNgn: 250000,
     }));
     expect(await screen.findByRole('status')).toHaveTextContent('Settings updated');
   });
@@ -75,6 +78,7 @@ describe('Money limits on the Settings page (FEAT-096)', () => {
       settings: {
         boardmanCommissionRate: 0.05, platformCommissionRate: 0.03, resultConfirmationWindowHours: 2, minimumBetters: 2,
         tier0DailyDepositNgn: 50000, tier0MaxStakeNgn: 20000, kycRequiredAboveNgn: 50000, tier1DailyDepositNgn: 500000, tier1DailyWithdrawalNgn: 200000,
+        largeTransactionNgn: 100000, largeDailyTotalNgn: 250000,
       },
     });
     api.patch.mockResolvedValue({});

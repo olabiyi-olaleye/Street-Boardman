@@ -71,6 +71,7 @@ router.patch(
 
 router.get('/ledger', requirePermission(PERMISSIONS.VIEW_LEDGER), adminListController.listLedger);
 router.get('/reports/summary', requirePermission(PERMISSIONS.VIEW_LEDGER), adminController.getReportSummary);
+router.get('/reports/large-activity', requirePermission(PERMISSIONS.VIEW_LEDGER), adminController.getLargeActivity);
 
 router.get('/adjustments', requirePermission(PERMISSIONS.VIEW_LEDGER), adminListController.listAdjustments);
 router.post(
