@@ -15,7 +15,7 @@ async function setupApprovedBoardman() {
   const boardmanAgent = request.agent(app);
   const res = await boardmanAgent
     .post('/api/auth/register/boardman')
-    .send({ fullName: 'Bola Boardman', phone: '08044444444', pin: '1234', confirmAdult: true, businessLocation: 'Lagos' });
+    .send({ fullName: 'Bola Boardman', phone: '08044444444', pin: '123456', confirmAdult: true, businessLocation: 'Lagos' });
   const boardmanUserId = res.body.user.id;
   const profile = await prisma.boardmanProfile.findUnique({ where: { userId: boardmanUserId } });
   await adminService.approveBoardman(profile.id, admin.id);
@@ -30,7 +30,7 @@ async function setupFundedBetter(amount = 20000) {
   const agent = request.agent(app);
   const res = await agent
     .post('/api/auth/register/better')
-    .send({ fullName: 'Ada Better', phone, pin: '1234', confirmAdult: true });
+    .send({ fullName: 'Ada Better', phone, pin: '123456', confirmAdult: true });
   await agent.post('/api/deposits/demo').send({ amount });
   return { agent, userId: res.body.user.id };
 }

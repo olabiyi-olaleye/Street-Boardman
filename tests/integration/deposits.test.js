@@ -10,7 +10,7 @@ async function setupBetter() {
   const agent = request.agent(app);
   const res = await agent
     .post('/api/auth/register/better')
-    .send({ fullName: 'Chioma Better', phone, pin: '1234', confirmAdult: true });
+    .send({ fullName: 'Chioma Better', phone, pin: '123456', confirmAdult: true });
   return { agent, userId: res.body.user.id };
 }
 

@@ -161,6 +161,15 @@
     "ADJUSTMENT": "Adjustment"
   },
   "txnBalanceAfter": "Balance after {{amount}}",
+  "pinUpgrade": {
+    "title": "Make your PIN 6 digits",
+    "why": "Your PIN is shorter than the 6 digits new accounts use. A longer PIN is much harder to guess.",
+    "current": "Current PIN",
+    "new": "New 6-digit PIN",
+    "save": "Change PIN",
+    "saving": "Changing...",
+    "done": "Your PIN is changed. Use the new one next time you log in."
+  },
   "kyc": {
     "title": "ID verification",
     "verified": "Verified",

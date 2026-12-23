@@ -11,7 +11,7 @@ async function setupFundedBetter(amount = 20000) {
   const agent = request.agent(app);
   const res = await agent
     .post('/api/auth/register/better')
-    .send({ fullName: 'Wale Better', phone, pin: '1234', confirmAdult: true });
+    .send({ fullName: 'Wale Better', phone, pin: '123456', confirmAdult: true });
   await agent.post('/api/deposits/demo').send({ amount });
   // Withdrawals require TIER_1 KYC (TASK-027) — these tests are about
   // withdrawal atomicity/behaviour, not KYC gating itself, so treat the
@@ -104,7 +104,7 @@ describe('PATCH /api/admin/withdrawals/:id/reject — reason', () => {
     const b = await fundedBetter(5000);
     await prisma.user.update({ where: { id: b.userId }, data: { kycTier: 'TIER_1' } });
     const w = await b.agent.post('/api/withdrawals').send({
-      amount: 1000, pin: '1234', destination: { bankName: 'GTBank', accountNumber: '0123456789', accountName: 'Ada' },
+      amount: 1000, pin: '123456', destination: { bankName: 'GTBank', accountNumber: '0123456789', accountName: 'Ada' },
     });
     const url = `/api/admin/withdrawals/${w.body.withdrawal.id}/reject`;
 

@@ -61,7 +61,7 @@ export default function RegisterBetter() {
         </div>
         <div>
           <Label htmlFor="reg-better-pin">{t('registerBetter.pinLabel')}</Label>
-          <Input id="reg-better-pin" value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="new-password" {...fe.invalid('pin', 'reg-better-pin-hint')} required />
+          <Input id="reg-better-pin" inputMode="numeric" pattern="\d{6}" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="new-password" {...fe.invalid('pin', 'reg-better-pin-hint')} required />
           <p id="reg-better-pin-hint" className="mb-0 mt-1.5 text-xs text-muted">{t('registerBetter.pinHint')}</p>
         </div>
         <AdultConfirm id="reg-better-adult" {...fe.invalid('confirmAdult')} checked={adult} onChange={setAdult} />

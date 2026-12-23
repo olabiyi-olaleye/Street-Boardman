@@ -9,7 +9,7 @@ async function setupFundedBetter(amount = 5000) {
   phoneCounter += 1;
   const phone = `0880${String(phoneCounter).padStart(7, '0')}`;
   const agent = request.agent(app);
-  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Recon Better', phone, pin: '1234', confirmAdult: true });
+  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Recon Better', phone, pin: '123456', confirmAdult: true });
   await agent.post('/api/deposits/demo').send({ amount });
   return { agent, userId: res.body.user.id };
 }

@@ -5,7 +5,9 @@ const AppError = require('../utils/appError');
 // stricter bar than bettors' 4-digit PINs (ASVS 2.1.1 / 4.3.1):
 // MFA on, and a password of at least 12 characters.
 const STAFF_MIN_PASSWORD_LENGTH = 12;
-const MIN_PIN_LENGTH = 4;
+// Betters and Boardmen choose a 6-digit PIN when they set a new one
+// (FEAT-099).
+const NEW_PIN = /^\d{6}$/;
 
 function isEnforced(now = new Date()) {
   const from = env.staffSecurityEnforcedFrom;
@@ -36,8 +38,8 @@ function validateNewPassword(user, newPassword) {
     if (user.phone && newPassword.includes(user.phone)) {
       throw new AppError('Your password must not contain your phone number', 422);
     }
-  } else if (newPassword.length < MIN_PIN_LENGTH) {
-    throw new AppError(`Your PIN must be at least ${MIN_PIN_LENGTH} characters`, 422);
+  } else if (!NEW_PIN.test(newPassword)) {
+    throw new AppError('Choose a 6-digit PIN, numbers only', 422);
   }
 }
 

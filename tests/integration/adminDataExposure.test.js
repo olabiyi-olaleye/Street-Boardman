@@ -37,7 +37,7 @@ let ids;
 
 beforeAll(async () => {
   await resetDatabase();
-  const hash = await password.hash('1234');
+  const hash = await password.hash('123456');
   const mk = async (data, walletType) => {
     const user = await prisma.user.create({ data: { passwordHash: hash, mfaSecret: MFA_SECRET, deviceFingerprint: 'fp', ...data } });
     if (walletType) await walletService.createWalletForUser(prisma, user.id, walletType, true);
@@ -71,7 +71,7 @@ beforeAll(async () => {
   await depositService.createDemoDeposit(better.id, 500);
 
   agent = request.agent(app);
-  const login = await agent.post('/api/auth/login').send({ phone: '09460000001', pin: '1234' });
+  const login = await agent.post('/api/auth/login').send({ phone: '09460000001', pin: '123456' });
   expect(login.status).toBe(200);
   ids = { otherAdmin: otherAdmin.id, better: better.id, pending: pending.id, profile: profile.id };
 });

@@ -22,7 +22,7 @@ async function setupApprovedBoardman(adminId) {
   const res = await boardmanAgent.post('/api/auth/register/boardman').send({
     fullName: 'Audit Boardman',
     phone: `0821${String(userCounter).padStart(7, '0')}`,
-    pin: '1234', confirmAdult: true,
+    pin: '123456', confirmAdult: true,
     businessLocation: 'Lagos',
   });
   const boardmanUserId = res.body.user.id;
@@ -35,7 +35,7 @@ async function setupFundedBetter(amount = 20000) {
   userCounter += 1;
   const phone = `0822${String(userCounter).padStart(7, '0')}`;
   const agent = request.agent(app);
-  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Audit Better', phone, pin: '1234', confirmAdult: true });
+  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Audit Better', phone, pin: '123456', confirmAdult: true });
   await agent.post('/api/deposits/demo').send({ amount });
   // Withdrawals require TIER_1 KYC (TASK-027) — not what these tests
   // are exercising, so treat the user as already verified.

@@ -51,6 +51,8 @@ function toPublicUser(user) {
     // Status only — the TOTP secret itself never leaves the server.
     mfaEnabled: Boolean(user.mfaEnabledAt),
     staffSecurity: staffSecurityService.statusFor(user),
+    // FEAT-099: their PIN is shorter than the 6 digits new accounts use.
+    pinUpgradeSuggested: Boolean(user.shortPin),
   };
 }
 

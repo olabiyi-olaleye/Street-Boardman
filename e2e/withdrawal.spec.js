@@ -7,7 +7,7 @@ const { loginAs, SEED_ACCOUNTS } = require('./fixtures');
 test('Better verifies ID and withdraws; admin pays; Better gets the notification', async ({ page, browser }) => {
   const phone = `081${String(Date.now()).slice(-8)}`;
   const register = await page.request.post('/api/auth/register/better', {
-    data: { fullName: 'Withdraw Tester', phone, pin: '1234', confirmAdult: true },
+    data: { fullName: 'Withdraw Tester', phone, pin: '123456', confirmAdult: true },
   });
   expect(register.ok()).toBeTruthy();
   expect((await page.request.post('/api/deposits/demo', { data: { amount: 5000 } })).ok()).toBeTruthy();
@@ -33,7 +33,7 @@ test('Better verifies ID and withdraws; admin pays; Better gets the notification
   await page.getByLabel('Bank name').fill('GTBank');
   await page.getByLabel('Account number').fill('0123456789');
   await page.getByLabel('Account name').fill('Withdraw Tester');
-  await page.getByLabel('Your PIN').fill('1234');
+  await page.getByLabel('Your PIN').fill('123456');
   await page.getByRole('button', { name: 'Request Withdrawal' }).click();
   await expect(page.getByRole('status')).toContainText('Withdrawal requested');
   await expect(page.getByText('Waiting for review')).toBeVisible();

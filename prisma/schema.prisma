@@ -183,6 +183,9 @@ model User {
   // Blocks betting and deposits for good; withdrawing stays allowed so
   // any balance can be returned.
   ageRestrictedAt       DateTime?
+  // Set at login when the PIN entered is shorter than 6 digits (FEAT-099),
+  // the only time its length is known. The app invites a change.
+  shortPin              Boolean   @default(false)
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 

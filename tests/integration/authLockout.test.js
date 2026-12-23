@@ -12,7 +12,7 @@ const PHONE = '09400000001';
 
 async function createBetter() {
   return prisma.user.create({
-    data: { role: 'BETTER', fullName: 'Lock Test', phone: PHONE, passwordHash: await password.hash('1234') },
+    data: { role: 'BETTER', fullName: 'Lock Test', phone: PHONE, passwordHash: await password.hash('123456') },
   });
 }
 
@@ -34,7 +34,7 @@ describe('Per-account login lockout (TASK-036)', () => {
       expect((await login('0000')).status).toBe(401);
     }
 
-    const locked = await login('1234');
+    const locked = await login('123456');
     expect(locked.status).toBe(429);
     expect(locked.body.error).toMatch(/Too many failed attempts\. Try again in 15 minutes/);
     expect(locked.headers['set-cookie']).toBeUndefined();
@@ -47,7 +47,7 @@ describe('Per-account login lockout (TASK-036)', () => {
       data: { failedLoginCount: 0, lockedUntil: new Date(Date.now() - 1000) },
     });
 
-    expect((await login('1234')).status).toBe(200);
+    expect((await login('123456')).status).toBe(200);
     const reloaded = await prisma.user.findUnique({ where: { id: user.id } });
     expect(reloaded.lockedUntil).toBeNull();
     expect(reloaded.failedLoginCount).toBe(0);
@@ -57,7 +57,7 @@ describe('Per-account login lockout (TASK-036)', () => {
     const user = await createBetter();
     await login('0000');
     await login('0000');
-    expect((await login('1234')).status).toBe(200);
+    expect((await login('123456')).status).toBe(200);
 
     expect((await prisma.user.findUnique({ where: { id: user.id } })).failedLoginCount).toBe(0);
   });
@@ -71,7 +71,7 @@ describe('Per-account login lockout (TASK-036)', () => {
   });
 
   it('gives an unknown phone number the same answer as a wrong PIN', async () => {
-    const res = await login('1234', '09499999999');
+    const res = await login('123456', '09499999999');
     expect(res.status).toBe(401);
     expect(res.body.error).toBe('Invalid phone number or PIN');
   });

@@ -19,7 +19,7 @@ afterAll(async () => {
 
 const deposit = (agent, amount) => agent.post('/api/deposits/demo').send({ amount });
 const withdraw = (agent, amount) =>
-  agent.post('/api/withdrawals').send({ amount, pin: '1234', destination: { bankName: 'GTBank', accountNumber: '0123456789', accountName: 'Ada' } });
+  agent.post('/api/withdrawals').send({ amount, pin: '123456', destination: { bankName: 'GTBank', accountNumber: '0123456789', accountName: 'Ada' } });
 
 describe('unverified (TIER_0) users', () => {
   it('can deposit up to ₦50,000 in 24 hours', async () => {

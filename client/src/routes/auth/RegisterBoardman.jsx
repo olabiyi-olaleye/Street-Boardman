@@ -77,7 +77,7 @@ export default function RegisterBoardman() {
         </div>
         <div>
           <Label htmlFor="reg-boardman-pin">{t('registerBoardman.pinLabel')}</Label>
-          <Input id="reg-boardman-pin" {...fe.invalid('pin')} value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="new-password" required />
+          <Input id="reg-boardman-pin" inputMode="numeric" pattern="\d{6}" maxLength={6} {...fe.invalid('pin')} value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="new-password" required />
         </div>
         <div>
           <Label htmlFor="reg-boardman-location">{t('registerBoardman.locationLabel')}</Label>

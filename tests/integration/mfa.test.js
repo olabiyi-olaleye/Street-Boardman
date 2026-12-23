@@ -36,7 +36,7 @@ let counter = 0;
 async function createAdmin(staffRole = 'SUPER_ADMIN') {
   counter += 1;
   const phone = `0920${String(counter).padStart(7, '0')}`;
-  const passwordHash = await password.hash('1234');
+  const passwordHash = await password.hash('123456');
   const user = await prisma.user.create({
     data: { role: 'ADMIN', fullName: 'Staff Person', phone, passwordHash, staffRole },
   });
@@ -104,7 +104,7 @@ describe('MFA enrollment (TASK-031)', () => {
   it('/users/me reports MFA status without ever exposing the secret', async () => {
     const { phone } = await createAdmin();
     const agent = request.agent(app);
-    await agent.post('/api/auth/login').send({ phone, pin: '1234' });
+    await agent.post('/api/auth/login').send({ phone, pin: '123456' });
 
     const before = await agent.get('/api/users/me');
     expect(before.body.user.mfaEnabled).toBe(false);
@@ -127,7 +127,7 @@ describe('MFA enrollment (TASK-031)', () => {
 describe('Login gate for MFA-enabled staff (TASK-031)', () => {
   it('an admin without MFA enabled logs in with a single step, same as before', async () => {
     const { phone } = await createAdmin();
-    const res = await request(app).post('/api/auth/login').send({ phone, pin: '1234' });
+    const res = await request(app).post('/api/auth/login').send({ phone, pin: '123456' });
 
     expect(res.status).toBe(200);
     expect(res.body.mfaRequired).toBeUndefined();
@@ -140,7 +140,7 @@ describe('Login gate for MFA-enabled staff (TASK-031)', () => {
     const { secret } = await mfaService.startSetup(user.id);
     await mfaService.confirmSetup(user.id, await generate({ secret }));
 
-    const res = await request(app).post('/api/auth/login').send({ phone, pin: '1234' });
+    const res = await request(app).post('/api/auth/login').send({ phone, pin: '123456' });
 
     expect(res.status).toBe(200);
     expect(res.body.mfaRequired).toBe(true);
@@ -154,7 +154,7 @@ describe('Login gate for MFA-enabled staff (TASK-031)', () => {
     const { secret } = await mfaService.startSetup(user.id);
     await mfaService.confirmSetup(user.id, await generate({ secret }));
 
-    const loginRes = await request(app).post('/api/auth/login').send({ phone, pin: '1234' });
+    const loginRes = await request(app).post('/api/auth/login').send({ phone, pin: '123456' });
     const { mfaToken } = loginRes.body;
 
     const verifyRes = await request(app)
@@ -171,7 +171,7 @@ describe('Login gate for MFA-enabled staff (TASK-031)', () => {
     const { secret } = await mfaService.startSetup(user.id);
     await mfaService.confirmSetup(user.id, await generate({ secret }));
 
-    const loginRes = await request(app).post('/api/auth/login').send({ phone, pin: '1234' });
+    const loginRes = await request(app).post('/api/auth/login').send({ phone, pin: '123456' });
     const { mfaToken } = loginRes.body;
 
     const verifyRes = await request(app).post('/api/auth/mfa/verify').send({ mfaToken, code: '000000' });
@@ -209,7 +209,7 @@ describe('One-time use of TOTP codes (ASVS 2.8.4)', () => {
   }
 
   async function challengeToken(phone) {
-    const res = await request(app).post('/api/auth/login').send({ phone, pin: '1234' });
+    const res = await request(app).post('/api/auth/login').send({ phone, pin: '123456' });
     return res.body.mfaToken;
   }
 

@@ -120,6 +120,13 @@ async function login({ phone, pin }) {
     await prisma.user.update({ where: { id: user.id }, data: { mustChangePassword: weak } });
     user.mustChangePassword = weak;
   }
+  // Same moment for Betters and Boardmen: a PIN set before FEAT-099 may be
+  // 4 digits. Flagged so the app can invite an upgrade; never forced.
+  const shortPin = user.role !== 'ADMIN' && pin.length < 6;
+  if (shortPin !== user.shortPin) {
+    await prisma.user.update({ where: { id: user.id }, data: { shortPin } });
+    user.shortPin = shortPin;
+  }
 
   // With MFA on, the PIN is only half the login — the counter resets once
   // the code is verified too, so PIN guesses and code guesses share one
@@ -162,6 +169,7 @@ async function changePassword(userId, currentPassword, newPassword) {
       data: {
         passwordHash: await password.hash(newPassword),
         mustChangePassword: false,
+        shortPin: false,
         passwordChangedAt: new Date(),
         tokenVersion: { increment: 1 },
       },

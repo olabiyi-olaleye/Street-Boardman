@@ -94,7 +94,7 @@ describe('Self-exclusion and cooling-off', () => {
 
     await prisma.user.update({ where: { id: b.userId }, data: { kycTier: 'TIER_1' } });
     const withdrawal = await b.agent.post('/api/withdrawals').send({
-      amount: 1000, pin: '1234', destination: { bankName: 'GTBank', accountNumber: '0123456789', accountName: 'Ada' },
+      amount: 1000, pin: '123456', destination: { bankName: 'GTBank', accountNumber: '0123456789', accountName: 'Ada' },
     });
     expect(withdrawal.status).toBe(201);
     expect((await b.agent.get('/api/users/me/gambling-controls')).body.selfExclusion.until).toBeTruthy();

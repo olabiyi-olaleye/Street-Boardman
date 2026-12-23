@@ -10,6 +10,9 @@ z.config({
 
 const phone = z.string().min(10, 'Enter a valid phone number').max(15);
 const pin = z.string().min(4, 'PIN/password must be at least 4 characters');
+// New accounts choose 6 digits: a 4-digit PIN is only 10,000 guesses
+// (ASVS O4, FEAT-099). Login still accepts the older 4-digit PINs.
+const newPin = z.string().regex(/^\d{6}$/, 'Choose a 6-digit PIN, numbers only');
 
 // zod's .url() accepts javascript: and data: URLs. These links are stored
 // and will be shown to admins reviewing KYC documents and result evidence,
@@ -32,7 +35,7 @@ const confirmAdult = z.literal(true, { error: 'You must be 18 or older to use St
 const registerBetterSchema = z.object({
   fullName: z.string().min(2, 'Full name is required'),
   phone,
-  pin,
+  pin: newPin,
   confirmAdult,
   acceptPolicies,
 });
@@ -40,7 +43,7 @@ const registerBetterSchema = z.object({
 const registerBoardmanSchema = z.object({
   fullName: z.string().min(2, 'Full name is required'),
   phone,
-  pin,
+  pin: newPin,
   businessLocation: z.string().min(2, 'Location is required'),
   kycDocumentUrl: httpsUrl.optional(),
   confirmAdult,

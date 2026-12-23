@@ -19,7 +19,7 @@ beforeEach(async () => {
       staffRole: 'SUPER_ADMIN',
       fullName: 'Staff',
       phone: PHONE,
-      passwordHash: await password.hash('1234'),
+      passwordHash: await password.hash('123456'),
       mfaSecret: generateSecret({ length: 20, crypto: cryptoPlugin, base32: base32Plugin }),
       mfaEnabledAt: new Date(),
     },
@@ -31,7 +31,7 @@ afterAll(async () => {
 });
 
 it('wrong MFA codes lock the account just like wrong PINs', async () => {
-  const { body } = await request(app).post('/api/auth/login').send({ phone: PHONE, pin: '1234' });
+  const { body } = await request(app).post('/api/auth/login').send({ phone: PHONE, pin: '123456' });
   expect(body.mfaRequired).toBe(true);
 
   for (let i = 0; i < MAX_FAILED_ATTEMPTS; i += 1) {
@@ -42,6 +42,6 @@ it('wrong MFA codes lock the account just like wrong PINs', async () => {
 
   const lockedCode = await request(app).post('/api/auth/mfa/verify').send({ mfaToken: body.mfaToken, code: '000000' });
   expect(lockedCode.status).toBe(429);
-  const lockedPin = await request(app).post('/api/auth/login').send({ phone: PHONE, pin: '1234' });
+  const lockedPin = await request(app).post('/api/auth/login').send({ phone: PHONE, pin: '123456' });
   expect(lockedPin.status).toBe(429);
 });

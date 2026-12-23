@@ -263,11 +263,11 @@ describe('Payout float (TASK-024)', () => {
   });
 
   it('is served to finance staff only', async () => {
-    const passwordHash = await password.hash('1234');
+    const passwordHash = await password.hash('123456');
     const agentFor = async (staffRole, phone) => {
       await prisma.user.create({ data: { role: 'ADMIN', fullName: 'Staff', phone, passwordHash, staffRole } });
       const agent = request.agent(app);
-      await agent.post('/api/auth/login').send({ phone, pin: '1234' });
+      await agent.post('/api/auth/login').send({ phone, pin: '123456' });
       return agent;
     };
     const finance = await agentFor('FINANCE', '09200000001');

@@ -4,7 +4,7 @@ import { check, fail, sleep } from 'k6';
 export const BASE_URL = __ENV.BASE_URL || 'http://api:4000';
 export const ADMIN_PHONE = __ENV.ADMIN_PHONE || '08000000000';
 export const ADMIN_PIN = __ENV.ADMIN_PIN || 'Admin@12345';
-export const PIN = '1234';
+export const PIN = '123456';
 
 // A unique run tag keeps phone numbers from colliding across runs against
 // the same database (phones are unique). 3 digits + 6-digit user index.

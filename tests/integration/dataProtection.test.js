@@ -25,7 +25,7 @@ afterAll(async () => {
 async function register(extra = {}) {
   const agent = request.agent(app);
   const phone = nextPhone('0970');
-  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Ngozi Better', phone, pin: '1234', confirmAdult: true, ...extra });
+  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Ngozi Better', phone, pin: '123456', confirmAdult: true, ...extra });
   return { agent, phone, userId: res.body.user.id };
 }
 
@@ -99,7 +99,7 @@ describe('Download my data (FEAT-060)', () => {
 });
 
 describe('Delete my account (FEAT-060)', () => {
-  const del = (agent, body = { pin: '1234', confirm: 'DELETE' }) => agent.post('/api/users/me/delete').send(body);
+  const del = (agent, body = { pin: '123456', confirm: 'DELETE' }) => agent.post('/api/users/me/delete').send(body);
 
   it('anonymises the account, ends sessions, frees the phone and keeps the books balanced', async () => {
     const bm = await approvedBoardman();
@@ -125,8 +125,8 @@ describe('Delete my account (FEAT-060)', () => {
     expect(await prisma.auditLog.count({ where: { action: 'ACCOUNT_DELETED', entityId: u.userId } })).toBe(1);
 
     expect((await u.agent.get('/api/users/me')).status).toBeGreaterThanOrEqual(401);
-    expect((await request(app).post('/api/auth/login').send({ phone: u.phone, pin: '1234' })).status).toBe(401);
-    expect((await request(app).post('/api/auth/register/better').send({ fullName: 'New Owner', phone: u.phone, pin: '9999', confirmAdult: true })).status).toBe(201);
+    expect((await request(app).post('/api/auth/login').send({ phone: u.phone, pin: '123456' })).status).toBe(401);
+    expect((await request(app).post('/api/auth/register/better').send({ fullName: 'New Owner', phone: u.phone, pin: '999999', confirmAdult: true })).status).toBe(201);
   });
 
   // FEAT-087: the ID hash used to survive deletion; only the date of
@@ -156,7 +156,7 @@ describe('Delete my account (FEAT-060)', () => {
 
     const fresh = await register();
     expect((await del(fresh.agent, { pin: '0000', confirm: 'DELETE' })).status).toBe(401);
-    expect((await del(fresh.agent, { pin: '1234' })).status).toBe(422);
+    expect((await del(fresh.agent, { pin: '123456' })).status).toBe(422);
 
     const admin = await staffAgent('SUPER_ADMIN');
     expect((await del(admin.agent)).status).toBe(403);

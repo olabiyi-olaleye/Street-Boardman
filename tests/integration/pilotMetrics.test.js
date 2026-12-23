@@ -15,13 +15,13 @@ afterAll(async () => {
 
 async function registeredBetter() {
   const agent = request.agent(app);
-  await agent.post('/api/auth/register/better').send({ fullName: 'Signed Up Only', phone: nextPhone('0970'), pin: '1234', confirmAdult: true });
+  await agent.post('/api/auth/register/better').send({ fullName: 'Signed Up Only', phone: nextPhone('0970'), pin: '123456', confirmAdult: true });
 }
 
 async function pendingBoardman() {
   await request(app)
     .post('/api/auth/register/boardman')
-    .send({ fullName: 'Pending Boardman', phone: nextPhone('0980'), pin: '1234', confirmAdult: true, businessLocation: 'Ibadan' });
+    .send({ fullName: 'Pending Boardman', phone: nextPhone('0980'), pin: '123456', confirmAdult: true, businessLocation: 'Ibadan' });
 }
 
 describe('Pilot metrics (FEAT-064)', () => {
