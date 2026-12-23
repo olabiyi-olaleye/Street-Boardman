@@ -29,7 +29,10 @@
     "sending": "Sending...",
     "cancel": "Cancel",
     "thanks": "Thank you! Your feedback was sent.",
-    "back": "Back to where I was"
+    "back": "Back to where I was",
+    "close": "Close",
+    "from": "From: {{page}}",
+    "count": "{{count}} / 2000"
   },
   "status": {
     "competition": {

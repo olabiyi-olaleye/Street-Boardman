@@ -5,7 +5,9 @@ import { cn } from '../../lib/utils';
 
 // FEAT-067: full-width mobile CTAs. `money` (lime) is reserved for the one
 // action on a screen that moves money — deposit, confirm a bet — so the
-// accent keeps its meaning; everything else is ink or outline.
+// accent keeps its meaning; everything else is ink or outline. The one
+// exception is the ink start screens (FEAT-068), where an ink button would
+// vanish, so their single main action is lime too.
 const buttonVariants = cva(
   'mb-3 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl px-5 text-center text-base font-bold no-underline transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50 [&:not(button)]:cursor-pointer',
   {

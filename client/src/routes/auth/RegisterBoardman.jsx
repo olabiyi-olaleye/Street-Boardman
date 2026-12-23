@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Page } from '../../components/ui/page';
+import { BackLink } from '../../components/AuthFrame';
 
 export default function RegisterBoardman() {
   const { t } = useTranslation('auth');
@@ -37,27 +38,43 @@ export default function RegisterBoardman() {
   };
 
   return (
-    <Page>
-      <h1>{t('registerBoardman.title')}</h1>
-      <p className="text-sm text-muted">
-        {t('registerBoardman.notice')}
-      </p>
-      {error && <div className="error-banner" role="alert">{error}</div>}
-      {message && <div className="success-banner" role="status">{message}</div>}
-      <form onSubmit={onSubmit}>
-        <div className="mb-4">
+    <Page className="flex min-h-dvh flex-col gap-4 pb-8 pt-12">
+      <BackLink to="/" />
+      <h1 className="m-0 text-[32px] font-extrabold leading-[1.02] tracking-[-0.03em]">{t('registerBoardman.title')}</h1>
+      {/* FEAT-068: approval is the surprise for new Boardmen, so the three
+          steps are shown before the form instead of a line of fine print. */}
+      <p className="m-0 text-[15px] leading-normal text-muted">{t('registerBoardman.notice')}</p>
+      <ol aria-label={t('registerBoardman.stepsLabel')} className="m-0 grid list-none grid-cols-3 gap-2 rounded-[18px] bg-ink p-3.5 text-xs leading-snug text-on-ink">
+        {['step1', 'step2', 'step3'].map((k, i) => (
+          <li key={k} className="flex flex-col gap-1.5">
+            <span
+              aria-hidden="true"
+              className={i === 0
+                ? 'flex size-[26px] items-center justify-center rounded-full bg-lime font-bold text-ink'
+                : 'flex size-[26px] items-center justify-center rounded-full border-[1.5px] border-on-ink-muted font-bold'}
+            >
+              {i + 1}
+            </span>
+            {t(`registerBoardman.${k}`)}
+          </li>
+        ))}
+      </ol>
+      {error && <div className="error-banner m-0" role="alert">{error}</div>}
+      {message && <div className="success-banner m-0" role="status">{message}</div>}
+      <form onSubmit={onSubmit} className="flex flex-col gap-3">
+        <div>
           <Label htmlFor="reg-boardman-name">{t('registerBoardman.nameLabel')}</Label>
           <Input id="reg-boardman-name" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" required />
         </div>
-        <div className="mb-4">
+        <div>
           <Label htmlFor="reg-boardman-phone">{t('registerBoardman.phoneLabel')}</Label>
           <Input id="reg-boardman-phone" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" required />
         </div>
-        <div className="mb-4">
+        <div>
           <Label htmlFor="reg-boardman-pin">{t('registerBoardman.pinLabel')}</Label>
           <Input id="reg-boardman-pin" value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="new-password" required />
         </div>
-        <div className="mb-4">
+        <div>
           <Label htmlFor="reg-boardman-location">{t('registerBoardman.locationLabel')}</Label>
           <Input
             id="reg-boardman-location"
@@ -67,12 +84,12 @@ export default function RegisterBoardman() {
             required
           />
         </div>
-        <Button variant="primary" disabled={submitting} type="submit">
+        <Button variant="primary" className="mb-0 mt-1" disabled={submitting} type="submit">
           {submitting ? t('registerBoardman.submitting') : t('registerBoardman.submit')}
         </Button>
       </form>
-      <p className="text-sm text-muted">
-        {t('registerBoardman.alreadyRegistered')} <Link to="/login">{t('registerBoardman.login')}</Link>
+      <p className="mb-0 mt-auto text-center text-sm text-muted">
+        {t('registerBoardman.alreadyRegistered')} <Link to="/login" className="font-bold text-ink">{t('registerBoardman.login')}</Link>
       </p>
     </Page>
   );

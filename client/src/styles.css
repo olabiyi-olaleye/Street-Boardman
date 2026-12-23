@@ -94,57 +94,67 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.page {
-  flex: 1;
-  padding: var(--gutter) var(--gutter) 112px;
+@layer components {
+  .page {
+    flex: 1;
+    padding: var(--gutter) var(--gutter) 112px;
+  }
+
+  .page-loading { padding: 40px var(--gutter); text-align: center; color: var(--color-muted); }
 }
 
-.page-loading { padding: 40px var(--gutter); text-align: center; color: var(--color-muted); }
-
-h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
-h1 { font-size: 28px; font-weight: 800; margin: 4px 0 16px; line-height: 1.1; }
-h2 { font-size: 20px; font-weight: 700; margin: 0 0 10px; }
-p.muted, span.muted { color: var(--color-muted); font-size: 14px; }
-
-.btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 52px;
-  padding: 0 18px;
-  font-size: 16px;
-  font-weight: 700;
-  border-radius: var(--radius);
-  border: none;
-  cursor: pointer;
-  margin-bottom: 12px;
-  text-decoration: none;
+/* In @layer base (FEAT-068) so a screen's Tailwind utilities can override the
+   default heading size and margins; unlayered rules would beat every utility. */
+@layer base {
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+  h1 { font-size: 28px; font-weight: 800; margin: 4px 0 16px; line-height: 1.1; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 10px; }
+  p.muted, span.muted { color: var(--color-muted); font-size: 14px; }
 }
-.btn-primary { background: var(--color-primary); color: var(--color-on-ink); }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.error-banner,
-.success-banner,
-.notice-banner {
-  padding: 12px 14px;
-  border-radius: 14px;
-  margin-bottom: 16px;
-  font-size: 14px;
-  line-height: 1.45;
-}
-.error-banner { background: #f7ded8; color: #8e2f1c; }
-.success-banner { background: var(--color-ink); color: var(--color-on-ink); }
-.notice-banner { background: #fbebc8; color: #7a4f00; }
+/* Layered for the same reason as the headings (FEAT-068): utilities such as
+   m-0 on an .error-banner must win. */
+@layer components {
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 18px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    margin-bottom: 12px;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--color-primary); color: var(--color-on-ink); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* The bet ticket: ink card with a perforated divider (TASK-069 builds on it). */
-.ticket {
-  background: var(--color-ink);
-  color: var(--color-on-ink);
-  border-radius: 24px;
-  padding: 20px;
+  .error-banner,
+  .success-banner,
+  .notice-banner {
+    padding: 12px 14px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .error-banner { background: #f7ded8; color: #8e2f1c; }
+  .success-banner { background: var(--color-ink); color: var(--color-on-ink); }
+  .notice-banner { background: #fbebc8; color: #7a4f00; }
+
+  /* The bet ticket: ink card with a perforated divider (TASK-069 builds on it). */
+  .ticket {
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+    border-radius: 24px;
+    padding: 20px;
+  }
+  .ticket-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 15px; }
 }
-.ticket-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 15px; }
 
 @keyframes sb-pop { from { transform: scale(.4); opacity: .2; } to { transform: scale(1); opacity: 1; } }
 @keyframes sb-drop { from { transform: translateY(-24px) scale(.8); opacity: .3; } to { transform: none; opacity: 1; } }
