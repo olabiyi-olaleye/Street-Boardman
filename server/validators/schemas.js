@@ -10,6 +10,9 @@ z.config({
 
 const phone = z.string().min(10, 'Enter a valid phone number').max(15);
 const pin = z.string().min(4, 'PIN/password must be at least 4 characters');
+// New accounts choose 6 digits: a 4-digit PIN is only 10,000 guesses
+// (ASVS O4, FEAT-099). Login still accepts the older 4-digit PINs.
+const newPin = z.string().regex(/^\d{6}$/, 'Choose a 6-digit PIN, numbers only');
 
 // zod's .url() accepts javascript: and data: URLs. These links are stored
 // and will be shown to admins reviewing KYC documents and result evidence,
@@ -25,19 +28,25 @@ const httpsUrl = z
 // until the sign-up form sends it; see REQUIRE_POLICY_CONSENT.
 const acceptPolicies = z.literal(true).optional();
 
+// Betting is for adults only (FEAT-085). Required at sign-up so no one
+// reaches a stake without at least declaring they are 18 or older.
+const confirmAdult = z.literal(true, { error: 'You must be 18 or older to use StreetBoardman' });
+
 const registerBetterSchema = z.object({
   fullName: z.string().min(2, 'Full name is required'),
   phone,
-  pin,
+  pin: newPin,
+  confirmAdult,
   acceptPolicies,
 });
 
 const registerBoardmanSchema = z.object({
   fullName: z.string().min(2, 'Full name is required'),
   phone,
-  pin,
+  pin: newPin,
   businessLocation: z.string().min(2, 'Location is required'),
   kycDocumentUrl: httpsUrl.optional(),
+  confirmAdult,
   acceptPolicies,
 });
 
@@ -57,6 +66,8 @@ const selfExclusionSchema = z.object({
 const acceptPoliciesSchema = z.object({
   TERMS: z.string().min(1),
   PRIVACY: z.string().min(1),
+  // Boardmen only (FEAT-105); consentService checks it for them.
+  BOARDMAN_AGREEMENT: z.string().min(1).optional(),
 });
 
 // Typing DELETE as well as the PIN: erasure can't be undone.
@@ -77,6 +88,14 @@ const changePasswordSchema = z.object({
 const updateMeSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name is required').max(100).optional(),
   email: z.string().trim().email('Enter a valid email').max(254).optional(),
+});
+
+// Forgot PIN (FEAT-100).
+const pinResetRequestSchema = z.object({ phone });
+const pinResetConfirmSchema = z.object({
+  phone,
+  code: z.string().length(6, 'Enter the 6-digit code'),
+  newPin,
 });
 
 const otpRequestSchema = z.object({
@@ -211,6 +230,25 @@ const updateSettingsSchema = z.object({
   boardmanCommissionRate: z.number().min(0).max(1).optional(),
   platformCommissionRate: z.number().min(0).max(1).optional(),
   resultConfirmationWindowHours: z.number().min(0).optional(),
+  // Missing from this schema, so zod dropped it and the Settings page's
+  // value was silently never saved.
+  minimumBetters: z.number().int().min(1).max(1000).optional(),
+  tier0DailyDepositNgn: z.number().int().min(0).max(1_000_000_000).optional(),
+  tier0MaxStakeNgn: z.number().int().min(0).max(1_000_000_000).optional(),
+  tier1DailyDepositNgn: z.number().int().min(0).max(1_000_000_000).optional(),
+  tier1DailyWithdrawalNgn: z.number().int().min(0).max(1_000_000_000).optional(),
+  kycRequiredAboveNgn: z.number().int().min(0).max(1_000_000_000).optional(),
+  largeTransactionNgn: z.number().int().min(1).max(1_000_000_000).optional(),
+  largeDailyTotalNgn: z.number().int().min(1).max(1_000_000_000).optional(),
+  // FEAT-103. Empty string clears a field.
+  business: z.object({
+    businessName: z.string().trim().max(120).optional(),
+    businessRcNumber: z.string().trim().max(40).optional(),
+    businessLicence: z.string().trim().max(120).optional(),
+    businessAddress: z.string().trim().max(300).optional(),
+    businessEmail: z.union([z.literal(''), z.email('Enter a valid email address').max(160)]).optional(),
+    businessPhone: z.string().trim().regex(/^[+\d][\d\s-]{0,19}$/, 'Enter a valid phone number').or(z.literal('')).optional(),
+  }).optional(),
 });
 
 module.exports = {
@@ -227,6 +265,8 @@ module.exports = {
   mfaCodeSchema,
   otpRequestSchema,
   otpVerifySchema,
+  pinResetRequestSchema,
+  pinResetConfirmSchema,
   kycVerifySchema,
   setStaffRoleSchema,
   demoDepositSchema,

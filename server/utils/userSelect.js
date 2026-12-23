@@ -19,6 +19,7 @@ const STAFF_VISIBLE_USER_FIELDS = {
   selfExcludedUntil: true,
   selfExcludedPermanent: true,
   coolingOffUntil: true,
+  ageRestrictedAt: true,
   createdAt: true,
 };
 

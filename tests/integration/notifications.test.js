@@ -86,7 +86,7 @@ describe('Notifications are written with the money movement (FEAT-041)', () => {
     const b = await fundedBetter(5000);
     await prisma.user.update({ where: { id: b.userId }, data: { kycTier: 'TIER_1' } });
     const w = await b.agent.post('/api/withdrawals').send({
-      amount: 1000, pin: '1234', destination: { bankName: 'GTBank', accountNumber: '0123456789', accountName: 'Ada' },
+      amount: 1000, pin: '123456', destination: { bankName: 'GTBank', accountNumber: '0123456789', accountName: 'Ada' },
     });
     await finance.agent.patch(`/api/admin/withdrawals/${w.body.withdrawal.id}/reject`).send({ reason: 'Name mismatch' });
     const again = await finance.agent.patch(`/api/admin/withdrawals/${w.body.withdrawal.id}/reject`).send({ reason: 'Again' });

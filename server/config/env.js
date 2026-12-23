@@ -40,6 +40,20 @@ function requiredJwtSecret(name, devDefault) {
 
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
+// Key for hashing BVN/NIN values (FEAT-087). An 11-digit ID has only 10^11
+// possible values, so a keyless hash can be reversed by trying them all;
+// with a key kept outside the database, a leaked table alone reveals
+// nothing. Unlike the JWT secrets, a missing key in production does not
+// stop the app (that would take the whole demo down): ID checks answer
+// 503 until it is set. A weak or default key is still refused at start.
+const DEV_DEFAULT_KYC_HASH_SECRET = 'dev-kyc-hash-secret';
+function kycHashSecret() {
+  const value = process.env.KYC_HASH_SECRET;
+  if ((process.env.NODE_ENV || 'development') !== 'production') return value || DEV_DEFAULT_KYC_HASH_SECRET;
+  if (!value) return null;
+  return requiredJwtSecret('KYC_HASH_SECRET', DEV_DEFAULT_KYC_HASH_SECRET);
+}
+
 // When the staff security gate (MFA + 12-char password) starts blocking
 // admin actions. A future date is a grace period: staff see a warning
 // banner until then. Production defaults to enforced now; elsewhere it's
@@ -119,6 +133,10 @@ module.exports = {
     mfaChallengeTtl: process.env.JWT_MFA_CHALLENGE_TTL || '5m',
   },
 
+  kyc: {
+    hashSecret: kycHashSecret(),
+  },
+
   paystack: {
     secretKey: process.env.PAYSTACK_SECRET_KEY || '',
     publicKey: process.env.PAYSTACK_PUBLIC_KEY || '',
@@ -126,8 +144,9 @@ module.exports = {
   },
 
   // FEAT-060: when true, betting and deposits require the current terms and
-  // privacy policy to have been accepted. Off until the client's sign-up
-  // and re-consent screens send it, so turning this on can't lock users out.
+  // privacy policy to have been accepted, and sign-up asks for them. The
+  // sign-up box and the accept-again banner exist (FEAT-102); keep this off
+  // until client/src/legal/ holds approved terms and privacy text.
   privacy: {
     requireConsent: process.env.REQUIRE_POLICY_CONSENT === 'true',
   },

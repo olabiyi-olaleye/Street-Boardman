@@ -4,6 +4,7 @@ import { Icon } from './icons';
 import { useAuth } from '../context/AuthContext';
 import { StatusBadge } from './ui/status-badge';
 import IdVerification from './IdVerification';
+import PinUpgrade from './PinUpgrade';
 
 // FEAT-069: one profile layout for Betters and Boardmen — who you are at the
 // top, account facts as a list, help last. `children` adds role-specific
@@ -46,6 +47,7 @@ export default function ProfileView({ ns, children, links = [] }) {
         </div>
         {children}
       </dl>
+      <PinUpgrade />
       <IdVerification />
       {allLinks.length > 0 && (
         <nav aria-label={t('profile.moreLabel', { ns: 'common' })} className="mb-3 rounded-[20px] bg-surface px-4">

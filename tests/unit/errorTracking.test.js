@@ -87,7 +87,7 @@ describe('error tracking enabled (TASK-042)', () => {
 
   it('scrubs credentials before anything leaves the process, without over-matching', async () => {
     errorTracking.captureException(new Error('x'), {
-      pin: '1234',
+      pin: '123456',
       nested: { mfaSecret: 'S', bvn: '12345678901' },
       winningOptionId: 'opt-1',
     });

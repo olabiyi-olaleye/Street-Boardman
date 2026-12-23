@@ -53,7 +53,28 @@
     "minimumBettersHint": "Below this many distinct people, every stake is refunded in full with no commission taken — it never runs as a real competition.",
     "save": "Save Settings",
     "confirmationWindowHint": "How long Betters have to report a problem before a result confirms itself.",
-    "saveNote": "Only affects competitions created from now on. Saved changes are audited."
+    "saveNote": "Rates and the window affect competitions created from now on; limits apply at once. Saved changes are audited.",
+    "limitsTitle": "Money limits (₦)",
+    "limitsIntro": "Applied to every user on that verification level, on top of any limits they set themselves. Unverified users have not passed the BVN/NIN check and cannot withdraw. These are pilot placeholders until the licence sets real ones.",
+    "limits": {
+      "tier0DailyDepositNgn": "Unverified: deposits per 24 hours",
+      "tier0MaxStakeNgn": "Unverified: largest single stake",
+      "kycRequiredAboveNgn": "Unverified: total deposits before ID check is required",
+      "largeTransactionNgn": "Large-activity report: single movement",
+      "largeDailyTotalNgn": "Large-activity report: daily total",
+      "tier1DailyDepositNgn": "Verified: deposits per 24 hours",
+      "tier1DailyWithdrawalNgn": "Verified: withdrawals per 24 hours"
+    },
+    "businessTitle": "Business details",
+    "businessIntro": "Shown in the footer and on the Contact page. Leave a field empty to hide it. Enter only real, registered details.",
+    "business": {
+      "businessName": "Registered company name",
+      "businessRcNumber": "CAC RC number",
+      "businessLicence": "Gaming licence (number and regulator)",
+      "businessAddress": "Registered address",
+      "businessEmail": "Support email",
+      "businessPhone": "Support phone"
+    }
   },
   "users": {
     "title": "Users",
@@ -65,6 +86,7 @@
     "adjust": "Adjust balance",
     "staffRoleFor": "Staff role for {{name}}",
     "ownRole": "Another super admin must change your role",
+    "underage": "Under 18: play blocked",
     "staffRoles": {
       "NONE": "Admin · no access",
       "SUPPORT": "Admin · Support (view only)",
@@ -203,6 +225,23 @@
     "reasonPlaceholder": "e.g. Account name does not match",
     "reject": "Reject & Refund",
     "rejectHint": "The amount goes back to their wallet and they are notified. Your reason is kept on the ledger."
+  },
+  "largeActivity": {
+    "title": "Large activity",
+    "intro": "Single deposits, stakes and withdrawals at or above one amount, and people whose total for a day reaches another. Use it to review activity and for any report the anti-money-laundering rules require. Being listed here doesn't mean anything is wrong.",
+    "downloadCsv": "Download CSV",
+    "singleTitle": "Single movements of {{amount}} or more",
+    "dailyTitle": "Daily totals of {{amount}} or more (Lagos days)",
+    "none": "Nothing in this period.",
+    "when": "When",
+    "day": "Day",
+    "who": "Who",
+    "type": "Type",
+    "amount": "Amount",
+    "total": "Total",
+    "types": { "DEPOSIT": "Deposits", "BET_STAKE": "Stakes", "WITHDRAWAL": "Withdrawals" },
+    "tier": { "TIER_0": "ID not verified", "TIER_1": "ID verified" },
+    "settingsNote": "Change these amounts on the Settings page, under Money limits."
   },
   "reports": {
     "title": "Reports",

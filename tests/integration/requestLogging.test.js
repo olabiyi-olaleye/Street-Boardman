@@ -91,7 +91,7 @@ describe('Structured log output (TASK-041)', () => {
   it('redacts credentials at the top level and one level deep', () => {
     const { log, lines } = captureLogger();
 
-    log.info({ pin: '1234', mfaSecret: 'S', user: { password: 'p', bvn: '12345678901', phone: '080' } }, 'x');
+    log.info({ pin: '123456', mfaSecret: 'S', user: { password: 'p', bvn: '12345678901', phone: '080' } }, 'x');
 
     expect(lines[0].pin).toBe('[REDACTED]');
     expect(lines[0].mfaSecret).toBe('[REDACTED]');

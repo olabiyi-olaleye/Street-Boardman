@@ -81,10 +81,26 @@ async function saveEvidence(userId, body) {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-async function readEvidence(id) {
+// Who may see a photo (FEAT-089). It was public to anyone holding the
+// link; photos can show people and places. Now: the uploader, staff, or a
+// Better with a bet on the competition the photo is a result for. Anyone
+// else gets the same 404 as a missing photo, so ids can't be probed.
+async function mayView(upload, viewer) {
+  if (viewer.role === 'ADMIN' || upload.ownerUserId === viewer.id) return true;
+  if (!upload.attachedToResultId) return false;
+  const result = await prisma.result.findUnique({ where: { id: upload.attachedToResultId }, select: { competitionId: true } });
+  if (!result) return false;
+  const bet = await prisma.bet.findFirst({
+    where: { betterId: viewer.id, competitionId: result.competitionId },
+    select: { id: true },
+  });
+  return Boolean(bet);
+}
+
+async function readEvidence(id, viewer) {
   if (typeof id !== 'string' || !UUID.test(id)) throw new AppError('Not found', 404);
   const upload = await prisma.upload.findUnique({ where: { id } });
-  if (!upload) throw new AppError('Not found', 404);
+  if (!upload || !(await mayView(upload, viewer))) throw new AppError('Not found', 404);
   const ext = upload.contentType === 'image/png' ? 'png' : 'jpg';
   // The storage key comes from our own record, never the URL.
   const bytes = await storage.get(`${upload.id}.${ext}`);

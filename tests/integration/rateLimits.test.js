@@ -14,7 +14,7 @@ let counter = 0;
 async function bettor() {
   counter += 1;
   const agent = request.agent(app);
-  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Limits', phone: `0949000000${counter}`, pin: '1234' });
+  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Limits', phone: `0949000000${counter}`, pin: '123456', confirmAdult: true });
   return { agent, userId: res.body.user.id };
 }
 
@@ -67,10 +67,10 @@ describe('Disabling MFA', () => {
   it('counts wrong codes toward the account lockout, so a stolen session cannot grind through them', async () => {
     const phone = '09491000001';
     const user = await prisma.user.create({
-      data: { role: 'ADMIN', staffRole: 'SUPER_ADMIN', fullName: 'Staff', phone, passwordHash: await password.hash('1234') },
+      data: { role: 'ADMIN', staffRole: 'SUPER_ADMIN', fullName: 'Staff', phone, passwordHash: await password.hash('123456') },
     });
     const agent = request.agent(app);
-    await agent.post('/api/auth/login').send({ phone, pin: '1234' });
+    await agent.post('/api/auth/login').send({ phone, pin: '123456' });
     // Through the endpoints, as an admin would: enabling MFA signs out other
     // sessions but re-issues this one.
     const { body } = await agent.post('/api/auth/mfa/setup');

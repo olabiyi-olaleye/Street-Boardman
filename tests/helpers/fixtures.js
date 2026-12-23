@@ -23,10 +23,10 @@ async function resetAuthLimiter() {
 async function staffAgent(staffRole) {
   const phone = nextPhone('0930');
   const user = await prisma.user.create({
-    data: { role: 'ADMIN', fullName: `Staff ${staffRole}`, phone, passwordHash: await password.hash('1234'), staffRole },
+    data: { role: 'ADMIN', fullName: `Staff ${staffRole}`, phone, passwordHash: await password.hash('123456'), staffRole },
   });
   const agent = request.agent(app);
-  await agent.post('/api/auth/login').send({ phone, pin: '1234' });
+  await agent.post('/api/auth/login').send({ phone, pin: '123456' });
   return { agent, userId: user.id };
 }
 
@@ -43,7 +43,7 @@ async function approvedBoardman() {
   const agent = request.agent(app);
   const res = await agent
     .post('/api/auth/register/boardman')
-    .send({ fullName: 'Bola Boardman', phone: nextPhone('0950'), pin: '1234', businessLocation: 'Lagos' });
+    .send({ fullName: 'Bola Boardman', phone: nextPhone('0950'), pin: '123456', confirmAdult: true, businessLocation: 'Lagos' });
   const profile = await prisma.boardmanProfile.findUnique({ where: { userId: res.body.user.id } });
   await adminService.approveBoardman(profile.id, admin.id);
   return { agent, userId: res.body.user.id, profileId: profile.id };
@@ -51,7 +51,7 @@ async function approvedBoardman() {
 
 async function fundedBetter(amount = 20000) {
   const agent = request.agent(app);
-  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Ada Better', phone: nextPhone('0960'), pin: '1234' });
+  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Ada Better', phone: nextPhone('0960'), pin: '123456', confirmAdult: true });
   await agent.post('/api/deposits/demo').send({ amount });
   return { agent, userId: res.body.user.id };
 }

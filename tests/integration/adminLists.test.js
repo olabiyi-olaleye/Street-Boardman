@@ -53,7 +53,7 @@ describe('Admin lists: paging, filters, CSV export (FEAT-045)', () => {
     await prisma.user.update({ where: { id: b.userId }, data: { kycTier: 'TIER_1' } });
     await b.agent.post('/api/withdrawals').send({
       amount: 1000,
-      pin: '1234',
+      pin: '123456',
       destination: { bankName: 'GTBank', accountNumber: '0123456789', accountName: 'Ada Better' },
     });
 

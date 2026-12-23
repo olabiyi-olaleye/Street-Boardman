@@ -4,7 +4,7 @@ import { check, fail, sleep } from 'k6';
 export const BASE_URL = __ENV.BASE_URL || 'http://api:4000';
 export const ADMIN_PHONE = __ENV.ADMIN_PHONE || '08000000000';
 export const ADMIN_PIN = __ENV.ADMIN_PIN || 'Admin@12345';
-export const PIN = '1234';
+export const PIN = '123456';
 
 // A unique run tag keeps phone numbers from colliding across runs against
 // the same database (phones are unique). 3 digits + 6-digit user index.
@@ -89,13 +89,25 @@ export function adminSession() {
 
 // Registers and approves a Boardman, then opens a competition. Returns
 // what the scenarios need: the Boardman's session and the option ids.
+// The platform money limits (FEAT-096) default to small pilot amounts;
+// load-test bettors deposit far more. Raised through the admin API, the
+// way an operator would; the change is audited like any other.
+export function raiseMoneyLimits(admin) {
+  const high = 1000000000;
+  must(
+    patch('/api/admin/settings', { tier0DailyDepositNgn: high, tier0MaxStakeNgn: high, tier1DailyDepositNgn: high, tier1DailyWithdrawalNgn: high, kycRequiredAboveNgn: high }, '10.255.255.1', admin),
+    200,
+    'raise money limits (needs an admin with MANAGE_SETTINGS)'
+  );
+}
+
 export function createCompetition(admin, { index, options = ['Home', 'Away'] }) {
   const ip = ipFor(900000 + index);
   const phone = phoneFor('81', index);
   const reg = post('/api/auth/register/boardman', {
     fullName: `Load Boardman ${index}`,
     phone,
-    pin: PIN,
+    pin: PIN, confirmAdult: true,
     businessLocation: 'Lagos',
   }, ip);
   must(reg, 201, 'register boardman');
@@ -120,7 +132,7 @@ export function createCompetition(admin, { index, options = ['Home', 'Away'] }) 
 // on the server), which is why setup — not the measured phase — does it.
 export function createBettor(index, deposit) {
   const ip = ipFor(index);
-  const reg = post('/api/auth/register/better', { fullName: `Load Bettor ${index}`, phone: phoneFor('70', index), pin: PIN }, ip);
+  const reg = post('/api/auth/register/better', { fullName: `Load Bettor ${index}`, phone: phoneFor('70', index), pin: PIN, confirmAdult: true }, ip);
   must(reg, 201, `register bettor ${index}`);
   const session = sessionFrom(reg);
   must(post('/api/deposits/demo', { amount: deposit }, ip, session), 201, `deposit for bettor ${index}`);

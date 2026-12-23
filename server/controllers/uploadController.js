@@ -12,7 +12,7 @@ const uploadEvidence = asyncHandler(async (req, res) => {
 // plus nosniff and a no-script CSP from helmet: an image can't be turned
 // into a page.
 const getEvidence = asyncHandler(async (req, res) => {
-  const { contentType, bytes } = await uploadService.readEvidence(req.params.id);
+  const { contentType, bytes } = await uploadService.readEvidence(req.params.id, req.user);
   res.set('Content-Type', contentType);
   res.set('Content-Disposition', 'inline');
   res.set('Cache-Control', 'private, max-age=86400');

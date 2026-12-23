@@ -8,13 +8,13 @@ let counter = 0;
 async function loginAsAdmin(staffRole) {
   counter += 1;
   const phone = `0910${String(counter).padStart(7, '0')}`;
-  const passwordHash = await password.hash('1234');
+  const passwordHash = await password.hash('123456');
   const user = await prisma.user.create({
     data: { role: 'ADMIN', fullName: 'Staff Person', phone, passwordHash, staffRole },
   });
 
   const agent = request.agent(app);
-  await agent.post('/api/auth/login').send({ phone, pin: '1234' });
+  await agent.post('/api/auth/login').send({ phone, pin: '123456' });
   return { agent, userId: user.id };
 }
 

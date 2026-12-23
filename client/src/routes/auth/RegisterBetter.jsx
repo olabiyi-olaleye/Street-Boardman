@@ -9,13 +9,21 @@ import { Label } from '../../components/ui/label';
 import { Page } from '../../components/ui/page';
 import { BackLink } from '../../components/AuthFrame';
 import { Icon } from '../../components/icons';
+import AdultConfirm from '../../components/AdultConfirm';
+import PolicyConsent from '../../components/PolicyConsent';
+import { usePublicInfo } from '../../lib/usePublicInfo';
+import { useFieldErrors } from '../../lib/useFieldErrors';
 
 export default function RegisterBetter() {
   const { t } = useTranslation('auth');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
+  const [adult, setAdult] = useState(false);
+  const [policies, setPolicies] = useState(false);
+  const askConsent = Boolean(usePublicInfo()?.requireConsent);
   const [error, setError] = useState('');
+  const fe = useFieldErrors('reg-better', error);
   const [submitting, setSubmitting] = useState(false);
   const { refresh } = useAuth();
   const navigate = useNavigate();
@@ -25,11 +33,12 @@ export default function RegisterBetter() {
     setError('');
     setSubmitting(true);
     try {
-      await api.post('/auth/register/better', { fullName, phone, pin });
+      await api.post('/auth/register/better', { fullName, phone, pin, confirmAdult: adult, ...(askConsent ? { acceptPolicies: policies } : {}) });
       await refresh();
       navigate('/better');
     } catch (err) {
       setError(err.message);
+      fe.setFrom(err);
     } finally {
       setSubmitting(false);
     }
@@ -44,21 +53,23 @@ export default function RegisterBetter() {
         <h1 className="m-0 text-[32px] font-extrabold leading-[1.02] tracking-[-0.03em]">{t('registerBetter.title')}</h1>
         <p className="m-0 text-[15px] leading-normal text-muted">{t('registerBetter.intro')}</p>
       </div>
-      {error && <div className="error-banner m-0" role="alert">{error}</div>}
+      {error && <div id={fe.errorId} className="error-banner m-0" role="alert">{error}</div>}
       <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
         <div>
           <Label htmlFor="reg-better-name">{t('registerBetter.nameLabel')}</Label>
-          <Input id="reg-better-name" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" required />
+          <Input id="reg-better-name" {...fe.invalid('fullName')} value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" required />
         </div>
         <div>
           <Label htmlFor="reg-better-phone">{t('registerBetter.phoneLabel')}</Label>
-          <Input id="reg-better-phone" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" required />
+          <Input id="reg-better-phone" {...fe.invalid('phone')} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" required />
         </div>
         <div>
           <Label htmlFor="reg-better-pin">{t('registerBetter.pinLabel')}</Label>
-          <Input id="reg-better-pin" value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="new-password" aria-describedby="reg-better-pin-hint" required />
+          <Input id="reg-better-pin" inputMode="numeric" pattern="\d{6}" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="new-password" {...fe.invalid('pin', 'reg-better-pin-hint')} required />
           <p id="reg-better-pin-hint" className="mb-0 mt-1.5 text-xs text-muted">{t('registerBetter.pinHint')}</p>
         </div>
+        <AdultConfirm id="reg-better-adult" {...fe.invalid('confirmAdult')} checked={adult} onChange={setAdult} />
+        {askConsent && <PolicyConsent id="reg-better-policies" {...fe.invalid('acceptPolicies')} checked={policies} onChange={setPolicies} />}
         <Button variant="primary" className="mb-0 mt-1" disabled={submitting} type="submit">
           {submitting ? t('registerBetter.submitting') : t('registerBetter.submit')}
         </Button>

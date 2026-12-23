@@ -18,7 +18,7 @@ describe('Landing', () => {
   it('shows the two registration choices with the correct destinations', () => {
     renderLanding();
 
-    expect(screen.getByRole('heading', { name: 'The street board, now honest.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'The street board, on your phone.' })).toBeInTheDocument();
 
     const betterLink = screen.getByRole('link', { name: /^I want to bet/ });
     expect(betterLink).toHaveAttribute('href', '/register/better');
@@ -27,9 +27,9 @@ describe('Landing', () => {
     expect(boardmanLink).toHaveAttribute('href', '/register/boardman');
   });
 
-  it('leads with the promise that the platform holds the money (FEAT-068)', () => {
+  it('says it is for adults and how payouts work, without custody claims (FEAT-088)', () => {
     renderLanding();
-    expect(screen.getByText(/held by the platform until the result is settled/)).toBeInTheDocument();
+    expect(screen.getByText((text) => text.includes('payouts worked out by the app. 18+ only.'))).toBeInTheDocument();
   });
 
   it('offers a way to log in for people who already have an account', () => {

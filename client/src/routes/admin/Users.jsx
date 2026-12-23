@@ -5,6 +5,7 @@ import { api } from '../../api/client';
 import AdminLayout from '../../components/AdminLayout';
 import { DataTable } from '../../components/AdminKit';
 import { StatusBadge } from '../../components/ui/status-badge';
+import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Input, Select } from '../../components/ui/input';
 import { useAuth } from '../../context/AuthContext';
@@ -79,7 +80,12 @@ export default function Users() {
                 </>
               ),
             },
-            { key: 'status', label: t('cols.status'), render: (u) => <StatusBadge kind="user" status={u.status} /> },
+            { key: 'status', label: t('cols.status'), render: (u) => (
+              <div className="flex flex-wrap gap-1.5">
+                <StatusBadge kind="user" status={u.status} />
+                {u.ageRestrictedAt && <Badge variant="lost">{t('users.underage')}</Badge>}
+              </div>
+            ) },
             {
               key: 'action', label: t('cols.action'), align: 'right',
               render: (u) => u.role === 'ADMIN' ? null : (

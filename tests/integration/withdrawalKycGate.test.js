@@ -9,7 +9,7 @@ async function setupFundedBetter(amount = 10000) {
   phoneCounter += 1;
   const phone = `0896${String(phoneCounter).padStart(7, '0')}`;
   const agent = request.agent(app);
-  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Gate Better', phone, pin: '1234' });
+  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Gate Better', phone, pin: '123456', confirmAdult: true });
   await agent.post('/api/deposits/demo').send({ amount });
   return { agent, userId: res.body.user.id };
 }
@@ -58,7 +58,7 @@ describe('Withdrawal gated by KYC tier (TASK-027)', () => {
     const { agent } = await setupFundedBetter(5000);
     const res = await agent.post('/api/withdrawals').send({
       amount: 1000,
-      pin: '1234',
+      pin: '123456',
       destination: { bankName: 'Test', accountNumber: '0000000000', accountName: 'Gate Better' },
     });
     expect(res.status).toBe(403);
@@ -84,7 +84,7 @@ describe('Withdrawals re-confirm the PIN (TASK-036 O3)', () => {
 
   it('refuses a wrong PIN, moves no money, and counts it toward the lockout', async () => {
     const { agent, userId } = await verifiedBetter();
-    const res = await agent.post('/api/withdrawals').send({ amount: 1000, pin: '9999', destination });
+    const res = await agent.post('/api/withdrawals').send({ amount: 1000, pin: '999999', destination });
     expect(res.status).toBe(401);
 
     const wallet = await prisma.wallet.findUnique({ where: { userId } });
@@ -94,7 +94,7 @@ describe('Withdrawals re-confirm the PIN (TASK-036 O3)', () => {
 
   it('accepts the correct PIN', async () => {
     const { agent, userId } = await verifiedBetter();
-    const res = await agent.post('/api/withdrawals').send({ amount: 1000, pin: '1234', destination });
+    const res = await agent.post('/api/withdrawals').send({ amount: 1000, pin: '123456', destination });
     expect(res.status).toBe(201);
 
     const wallet = await prisma.wallet.findUnique({ where: { userId } });

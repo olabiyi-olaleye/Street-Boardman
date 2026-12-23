@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { InkScreen, onInkField } from '../../components/AuthFrame';
+import { useFieldErrors } from '../../lib/useFieldErrors';
 
 function homeFor(role) {
   if (role === 'ADMIN') return '/admin';
@@ -23,6 +24,7 @@ export default function Login() {
   const [mfaToken, setMfaToken] = useState(null);
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
+  const fe = useFieldErrors('login', error);
   const [submitting, setSubmitting] = useState(false);
   const { refresh } = useAuth();
   const navigate = useNavigate();
@@ -46,6 +48,7 @@ export default function Login() {
       await finishLogin(data.user);
     } catch (err) {
       setError(err.message);
+      fe.setFrom(err);
     } finally {
       setSubmitting(false);
     }
@@ -66,6 +69,7 @@ export default function Login() {
       // digits on a phone keypad before retrying.
       setCode('');
       setError(err.message);
+      fe.setFrom(err);
     } finally {
       setSubmitting(false);
     }
@@ -88,12 +92,12 @@ export default function Login() {
           <span className="self-start rounded-full bg-on-ink/12 px-2.5 py-1 text-[11px] font-bold tracking-[0.08em]">{t('login.staffBadge')}</span>
           <h1 className="m-0 text-[30px] font-extrabold tracking-tight">{t('login.mfaTitle')}</h1>
           <p className="-mt-2 mb-0 text-sm leading-normal text-on-ink-muted">{t('login.mfaHint')}</p>
-          {error && <div className="error-banner m-0" role="alert">{error}</div>}
+          {error && <div id={fe.errorId} className="error-banner m-0" role="alert">{error}</div>}
           <form onSubmit={onSubmitCode} className="flex flex-col gap-4">
             <div>
               <Label htmlFor="mfa-code" className="text-on-ink">{t('login.codeLabel')}</Label>
               <Input
-                id="mfa-code"
+                id="mfa-code" {...fe.invalid('code')}
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 inputMode="numeric"
@@ -121,20 +125,23 @@ export default function Login() {
     <InkScreen back="/">
       <div className={`mt-12 ${card}`}>
         <h1 className="m-0 text-[32px] font-extrabold tracking-tight">{t('login.title')}</h1>
-        {error && <div className="error-banner m-0" role="alert">{error}</div>}
+        {error && <div id={fe.errorId} className="error-banner m-0" role="alert">{error}</div>}
         <form onSubmit={onSubmitPin} className="flex flex-col gap-4">
           <div>
             <Label htmlFor="login-phone" className="text-on-ink">{t('login.phoneLabel')}</Label>
-            <Input id="login-phone" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" required className={onInkField} />
+            <Input id="login-phone" {...fe.invalid('phone')} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" required className={onInkField} />
           </div>
           <div>
             <Label htmlFor="login-pin" className="text-on-ink">{t('login.pinLabel')}</Label>
-            <Input id="login-pin" value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="current-password" required className={onInkField} />
+            <Input id="login-pin" {...fe.invalid('pin')} value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="current-password" required className={onInkField} />
           </div>
           <Button variant="money" className="mb-0 focus-visible:outline-lime" disabled={submitting} type="submit">
             {submitting ? t('login.submitting') : t('login.submit')}
           </Button>
         </form>
+        <p className="m-0 text-center text-sm">
+          <Link to="/forgot-pin" className="font-semibold text-lime">{t('login.forgotPin')}</Link>
+        </p>
         <p className="m-0 text-center text-sm text-on-ink-muted">
           {t('login.noAccount')} <Link to="/" className="font-semibold text-lime">{t('login.register')}</Link>
         </p>

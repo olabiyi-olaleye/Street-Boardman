@@ -20,6 +20,7 @@ x-app-env: &app-env
   JWT_ACCESS_SECRET: ${COMPOSE_JWT_ACCESS_SECRET:-local-compose-access-secret-change-me-0001}
   JWT_REFRESH_SECRET: ${COMPOSE_JWT_REFRESH_SECRET:-local-compose-refresh-secret-change-me-0002}
   JWT_MFA_CHALLENGE_SECRET: ${COMPOSE_JWT_MFA_SECRET:-local-compose-mfa-challenge-secret-change-me-03}
+  KYC_HASH_SECRET: ${COMPOSE_KYC_HASH_SECRET:-local-compose-kyc-hash-secret-change-me-0004}
   # Production enforces the staff security gate (MFA + 12-char password)
   # immediately. This local stack defaults it to far in the future so the
   # seeded demo admin and the load tests keep working; set

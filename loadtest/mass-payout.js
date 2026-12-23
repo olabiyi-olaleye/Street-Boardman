@@ -41,6 +41,7 @@ export const options = {
 
 export function setup() {
   const admin = lib.adminSession();
+  lib.raiseMoneyLimits(admin);
   const before = lib.must(lib.get('/api/admin/settings', '10.255.255.1', admin), 200, 'read settings').settings;
   lib.must(
     lib.patch('/api/admin/settings', { resultConfirmationWindowHours: 0 }, '10.255.255.1', admin),

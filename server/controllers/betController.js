@@ -17,6 +17,7 @@ const placeBet = asyncHandler(async (req, res) => {
     stake: req.body.stake,
     idempotencyKey,
     hasGamblingLimits: req.user.hasGamblingLimits,
+    kycTier: req.user.kycTier,
   });
   if (replayed) res.set('Idempotent-Replayed', 'true');
   res.status(replayed ? 200 : 201).json({ bet });

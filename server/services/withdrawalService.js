@@ -8,6 +8,7 @@ const paystack = require('./paystackClient');
 const notificationService = require('./notificationService');
 const logger = require('../utils/logger');
 const errorTracking = require('../utils/errorTracking');
+const platformLimits = require('./platformLimitsService');
 
 // Deterministic per withdrawal, so a retry can never create a second
 // transfer at Paystack (it refuses duplicate references).
@@ -45,6 +46,7 @@ async function requestWithdrawal(userId, amount, destination) {
   }
 
   return prisma.$transaction(async (tx) => {
+    await platformLimits.enforceWithdrawal(tx, userId, amountDecimal);
     const wallet = await walletService.getWalletByUserId(tx, userId);
     const withdrawal = await tx.withdrawal.create({
       data: { userId, amount: amountDecimal, destination, status: 'PENDING' },

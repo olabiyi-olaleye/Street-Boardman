@@ -3,6 +3,7 @@ const authService = require('../services/authService');
 const deviceService = require('../services/deviceService');
 const mfaService = require('../services/mfaService');
 const staffSecurityService = require('../services/staffSecurityService');
+const pinResetService = require('../services/pinResetService');
 const {
   signAccessToken,
   signRefreshToken,
@@ -51,6 +52,8 @@ function toPublicUser(user) {
     // Status only — the TOTP secret itself never leaves the server.
     mfaEnabled: Boolean(user.mfaEnabledAt),
     staffSecurity: staffSecurityService.statusFor(user),
+    // FEAT-099: their PIN is shorter than the 6 digits new accounts use.
+    pinUpgradeSuggested: Boolean(user.shortPin),
   };
 }
 
@@ -159,6 +162,17 @@ const mfaDisable = asyncHandler(async (req, res) => {
 
 // Every other device is signed out (tokenVersion bump); this one gets
 // fresh cookies and stays in.
+// FEAT-100. The same answer whether or not the number has an account.
+const requestPinReset = asyncHandler(async (req, res) => {
+  await pinResetService.requestReset(req.body.phone);
+  res.status(202).json({ sent: true, demoMode: env.appMode === 'DEMO' });
+});
+
+const confirmPinReset = asyncHandler(async (req, res) => {
+  await pinResetService.confirmReset(req.body.phone, req.body.code, req.body.newPin);
+  res.json({ reset: true });
+});
+
 const changePassword = asyncHandler(async (req, res) => {
   await authService.changePassword(req.user.id, req.body.currentPassword, req.body.newPassword);
   const user = await prisma.user.findUnique({ where: { id: req.user.id } });
@@ -248,4 +262,6 @@ module.exports = {
   refresh,
   toPublicUser,
   clearSessionCookies,
+  requestPinReset,
+  confirmPinReset,
 };

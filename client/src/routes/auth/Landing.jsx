@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { InkScreen } from '../../components/AuthFrame';
 import { Icon } from '../../components/icons';
+import SiteFooter from '../../components/SiteFooter';
 
 // FEAT-068: the front door. One lime choice (bet), one outline choice
 // (run a board), and the trust line up front — the promise that the platform,
@@ -50,6 +51,7 @@ export default function Landing() {
           <Link to="/login" className="font-semibold text-lime">{t('landing.loginLink')}</Link>
         </p>
       </div>
+      <div className="relative"><SiteFooter onInk /></div>
     </InkScreen>
   );
 }

@@ -2,9 +2,14 @@ import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ProtectedRoute from './components/ProtectedRoute';
+import PageTitle from './components/PageTitle';
 
 import Landing from './routes/auth/Landing';
 import Login from './routes/auth/Login';
+import ForgotPin from './routes/auth/ForgotPin';
+import LegalPage from './routes/public/LegalPage';
+import Contact from './routes/public/Contact';
+import ConsentBanner from './components/ConsentBanner';
 import RegisterBetter from './routes/auth/RegisterBetter';
 import RegisterBoardman from './routes/auth/RegisterBoardman';
 import SharedTicket from './routes/public/SharedTicket';
@@ -50,6 +55,7 @@ const PilotMetrics = fromRole(admin, 'PilotMetrics');
 const AdminFeedback = fromRole(admin, 'AdminFeedback');
 const AdminWithdrawals = fromRole(admin, 'Withdrawals');
 const Reports = fromRole(admin, 'Reports');
+const LargeActivity = fromRole(admin, 'LargeActivity');
 const AdminBets = fromRole(admin, 'Bets');
 const Adjustments = fromRole(admin, 'Adjustments');
 // Every role can send feedback (FEAT-066), so it's its own small chunk.
@@ -61,12 +67,17 @@ export default function App() {
   const { t } = useTranslation('common');
   return (
     <Suspense fallback={<div role="status" className="px-4 py-10 text-center text-muted">{t('loading')}</div>}>
+      <PageTitle />
+      <ConsentBanner />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-pin" element={<ForgotPin />} />
         <Route path="/register/better" element={<RegisterBetter />} />
         <Route path="/register/boardman" element={<RegisterBoardman />} />
         <Route path="/tickets/:token" element={<SharedTicket />} />
+        <Route path="/legal/:doc" element={<LegalPage />} />
+        <Route path="/contact" element={<Contact />} />
 
         <Route path="/better" element={<ProtectedRoute role="BETTER"><BetterHome /></ProtectedRoute>} />
         <Route path="/better/competitions" element={<ProtectedRoute role="BETTER"><Competitions /></ProtectedRoute>} />
@@ -102,6 +113,7 @@ export default function App() {
         <Route path="/admin/pilot" element={<ProtectedRoute role="ADMIN"><PilotMetrics /></ProtectedRoute>} />
         <Route path="/admin/feedback" element={<ProtectedRoute role="ADMIN"><AdminFeedback /></ProtectedRoute>} />
         <Route path="/admin/reports" element={<ProtectedRoute role="ADMIN"><Reports /></ProtectedRoute>} />
+        <Route path="/admin/large-activity" element={<ProtectedRoute role="ADMIN"><LargeActivity /></ProtectedRoute>} />
         <Route path="/admin/adjustments" element={<ProtectedRoute role="ADMIN"><Adjustments /></ProtectedRoute>} />
         <Route path="/admin/bets" element={<ProtectedRoute role="ADMIN"><AdminBets /></ProtectedRoute>} />
         <Route path="/admin/withdrawals" element={<ProtectedRoute role="ADMIN"><AdminWithdrawals /></ProtectedRoute>} />

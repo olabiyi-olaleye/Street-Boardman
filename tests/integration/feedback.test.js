@@ -100,9 +100,9 @@ describe('Feedback and personal data (FEAT-066, NDPA)', () => {
 
   it('is deleted with the account', async () => {
     const agent = request.agent(app);
-    const reg = await agent.post('/api/auth/register/better').send({ fullName: 'Leaving Soon', phone: '09111111111', pin: '1234' });
+    const reg = await agent.post('/api/auth/register/better').send({ fullName: 'Leaving Soon', phone: '09111111111', pin: '123456', confirmAdult: true });
     await send(agent, { message: 'My name is Leaving Soon, call me', page: '/better' });
-    expect((await agent.post('/api/users/me/delete').send({ pin: '1234', confirm: 'DELETE' })).status).toBe(200);
+    expect((await agent.post('/api/users/me/delete').send({ pin: '123456', confirm: 'DELETE' })).status).toBe(200);
     expect(await prisma.feedback.count({ where: { userId: reg.body.user.id } })).toBe(0);
   });
 
@@ -116,5 +116,10 @@ describe('Feedback and personal data (FEAT-066, NDPA)', () => {
 
     expect((await privacyService.runRetention({ now })).feedbackDeleted).toBe(1);
     expect((await prisma.feedback.findMany()).map((f) => f.message)).toEqual(['Recent note']);
+  });
+
+  // The Feedback screen tells users "12 months" (FEAT-093): change both together.
+  it('matches the 12 months promised on the Feedback screen', () => {
+    expect(privacyService.FEEDBACK_RETENTION_DAYS).toBe(365);
   });
 });

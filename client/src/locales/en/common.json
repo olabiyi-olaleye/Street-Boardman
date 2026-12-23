@@ -2,6 +2,51 @@
   "logOut": "Log out",
   "skipToContent": "Skip to content",
   "loading": "Loading...",
+  "titles": {
+    "home": "StreetBoardman",
+    "login": "Log in",
+    "forgotPin": "Reset your PIN",
+    "legal": "Terms and policies",
+    "contact": "Contact us",
+    "registerBetter": "Register as a Better",
+    "registerBoardman": "Become a Boardman",
+    "ticket": "Bet ticket",
+    "betterHome": "Home",
+    "competitions": "Competitions",
+    "competition": "Competition",
+    "boardmanProfile": "Boardman profile",
+    "myBets": "My bets",
+    "wallet": "Wallet",
+    "deposit": "Add money",
+    "withdraw": "Withdraw",
+    "transactions": "Transactions",
+    "profile": "Profile",
+    "playSafely": "Play safely",
+    "boardmanHome": "Dashboard",
+    "createCompetition": "Create competition",
+    "activeCompetitions": "Active competitions",
+    "manageCompetition": "Manage competition",
+    "revenue": "Revenue",
+    "adminOverview": "Admin overview",
+    "adminBoardmen": "Boardmen",
+    "adminCompetitions": "Competitions (admin)",
+    "adminDisputes": "Disputes",
+    "adminSettings": "Settings",
+    "adminUsers": "Users",
+    "adminLedger": "Financial ledger",
+    "adminAuditLogs": "Audit logs",
+    "adminSecurity": "Security",
+    "adminPilot": "Pilot metrics",
+    "adminFeedback": "Feedback (admin)",
+    "adminReports": "Reports",
+    "adminLargeActivity": "Large activity",
+    "adminAdjustments": "Balance adjustments",
+    "adminBets": "Bets (admin)",
+    "adminWithdrawals": "Withdrawals (admin)",
+    "feedback": "Feedback",
+    "notifications": "Notifications",
+    "yourData": "Your data"
+  },
   "nav": {
     "better": {
       "home": "Home",
@@ -32,7 +77,8 @@
     "back": "Back to where I was",
     "close": "Close",
     "from": "From: {{page}}",
-    "count": "{{count}} / 2000"
+    "count": "{{count}} / 2000",
+    "retention": "We keep feedback for 12 months, then delete it automatically. Don't include your PIN or bank details."
   },
   "status": {
     "competition": {
@@ -104,7 +150,8 @@
       "withdrawals": "Withdrawals",
       "reports": "Reports",
       "bets": "Bets",
-      "adjustments": "Balance adjustments"
+      "adjustments": "Balance adjustments",
+      "largeActivity": "Large activity"
     }
   },
   "txnType": {
@@ -117,6 +164,15 @@
     "ADJUSTMENT": "Adjustment"
   },
   "txnBalanceAfter": "Balance after {{amount}}",
+  "pinUpgrade": {
+    "title": "Make your PIN 6 digits",
+    "why": "Your PIN is shorter than the 6 digits new accounts use. A longer PIN is much harder to guess.",
+    "current": "Current PIN",
+    "new": "New 6-digit PIN",
+    "save": "Change PIN",
+    "saving": "Changing...",
+    "done": "Your PIN is changed. Use the new one next time you log in."
+  },
   "kyc": {
     "title": "ID verification",
     "verified": "Verified",
@@ -127,11 +183,11 @@
     "BVN": "BVN",
     "NIN": "NIN",
     "numberLabel": "Your {{type}} (11 digits)",
-    "numberHint": "We check it with the ID provider and keep only a scrambled copy, never the number itself.",
+    "numberHint": "We check it with the ID provider. We keep only a protected one-way code made from it, never the number itself, and delete that code if you delete your account.",
     "submit": "Verify my ID",
     "checking": "Checking…",
     "noMatch": "We couldn't match that number. Check it and try again.",
-    "underage": "This ID belongs to someone under 18. Betting on StreetBoardman is for adults only."
+    "underage": "This ID belongs to someone under 18. Betting on StreetBoardman is for adults only, so betting and deposits are now closed on this account. You can still withdraw your balance."
   },
   "withdrawals": {
     "available": "Available to withdraw:",
@@ -185,5 +241,46 @@
     "confirmLabel": "Type DELETE to confirm",
     "keep": "Keep it",
     "deleteButton": "Delete for good"
+  },
+  "legal": {
+    "back": "Back to home",
+    "notFound": "We could not find that page",
+    "home": "Go to the home page",
+    "draft": "Pilot notice — draft pending legal review",
+    "updated": "Last updated {{date}}",
+    "pending": "Being prepared — contact us via Feedback.",
+    "contactFeedback": "Open Feedback"
+  },
+  "consent": {
+    "title": "Please accept our terms to keep playing",
+    "body": "Read the <terms>terms of use</terms> and the <privacy>privacy notice</privacy>. Until you accept them you can still log in and withdraw, but not bet or deposit.",
+    "accept": "I accept",
+    "accepting": "Saving...",
+    "bodyBoardman": "Read the <terms>terms of use</terms>, the <agreement>Boardman agreement</agreement> and the <privacy>privacy notice</privacy>. Until you accept them you can still log in and withdraw, but not deposit."
+  },
+  "footer": {
+    "label": "About StreetBoardman",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "responsibleGambling": "Responsible gambling",
+    "cookies": "Cookies",
+    "contact": "Contact",
+    "rc": "RC {{number}}",
+    "licence": "Licence: {{licence}}",
+    "adults": "18+ only. Bet only what you can afford to lose.",
+    "boardmanAgreement": "Boardman agreement"
+  },
+  "contact": {
+    "title": "Contact us",
+    "feedback": "Questions about a bet, a payout or your account? Log in and send us a message.",
+    "none": "Other contact details are being prepared.",
+    "fields": {
+      "businessName": "Company",
+      "businessRcNumber": "RC number",
+      "businessLicence": "Licence",
+      "businessAddress": "Address",
+      "businessEmail": "Email",
+      "businessPhone": "Phone"
+    }
   }
 }

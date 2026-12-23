@@ -176,6 +176,16 @@ model User {
   // look limits up for users who have them (the hot path stays one query
   // shorter for everyone else).
   hasGamblingLimits     Boolean   @default(false)
+  // When the user ticked "I am 18 or older" at sign-up (FEAT-085). A
+  // declaration, not proof: the BVN/NIN check is what verifies age.
+  ageConfirmedAt        DateTime?
+  // Set when a matched BVN/NIN shows the user is under 18 (FEAT-086).
+  // Blocks betting and deposits for good; withdrawing stays allowed so
+  // any balance can be returned.
+  ageRestrictedAt       DateTime?
+  // Set at login when the PIN entered is shorter than 6 digits (FEAT-099),
+  // the only time its length is known. The app invites a change.
+  shortPin              Boolean   @default(false)
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
@@ -522,6 +532,7 @@ model SystemSetting {
 enum OtpPurpose {
   SIGNUP
   BANK_ACCOUNT_CHANGE
+  PIN_RESET
 }
 
 enum KycTier {
@@ -553,7 +564,9 @@ model KycVerification {
   userId       String
   user         User      @relation(fields: [userId], references: [id])
   idType       KycIdType
-  valueHash    String
+  // HMAC of the BVN/NIN (FEAT-087). null after account deletion, and for
+  // checks made before FEAT-087, whose keyless hashes were cleared.
+  valueHash    String?
   matched      Boolean
   // The provider's own record of date of birth (TASK-028) — never
   // self-reported, since that would be trivially fakeable. Only set when

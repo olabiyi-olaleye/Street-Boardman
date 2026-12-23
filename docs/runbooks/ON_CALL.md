@@ -1,5 +1,7 @@
 # On-call (TASK-043 follow-up, FEAT-056)
 
+**If personal data may have been exposed**, the clock is 72 hours: switch to [PERSONAL_DATA_BREACH.md](PERSONAL_DATA_BREACH.md) (FEAT-095).
+
 **Who's on call:** one person — there is no rotation and no paid paging
 service. Alerts arrive as plain email, via the SNS topic set up in
 `infra/terraform/monitoring.tf` (`aws_sns_topic_subscription.email`,

@@ -7,6 +7,9 @@ const adjustmentService = require('../services/adjustmentService');
 const reportService = require('../services/reportService');
 const pilotMetricsService = require('../services/pilotMetricsService');
 const { STAFF_VISIBLE_USER_FIELDS } = require('../utils/userSelect');
+const largeActivityService = require('../services/largeActivityService');
+const { recordAuditLog } = require('../middleware/auditLog');
+const { toCsv } = require('../utils/listQuery');
 
 const listPendingBoardmen = asyncHandler(async (req, res) => {
   res.json({ boardmen: await adminService.listPendingBoardmen() });
@@ -78,20 +81,40 @@ const getReportSummary = asyncHandler(async (req, res) => {
   res.json({ report: await reportService.summary(req.query) });
 });
 
+// FEAT-098. ?format=csv downloads both views; like every bulk export it is
+// on the audit trail.
+const getLargeActivity = asyncHandler(async (req, res) => {
+  const { from, to, format } = req.query;
+  const data = await largeActivityService.report({ from, to });
+  if (format !== 'csv') return res.json({ report: data });
+  const rows = largeActivityService.csvRows(data);
+  await recordAuditLog({
+    actorUserId: req.user.id,
+    action: 'DATA_EXPORTED',
+    entityType: 'large-activity',
+    entityId: 'large-activity',
+    afterState: { filters: req.query, rows: rows.length },
+  });
+  res.set('Content-Type', 'text/csv; charset=utf-8');
+  res.set('Content-Disposition', `attachment; filename="large-activity-${new Date().toISOString().slice(0, 10)}.csv"`);
+  return res.send(toCsv(rows, largeActivityService.CSV_COLUMNS));
+});
+
 const getPilotMetrics = asyncHandler(async (req, res) => {
   res.json({ metrics: await pilotMetricsService.summary() });
 });
 
 const getSettings = asyncHandler(async (req, res) => {
-  res.json({ settings: await settingsService.getAllSettings() });
+  res.json({ settings: await settingsService.getAllSettings(), business: await settingsService.getBusinessDetails() });
 });
 
 const updateSettings = asyncHandler(async (req, res) => {
-  const entries = Object.entries(req.body);
-  for (const [key, value] of entries) {
+  const { business, ...numeric } = req.body;
+  for (const [key, value] of Object.entries(numeric)) {
     await settingsService.updateSetting(key, value, req.user.id);
   }
-  res.json({ settings: await settingsService.getAllSettings() });
+  if (business) await settingsService.updateBusinessDetails(business, req.user.id);
+  res.json({ settings: await settingsService.getAllSettings(), business: await settingsService.getBusinessDetails() });
 });
 
 const getOverview = asyncHandler(async (req, res) => {
@@ -126,6 +149,7 @@ module.exports = {
   approveAdjustment,
   rejectAdjustment,
   getReportSummary,
+  getLargeActivity,
   getPilotMetrics,
   getSettings,
   updateSettings,

@@ -7,7 +7,7 @@ const consentService = require('../services/consentService');
 // (FEAT-060). The code lets the client show the re-consent screen.
 const requireConsent = asyncHandler(async (req, res, next) => {
   if (!env.privacy.requireConsent) return next();
-  const { required } = await consentService.consentStatus(req.user.id);
+  const { required } = await consentService.consentStatus(req.user.id, req.user.role);
   if (required) throw new AppError('Please accept the updated terms and privacy policy to continue', 403, 'CONSENT_REQUIRED');
   next();
 });

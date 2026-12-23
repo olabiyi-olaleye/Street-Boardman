@@ -30,6 +30,9 @@ function effectiveAmount(limit, now = new Date()) {
 // Uses the user row requireAuth already loaded: no extra query on the hot
 // bet path.
 function assertMayPlay(user, now = new Date()) {
+  if (user.ageRestrictedAt) {
+    throw new AppError('Your ID shows you are under 18. Betting and deposits are for adults only. You can still withdraw your balance.', 403, 'AGE_RESTRICTED');
+  }
   if (user.selfExcludedPermanent || (user.selfExcludedUntil && user.selfExcludedUntil > now)) {
     const until = user.selfExcludedPermanent ? 'permanently' : `until ${user.selfExcludedUntil.toISOString().slice(0, 10)}`;
     throw new AppError(`You have excluded yourself from betting ${until}. You can still withdraw your balance.`, 403, 'SELF_EXCLUDED');

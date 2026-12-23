@@ -1,4 +1,5 @@
 const prisma = require('../config/db');
+const env = require('../config/env');
 const consentService = require('./consentService');
 const AppError = require('../utils/appError');
 const password = require('../utils/password');
@@ -13,33 +14,44 @@ async function registerBetter({ fullName, phone, pin, acceptPolicies }, fingerpr
   const existing = await prisma.user.findUnique({ where: { phone } });
   if (existing) throw new AppError('An account with this phone number already exists', 409);
 
+  assertPoliciesAccepted(acceptPolicies);
   const pinHash = await password.hash(pin);
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.create({
-      data: { role: ROLES.BETTER, fullName, phone, passwordHash: pinHash, deviceFingerprint: fingerprint },
+      data: { role: ROLES.BETTER, fullName, phone, passwordHash: pinHash, deviceFingerprint: fingerprint, ageConfirmedAt: new Date() },
     });
     await walletService.createWalletForUser(tx, user.id, 'BETTER', true);
     await deviceService.flagIfDeviceReused(tx, { newUserId: user.id, fingerprint });
-    if (acceptPolicies) await consentService.recordConsent(tx, user.id);
+    if (acceptPolicies) await consentService.recordConsent(tx, user.id, ROLES.BETTER);
     return user;
   });
+}
+
+// With REQUIRE_POLICY_CONSENT on, sign-up needs the terms and privacy
+// policy ticked; otherwise the new account could not bet or deposit
+// (requireConsent) until it accepted them (FEAT-102).
+function assertPoliciesAccepted(acceptPolicies) {
+  if (env.privacy.requireConsent && acceptPolicies !== true) {
+    throw new AppError('Please accept the terms and privacy policy to sign up', 422, 'CONSENT_REQUIRED');
+  }
 }
 
 async function registerBoardman({ fullName, phone, pin, businessLocation, kycDocumentUrl, acceptPolicies }, fingerprint) {
   const existing = await prisma.user.findUnique({ where: { phone } });
   if (existing) throw new AppError('An account with this phone number already exists', 409);
 
+  assertPoliciesAccepted(acceptPolicies);
   const pinHash = await password.hash(pin);
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.create({
-      data: { role: ROLES.BOARDMAN, fullName, phone, passwordHash: pinHash, deviceFingerprint: fingerprint },
+      data: { role: ROLES.BOARDMAN, fullName, phone, passwordHash: pinHash, deviceFingerprint: fingerprint, ageConfirmedAt: new Date() },
     });
     await tx.boardmanProfile.create({
       data: { userId: user.id, businessLocation, kycDocumentUrl, approvalStatus: 'PENDING_APPROVAL' },
     });
     await walletService.createWalletForUser(tx, user.id, 'BOARDMAN', true);
     await deviceService.flagIfDeviceReused(tx, { newUserId: user.id, fingerprint });
-    if (acceptPolicies) await consentService.recordConsent(tx, user.id);
+    if (acceptPolicies) await consentService.recordConsent(tx, user.id, ROLES.BOARDMAN);
     return user;
   });
 }
@@ -120,6 +132,13 @@ async function login({ phone, pin }) {
     await prisma.user.update({ where: { id: user.id }, data: { mustChangePassword: weak } });
     user.mustChangePassword = weak;
   }
+  // Same moment for Betters and Boardmen: a PIN set before FEAT-099 may be
+  // 4 digits. Flagged so the app can invite an upgrade; never forced.
+  const shortPin = user.role !== 'ADMIN' && pin.length < 6;
+  if (shortPin !== user.shortPin) {
+    await prisma.user.update({ where: { id: user.id }, data: { shortPin } });
+    user.shortPin = shortPin;
+  }
 
   // With MFA on, the PIN is only half the login — the counter resets once
   // the code is verified too, so PIN guesses and code guesses share one
@@ -162,6 +181,7 @@ async function changePassword(userId, currentPassword, newPassword) {
       data: {
         passwordHash: await password.hash(newPassword),
         mustChangePassword: false,
+        shortPin: false,
         passwordChangedAt: new Date(),
         tokenVersion: { increment: 1 },
       },

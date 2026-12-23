@@ -17,7 +17,11 @@ beforeEach(() => {
 describe('Admin settings and security (FEAT-072)', () => {
   it('shows each setting in its own tile, with its hint read out, and saves percentages as rates', async () => {
     api.get.mockResolvedValue({
-      settings: { boardmanCommissionRate: 0.05, platformCommissionRate: 0.05, resultConfirmationWindowHours: 12, minimumBetters: 3 },
+      settings: {
+        boardmanCommissionRate: 0.05, platformCommissionRate: 0.05, resultConfirmationWindowHours: 12, minimumBetters: 3,
+        tier0DailyDepositNgn: 50000, tier0MaxStakeNgn: 20000, kycRequiredAboveNgn: 50000, tier1DailyDepositNgn: 500000, tier1DailyWithdrawalNgn: 200000,
+        largeTransactionNgn: 100000, largeDailyTotalNgn: 250000,
+      },
     });
     api.patch.mockResolvedValue({});
     render(<MemoryRouter><Settings /></MemoryRouter>);
@@ -34,6 +38,14 @@ describe('Admin settings and security (FEAT-072)', () => {
       platformCommissionRate: 0.05,
       resultConfirmationWindowHours: 12,
       minimumBetters: 3,
+      tier0DailyDepositNgn: 50000,
+      tier0MaxStakeNgn: 20000,
+      kycRequiredAboveNgn: 50000,
+      tier1DailyDepositNgn: 500000,
+      tier1DailyWithdrawalNgn: 200000,
+      largeTransactionNgn: 100000,
+      largeDailyTotalNgn: 250000,
+      business: {},
     }));
     expect(await screen.findByRole('status')).toHaveTextContent('Settings updated');
   });
@@ -58,5 +70,48 @@ describe('Admin settings and security (FEAT-072)', () => {
     fireEvent.change(screen.getByLabelText('Authentication code'), { target: { value: '12a3456' } });
     expect(screen.getByLabelText('Authentication code')).toHaveValue('123456');
     expect(turnOff).toBeEnabled();
+  });
+});
+
+describe('Money limits on the Settings page (FEAT-096)', () => {
+  it('shows the four tier limits and saves a changed one', async () => {
+    api.get.mockResolvedValue({
+      settings: {
+        boardmanCommissionRate: 0.05, platformCommissionRate: 0.03, resultConfirmationWindowHours: 2, minimumBetters: 2,
+        tier0DailyDepositNgn: 50000, tier0MaxStakeNgn: 20000, kycRequiredAboveNgn: 50000, tier1DailyDepositNgn: 500000, tier1DailyWithdrawalNgn: 200000,
+        largeTransactionNgn: 100000, largeDailyTotalNgn: 250000,
+      },
+    });
+    api.patch.mockResolvedValue({});
+    render(<MemoryRouter><Settings /></MemoryRouter>);
+    const stake = await screen.findByLabelText('Unverified: largest single stake');
+    expect(stake).toHaveValue(20000);
+    expect(screen.getByLabelText('Verified: withdrawals per 24 hours')).toHaveValue(200000);
+    fireEvent.change(stake, { target: { value: '25000' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Settings' }));
+    await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/admin/settings', expect.objectContaining({ tier0MaxStakeNgn: 25000 })));
+  });
+});
+
+describe('Business details on the Settings page (FEAT-103)', () => {
+  it('loads and saves the text fields', async () => {
+    api.get.mockResolvedValue({
+      settings: {
+        boardmanCommissionRate: 0.05, platformCommissionRate: 0.03, resultConfirmationWindowHours: 2, minimumBetters: 2,
+        tier0DailyDepositNgn: 50000, tier0MaxStakeNgn: 20000, kycRequiredAboveNgn: 50000, tier1DailyDepositNgn: 500000, tier1DailyWithdrawalNgn: 200000,
+        largeTransactionNgn: 100000, largeDailyTotalNgn: 250000,
+      },
+      business: { businessName: 'Example Ventures Ltd', businessRcNumber: '', businessLicence: '', businessAddress: '', businessEmail: '', businessPhone: '' },
+    });
+    api.patch.mockResolvedValue({});
+    render(<MemoryRouter><Settings /></MemoryRouter>);
+    expect(await screen.findByLabelText('Registered company name')).toHaveValue('Example Ventures Ltd');
+    const email = screen.getByLabelText('Support email');
+    expect(email).toHaveAttribute('type', 'email');
+    fireEvent.change(email, { target: { value: 'help@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Settings' }));
+    await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/admin/settings', expect.objectContaining({
+      business: expect.objectContaining({ businessName: 'Example Ventures Ltd', businessEmail: 'help@example.com' }),
+    })));
   });
 });

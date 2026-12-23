@@ -35,6 +35,7 @@ export const options = {
 
 export function setup() {
   const admin = lib.adminSession();
+  lib.raiseMoneyLimits(admin);
   const competition = lib.createCompetition(admin, { index: 1 });
   for (let i = 1; i <= BETTORS; i += 1) lib.createBettor(i, 200000);
   return { ...competition, run: lib.RUN };

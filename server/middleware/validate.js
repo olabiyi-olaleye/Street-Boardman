@@ -8,7 +8,12 @@ function validate(schema) {
     const result = schema.safeParse(req.body);
     if (!result.success) {
       const message = result.error.issues.map((e) => e.message).join(', ');
-      throw new AppError(message, 422);
+      const err = new AppError(message, 422);
+      // Which inputs failed, so forms can mark them invalid for screen
+      // readers (FEAT-091). Top-level names only: nested paths such as
+      // destination.accountNumber still point at the field the user typed.
+      err.fields = [...new Set(result.error.issues.map((e) => e.path.join('.')).filter(Boolean))];
+      throw err;
     }
     req.body = result.data;
     next();

@@ -171,3 +171,54 @@ describe('config/env — loading .env is silent', () => {
     for (const spy of [stderr, stdout, log, info]) expect(spy).not.toHaveBeenCalled();
   });
 });
+
+// FEAT-087: the BVN/NIN hash key. A weak key is refused at start; a
+// missing one switches ID checks off instead of taking the app down.
+describe('config/env — KYC_HASH_SECRET (FEAT-087)', () => {
+  const ORIGINAL_ENV = process.env;
+  const prod = () => {
+    process.env.NODE_ENV = 'production';
+    process.env.JWT_ACCESS_SECRET = 'a'.repeat(40);
+    process.env.JWT_REFRESH_SECRET = 'b'.repeat(40);
+    process.env.JWT_MFA_CHALLENGE_SECRET = 'c'.repeat(40);
+  };
+
+  beforeEach(() => {
+    jest.resetModules();
+    process.env = { ...ORIGINAL_ENV };
+    delete process.env.KYC_HASH_SECRET;
+  });
+
+  afterAll(() => {
+    process.env = ORIGINAL_ENV;
+  });
+
+  const loadEnv = () => require('../../server/config/env');
+
+  it('is null in production when unset, so ID checks switch off', () => {
+    prod();
+    expect(loadEnv().kyc.hashSecret).toBeNull();
+  });
+
+  it('refuses a short key in production', () => {
+    prod();
+    process.env.KYC_HASH_SECRET = 'short';
+    expect(loadEnv).toThrow(/KYC_HASH_SECRET/);
+  });
+
+  it('refuses the development key in production', () => {
+    prod();
+    process.env.KYC_HASH_SECRET = 'dev-kyc-hash-secret';
+    expect(loadEnv).toThrow(/KYC_HASH_SECRET/);
+  });
+
+  it('uses a long key in production, and a development key elsewhere', () => {
+    prod();
+    process.env.KYC_HASH_SECRET = 'k'.repeat(40);
+    expect(loadEnv().kyc.hashSecret).toBe('k'.repeat(40));
+    jest.resetModules();
+    process.env.NODE_ENV = 'test';
+    delete process.env.KYC_HASH_SECRET;
+    expect(loadEnv().kyc.hashSecret).toBe('dev-kyc-hash-secret');
+  });
+});

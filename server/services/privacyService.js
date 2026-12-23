@@ -175,7 +175,9 @@ async function deleteAccount(userId, pin) {
     await tx.notification.deleteMany({ where: { userId } });
     await tx.feedback.deleteMany({ where: { userId } });
     await tx.otpCode.deleteMany({ where: { phone: user.phone } });
-    await tx.kycVerification.updateMany({ where: { userId }, data: { dateOfBirth: null } });
+    // The ID hash goes too (FEAT-087): the matched/underage outcome is all
+    // the audit trail needs.
+    await tx.kycVerification.updateMany({ where: { userId }, data: { dateOfBirth: null, valueHash: null } });
     await recordAuditLog(
       { actorUserId: userId, action: 'ACCOUNT_DELETED', entityType: 'User', entityId: userId, beforeState: { role: user.role } },
       tx
@@ -188,6 +190,10 @@ async function deleteAccount(userId, pin) {
 const OTP_RETENTION_DAYS = 7;
 const NOTIFICATION_RETENTION_DAYS = 180;
 const FEEDBACK_RETENTION_DAYS = 365;
+// The sign-up device hash (IP + browser) only serves the "same device as
+// another account" check made at registration (TASK-029). After 90 days
+// it has done that job and is cleared (FEAT-094).
+const DEVICE_FINGERPRINT_RETENTION_DAYS = 90;
 
 // Keep personal data no longer than needed: used/expired login codes, and
 // old notification texts (already delivered, already in the user's inbox
@@ -199,7 +205,16 @@ async function runRetention({ now = new Date() } = {}) {
     where: { status: { not: 'PENDING' }, createdAt: { lt: new Date(now - NOTIFICATION_RETENTION_DAYS * day) } },
   });
   const feedback = await prisma.feedback.deleteMany({ where: { createdAt: { lt: new Date(now - FEEDBACK_RETENTION_DAYS * day) } } });
-  return { otpCodesDeleted: otp.count, notificationsDeleted: notifications.count, feedbackDeleted: feedback.count };
+  const devices = await prisma.user.updateMany({
+    where: { deviceFingerprint: { not: null }, createdAt: { lt: new Date(now - DEVICE_FINGERPRINT_RETENTION_DAYS * day) } },
+    data: { deviceFingerprint: null },
+  });
+  return {
+    otpCodesDeleted: otp.count,
+    notificationsDeleted: notifications.count,
+    feedbackDeleted: feedback.count,
+    deviceFingerprintsCleared: devices.count,
+  };
 }
 
 module.exports = {
@@ -209,4 +224,5 @@ module.exports = {
   OTP_RETENTION_DAYS,
   NOTIFICATION_RETENTION_DAYS,
   FEEDBACK_RETENTION_DAYS,
+  DEVICE_FINGERPRINT_RETENTION_DAYS,
 };

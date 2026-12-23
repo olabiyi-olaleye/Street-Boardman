@@ -16,7 +16,7 @@ async function setupApprovedBoardman() {
   const res = await boardmanAgent.post('/api/auth/register/boardman').send({
     fullName: 'Dispute Boardman',
     phone: `0811${String(userCounter).padStart(7, '0')}`,
-    pin: '1234',
+    pin: '123456', confirmAdult: true,
     businessLocation: 'Lagos',
   });
   const boardmanUserId = res.body.user.id;
@@ -29,7 +29,7 @@ async function setupFundedBetter(amount = 20000) {
   userCounter += 1;
   const phone = `0812${String(userCounter).padStart(7, '0')}`;
   const agent = request.agent(app);
-  await agent.post('/api/auth/register/better').send({ fullName: 'Dispute Better', phone, pin: '1234' });
+  await agent.post('/api/auth/register/better').send({ fullName: 'Dispute Better', phone, pin: '123456', confirmAdult: true });
   await agent.post('/api/deposits/demo').send({ amount });
   return { agent };
 }
