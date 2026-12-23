@@ -179,7 +179,7 @@ describe('Retention (FEAT-060)', () => {
       ],
     });
 
-    expect(await privacyService.runRetention({ now })).toEqual({ otpCodesDeleted: 1, notificationsDeleted: 1 });
+    expect(await privacyService.runRetention({ now })).toEqual({ otpCodesDeleted: 1, notificationsDeleted: 1, feedbackDeleted: 0 });
     expect((await prisma.notification.findMany({ orderBy: { message: 'asc' } })).map((n) => n.message)).toEqual(['old pending', 'recent']);
   });
 });

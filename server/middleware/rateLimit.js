@@ -86,6 +86,14 @@ const uploadLimiter = perUserLimiter({
   message: 'Too many uploads. Try again in an hour.',
 });
 
+// Feedback is free text kept for up to a year: stop a script or
+// an over-eager tester flooding it (FEAT-066).
+const feedbackLimiter = perUserLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  message: 'Thanks! You have sent a lot of feedback this hour. Try again later.',
+});
+
 // A full data export is a heavy query and a lot of personal data in one
 // response (FEAT-060).
 const exportLimiter = perUserLimiter({
@@ -94,4 +102,4 @@ const exportLimiter = perUserLimiter({
   message: 'You can download your data 3 times a day.',
 });
 
-module.exports = { exportLimiter, uploadLimiter, authLimiter, bettingLimiter, apiLimiter, webhookLimiter, kycLimiter, withdrawalLimiter, mfaManageLimiter };
+module.exports = { feedbackLimiter, exportLimiter, uploadLimiter, authLimiter, bettingLimiter, apiLimiter, webhookLimiter, kycLimiter, withdrawalLimiter, mfaManageLimiter };

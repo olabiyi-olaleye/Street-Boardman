@@ -23,5 +23,17 @@
       "disputes": "Disputes",
       "settings": "Settings"
     }
+  },
+  "feedback": {
+    "link": "Feedback",
+    "title": "Send Feedback",
+    "intro": "Something confusing, broken or missing? Tell us. We read every message, and we can see which screen you were on.",
+    "label": "Your feedback",
+    "placeholder": "e.g. I could not find where to see my winnings",
+    "send": "Send",
+    "sending": "Sending...",
+    "cancel": "Cancel",
+    "thanks": "Thank you! Your feedback was sent.",
+    "back": "Back to where I was"
   }
 }

@@ -189,6 +189,13 @@ const submitResultSchema = z.object({
 
 const raiseDisputeSchema = z.object({ reason: z.string().min(5, 'Please explain the issue') });
 
+// Pilot feedback (FEAT-066). page is the SPA path only (no query string),
+// so nothing a URL carries ends up stored by accident.
+const feedbackSchema = z.object({
+  message: z.string().trim().min(3, 'Please tell us a little more').max(2000, 'Please keep it under 2000 characters'),
+  page: z.string().regex(/^\/[A-Za-z0-9\-._~/]{0,199}$/, 'Invalid page'),
+});
+
 const resolveDisputeSchema = z.object({
   action: z.enum(['CONFIRM', 'CANCEL']),
   winningOptionId: z.string().optional(),
@@ -229,6 +236,7 @@ module.exports = {
   placeBetSchema,
   submitResultSchema,
   raiseDisputeSchema,
+  feedbackSchema,
   resolveDisputeSchema,
   updateSettingsSchema,
 };

@@ -1,5 +1,6 @@
 // Everything for one role, loaded as a single lazy chunk (see App.jsx).
 export { default as AdminCompetitions } from './AdminCompetitions';
+export { default as AdminFeedback } from './AdminFeedback';
 export { default as AdminOverview } from './AdminOverview';
 export { default as AuditLogs } from './AuditLogs';
 export { default as Boardmen } from './Boardmen';

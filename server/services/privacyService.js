@@ -22,7 +22,7 @@ async function exportUserData(userId) {
   });
   if (!user) throw new AppError('User not found', 404);
 
-  const [transactions, bets, deposits, withdrawals, kyc, notifications, consents, activity, competitions] = await Promise.all([
+  const [transactions, bets, deposits, withdrawals, kyc, notifications, consents, activity, competitions, feedback] = await Promise.all([
     user.wallet
       ? prisma.walletTransaction.findMany({
           where: { walletId: user.wallet.id },
@@ -71,6 +71,11 @@ async function exportUserData(userId) {
           select: { title: true, category: true, status: true, createdAt: true },
         })
       : [],
+    prisma.feedback.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'asc' },
+      select: { createdAt: true, page: true, message: true },
+    }),
   ]);
 
   return {
@@ -102,6 +107,7 @@ async function exportUserData(userId) {
     identityChecks: kyc,
     notifications,
     consents,
+    feedback,
     accountActivity: activity.filter((a) => !FRAUD_SIGNAL.test(a.action)),
   };
 }
@@ -167,6 +173,7 @@ async function deleteAccount(userId, pin) {
       });
     }
     await tx.notification.deleteMany({ where: { userId } });
+    await tx.feedback.deleteMany({ where: { userId } });
     await tx.otpCode.deleteMany({ where: { phone: user.phone } });
     await tx.kycVerification.updateMany({ where: { userId }, data: { dateOfBirth: null } });
     await recordAuditLog(
@@ -180,17 +187,19 @@ async function deleteAccount(userId, pin) {
 
 const OTP_RETENTION_DAYS = 7;
 const NOTIFICATION_RETENTION_DAYS = 180;
+const FEEDBACK_RETENTION_DAYS = 365;
 
 // Keep personal data no longer than needed: used/expired login codes, and
 // old notification texts (already delivered, already in the user's inbox
-// for six months).
+// for six months), and pilot feedback after a year (FEAT-066).
 async function runRetention({ now = new Date() } = {}) {
   const day = 24 * 3600 * 1000;
   const otp = await prisma.otpCode.deleteMany({ where: { expiresAt: { lt: new Date(now - OTP_RETENTION_DAYS * day) } } });
   const notifications = await prisma.notification.deleteMany({
     where: { status: { not: 'PENDING' }, createdAt: { lt: new Date(now - NOTIFICATION_RETENTION_DAYS * day) } },
   });
-  return { otpCodesDeleted: otp.count, notificationsDeleted: notifications.count };
+  const feedback = await prisma.feedback.deleteMany({ where: { createdAt: { lt: new Date(now - FEEDBACK_RETENTION_DAYS * day) } } });
+  return { otpCodesDeleted: otp.count, notificationsDeleted: notifications.count, feedbackDeleted: feedback.count };
 }
 
 module.exports = {
@@ -199,4 +208,5 @@ module.exports = {
   runRetention,
   OTP_RETENTION_DAYS,
   NOTIFICATION_RETENTION_DAYS,
+  FEEDBACK_RETENTION_DAYS,
 };

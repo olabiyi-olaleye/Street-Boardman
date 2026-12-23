@@ -134,6 +134,32 @@ const listLedger = asyncHandler(async (req, res) => {
   });
 });
 
+// Pilot feedback (FEAT-066), newest first, with who sent it so staff can
+// follow up.
+const listFeedback = asyncHandler(async (req, res) => {
+  const q = parseListQuery(req.query, {
+    role: z.enum(['BETTER', 'BOARDMAN', 'ADMIN']).optional(),
+    q: search,
+  });
+  const where = {
+    role: q.role,
+    createdAt: dateRange(q),
+    ...(q.q ? { message: contains(q.q) } : {}),
+  };
+  await runList({
+    req, res, q, where,
+    model: prisma.feedback,
+    include: { user: staffUser },
+    orderBy: { createdAt: 'desc' },
+    key: 'feedback',
+    resource: 'feedback',
+    columns: [
+      ['createdAt', (f) => f.createdAt], ['role', (f) => f.role], ['page', (f) => f.page],
+      ['message', (f) => f.message], ['fullName', (f) => f.user.fullName], ['phone', (f) => f.user.phone],
+    ],
+  });
+});
+
 const listAuditLogs = asyncHandler(async (req, res) => {
   const q = parseListQuery(req.query, {
     action: z.string().regex(/^[A-Z_]{2,64}$/).optional(),
@@ -212,6 +238,7 @@ module.exports = {
   listBets,
   listLedger,
   listAuditLogs,
+  listFeedback,
   listWithdrawals,
   listAdjustments,
 };

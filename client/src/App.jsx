@@ -46,6 +46,9 @@ const Ledger = fromRole(admin, 'Ledger');
 const AuditLogs = fromRole(admin, 'AuditLogs');
 const Security = fromRole(admin, 'Security');
 const PilotMetrics = fromRole(admin, 'PilotMetrics');
+const AdminFeedback = fromRole(admin, 'AdminFeedback');
+// Every role can send feedback (FEAT-066), so it's its own small chunk.
+const Feedback = lazy(() => import('./routes/Feedback'));
 
 export default function App() {
   const { t } = useTranslation('common');
@@ -89,6 +92,9 @@ export default function App() {
         <Route path="/admin/audit-logs" element={<ProtectedRoute role="ADMIN"><AuditLogs /></ProtectedRoute>} />
         <Route path="/admin/security" element={<ProtectedRoute role="ADMIN"><Security /></ProtectedRoute>} />
         <Route path="/admin/pilot" element={<ProtectedRoute role="ADMIN"><PilotMetrics /></ProtectedRoute>} />
+        <Route path="/admin/feedback" element={<ProtectedRoute role="ADMIN"><AdminFeedback /></ProtectedRoute>} />
+
+        <Route path="/feedback" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />
 
         <Route path="*" element={<Landing />} />
       </Routes>
