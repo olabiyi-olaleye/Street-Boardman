@@ -255,7 +255,8 @@
     "title": "Please accept our terms to keep playing",
     "body": "Read the <terms>terms of use</terms> and the <privacy>privacy notice</privacy>. Until you accept them you can still log in and withdraw, but not bet or deposit.",
     "accept": "I accept",
-    "accepting": "Saving..."
+    "accepting": "Saving...",
+    "bodyBoardman": "Read the <terms>terms of use</terms>, the <agreement>Boardman agreement</agreement> and the <privacy>privacy notice</privacy>. Until you accept them you can still log in and withdraw, but not deposit."
   },
   "footer": {
     "label": "About StreetBoardman",
@@ -266,7 +267,8 @@
     "contact": "Contact",
     "rc": "RC {{number}}",
     "licence": "Licence: {{licence}}",
-    "adults": "18+ only. Bet only what you can afford to lose."
+    "adults": "18+ only. Bet only what you can afford to lose.",
+    "boardmanAgreement": "Boardman agreement"
   },
   "contact": {
     "title": "Contact us",

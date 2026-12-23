@@ -37,8 +37,9 @@ describe('Consent (FEAT-060)', () => {
     expect((await withConsent.agent.get('/api/users/me')).body.consentRequired).toBe(false);
     expect((await without.agent.get('/api/users/me')).body.consentRequired).toBe(true);
     const records = await prisma.consentRecord.findMany({ where: { userId: withConsent.userId } });
+    // A Better accepts the terms and privacy notice, not the Boardman agreement.
     expect(records.map((r) => `${r.document}:${r.version}`).sort()).toEqual(
-      Object.entries(POLICY_VERSIONS).map(([d, v]) => `${d}:${v}`).sort()
+      [`PRIVACY:${POLICY_VERSIONS.PRIVACY}`, `TERMS:${POLICY_VERSIONS.TERMS}`]
     );
   });
 
@@ -66,10 +67,46 @@ describe('Consent (FEAT-060)', () => {
     expect((await u.agent.post('/api/deposits/demo').send({ amount: 1000 })).status).toBe(201);
   });
 
+  it('asks Boardmen to accept the Boardman agreement as well (FEAT-105)', async () => {
+    const agent = request.agent(app);
+    const res = await agent.post('/api/auth/register/boardman').send({
+      fullName: 'Tunde Boardman', phone: nextPhone('0973'), pin: '123456', confirmAdult: true, businessLocation: 'Yaba', acceptPolicies: true,
+    });
+    expect(res.status).toBe(201);
+    const docs = (await prisma.consentRecord.findMany({ where: { userId: res.body.user.id } })).map((r) => r.document).sort();
+    expect(docs).toEqual(['BOARDMAN_AGREEMENT', 'PRIVACY', 'TERMS']);
+    const status = (await agent.get('/api/users/me/consent')).body;
+    expect(Object.keys(status.current).sort()).toEqual(['BOARDMAN_AGREEMENT', 'PRIVACY', 'TERMS']);
+    expect(status.required).toBe(false);
+  });
+
+  it('a Boardman who accepted only the terms and privacy notice still has to accept the agreement (FEAT-105)', async () => {
+    const agent = request.agent(app);
+    await agent.post('/api/auth/register/boardman').send({
+      fullName: 'Tunde Boardman', phone: nextPhone('0974'), pin: '123456', confirmAdult: true, businessLocation: 'Yaba',
+    });
+    const { TERMS, PRIVACY } = POLICY_VERSIONS;
+    expect((await agent.post('/api/users/me/consent').send({ TERMS, PRIVACY })).status).toBe(409);
+    const ok = await agent.post('/api/users/me/consent').send(POLICY_VERSIONS);
+    expect(ok.status).toBe(200);
+    expect(ok.body.required).toBe(false);
+
+    // A Better is never asked for it.
+    const better = await register();
+    const mine = (await better.agent.get('/api/users/me/consent')).body;
+    expect(Object.keys(mine.current).sort()).toEqual(['PRIVACY', 'TERMS']);
+    expect((await better.agent.post('/api/users/me/consent').send({ TERMS, PRIVACY })).body.required).toBe(false);
+  });
+
   it('tells the signed-out client whether consent is on (FEAT-102)', async () => {
     const off = await request(app).get('/api/public/info');
     expect(off.status).toBe(200);
-    expect(off.body).toMatchObject({ appMode: 'DEMO', requireConsent: false, policyVersions: POLICY_VERSIONS });
+    expect(off.body).toMatchObject({
+      appMode: 'DEMO',
+      requireConsent: false,
+      policyVersions: POLICY_VERSIONS,
+      policiesByRole: { BETTER: ['TERMS', 'PRIVACY'], BOARDMAN: ['TERMS', 'PRIVACY', 'BOARDMAN_AGREEMENT'] },
+    });
     env.privacy.requireConsent = true;
     expect((await request(app).get('/api/public/info')).body.requireConsent).toBe(true);
   });

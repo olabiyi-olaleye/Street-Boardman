@@ -94,7 +94,7 @@ export default function RegisterBoardman() {
           />
         </div>
         <AdultConfirm id="reg-boardman-adult" {...fe.invalid('confirmAdult')} checked={adult} onChange={setAdult} />
-        {askConsent && <PolicyConsent id="reg-boardman-policies" {...fe.invalid('acceptPolicies')} checked={policies} onChange={setPolicies} />}
+        {askConsent && <PolicyConsent id="reg-boardman-policies" boardman {...fe.invalid('acceptPolicies')} checked={policies} onChange={setPolicies} />}
         <Button variant="primary" className="mb-0 mt-1" disabled={submitting} type="submit">
           {submitting ? t('registerBoardman.submitting') : t('registerBoardman.submit')}
         </Button>

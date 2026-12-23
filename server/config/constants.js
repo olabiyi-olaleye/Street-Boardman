@@ -31,6 +31,14 @@ module.exports = {
   POLICY_VERSIONS: {
     TERMS: '2026-10-27',
     PRIVACY: '2026-10-27',
+    BOARDMAN_AGREEMENT: '2026-12-23',
+  },
+  // Which of those each role accepts (FEAT-105). Boardmen run competitions
+  // and earn commission, so they also sign the Boardman agreement.
+  POLICIES_BY_ROLE: {
+    BETTER: ['TERMS', 'PRIVACY'],
+    BOARDMAN: ['TERMS', 'PRIVACY', 'BOARDMAN_AGREEMENT'],
+    ADMIN: ['TERMS', 'PRIVACY'],
   },
   COOKIE_NAMES: {
     ACCESS: 'sb_access',

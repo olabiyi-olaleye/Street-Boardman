@@ -20,6 +20,7 @@ export default function SiteFooter({ onInk = false }) {
           <li><Link to="/legal/privacy" className={link}>{t('footer.privacy')}</Link></li>
           <li><Link to="/legal/responsible-gambling" className={link}>{t('footer.responsibleGambling')}</Link></li>
           <li><Link to="/legal/cookies" className={link}>{t('footer.cookies')}</Link></li>
+          <li><Link to="/legal/boardman-agreement" className={link}>{t('footer.boardmanAgreement')}</Link></li>
           <li><Link to="/contact" className={link}>{t('footer.contact')}</Link></li>
         </ul>
       </nav>

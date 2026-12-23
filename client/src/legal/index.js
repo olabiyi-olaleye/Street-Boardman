@@ -2,6 +2,7 @@ import terms from './terms';
 import privacy from './privacy';
 import responsibleGambling from './responsibleGambling';
 import cookies from './cookies';
+import boardmanAgreement from './boardmanAgreement';
 
 // The legal documents (FEAT-101). Each file holds one document:
 //   status: 'pending'  no approved text yet; the page says it is being prepared
@@ -16,6 +17,8 @@ export const LEGAL_DOCS = {
   privacy,
   'responsible-gambling': responsibleGambling,
   cookies,
+  // Boardmen only (FEAT-105).
+  'boardman-agreement': boardmanAgreement,
 };
 
 export const LEGAL_SLUGS = Object.keys(LEGAL_DOCS);

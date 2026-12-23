@@ -15,7 +15,7 @@ describe('Footer and Contact (FEAT-103)', () => {
     renderIt(<SiteFooter />);
     const nav = screen.getByRole('navigation', { name: 'About StreetBoardman' });
     expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
-      '/legal/terms', '/legal/privacy', '/legal/responsible-gambling', '/legal/cookies', '/contact',
+      '/legal/terms', '/legal/privacy', '/legal/responsible-gambling', '/legal/cookies', '/legal/boardman-agreement', '/contact',
     ]);
     expect(screen.queryByText(/RC /)).toBeNull();
     expect(screen.queryByText(/Licence/)).toBeNull();

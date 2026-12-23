@@ -66,6 +66,8 @@ const selfExclusionSchema = z.object({
 const acceptPoliciesSchema = z.object({
   TERMS: z.string().min(1),
   PRIVACY: z.string().min(1),
+  // Boardmen only (FEAT-105); consentService checks it for them.
+  BOARDMAN_AGREEMENT: z.string().min(1).optional(),
 });
 
 // Typing DELETE as well as the PIN: erasure can't be undone.

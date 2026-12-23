@@ -12,7 +12,7 @@ const renderAt = (path) => render(
 
 describe('Legal pages (FEAT-101)', () => {
   it('has the four documents, each with a valid status', () => {
-    expect(LEGAL_SLUGS).toEqual(['terms', 'privacy', 'responsible-gambling', 'cookies']);
+    expect(LEGAL_SLUGS).toEqual(['terms', 'privacy', 'responsible-gambling', 'cookies', 'boardman-agreement']);
     for (const slug of LEGAL_SLUGS) {
       expect(['pending', 'draft', 'approved']).toContain(LEGAL_DOCS[slug].status);
       if (LEGAL_DOCS[slug].status !== 'pending') expect(LEGAL_DOCS[slug].sections.length).toBeGreaterThan(0);
@@ -25,6 +25,13 @@ describe('Legal pages (FEAT-101)', () => {
     expect(screen.getByText(/Being prepared — contact us via Feedback/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open Feedback' })).toHaveAttribute('href', '/feedback');
     expect(isApproved('terms')).toBe(false);
+  });
+
+  it('has a Boardman agreement page, not yet approved (FEAT-105)', () => {
+    renderAt('/legal/boardman-agreement');
+    expect(screen.getByRole('heading', { level: 1, name: 'Boardman agreement' })).toBeInTheDocument();
+    expect(screen.getByText(/Being prepared/)).toBeInTheDocument();
+    expect(isApproved('boardman-agreement')).toBe(false);
   });
 
   it('shows an unknown document as not found', () => {

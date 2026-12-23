@@ -13,7 +13,7 @@ const getMe = asyncHandler(async (req, res) => {
   if (req.user.role === 'BOARDMAN') {
     boardmanProfile = await prisma.boardmanProfile.findUnique({ where: { userId: req.user.id } });
   }
-  const consent = await consentService.consentStatus(req.user.id);
+  const consent = await consentService.consentStatus(req.user.id, req.user.role);
   res.json({ user: toPublicUser(req.user), boardmanProfile, consentRequired: consent.required });
 });
 
@@ -51,11 +51,11 @@ const verifyKyc = asyncHandler(async (req, res) => {
 });
 
 const getConsent = asyncHandler(async (req, res) => {
-  res.json(await consentService.consentStatus(req.user.id));
+  res.json(await consentService.consentStatus(req.user.id, req.user.role));
 });
 
 const acceptPolicies = asyncHandler(async (req, res) => {
-  res.json(await consentService.acceptCurrentPolicies(req.user.id, req.body));
+  res.json(await consentService.acceptCurrentPolicies(req.user.id, req.user.role, req.body));
 });
 
 // Everything we hold about the caller, as a JSON download (NDPA access).

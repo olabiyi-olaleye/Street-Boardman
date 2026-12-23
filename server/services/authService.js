@@ -22,7 +22,7 @@ async function registerBetter({ fullName, phone, pin, acceptPolicies }, fingerpr
     });
     await walletService.createWalletForUser(tx, user.id, 'BETTER', true);
     await deviceService.flagIfDeviceReused(tx, { newUserId: user.id, fingerprint });
-    if (acceptPolicies) await consentService.recordConsent(tx, user.id);
+    if (acceptPolicies) await consentService.recordConsent(tx, user.id, ROLES.BETTER);
     return user;
   });
 }
@@ -51,7 +51,7 @@ async function registerBoardman({ fullName, phone, pin, businessLocation, kycDoc
     });
     await walletService.createWalletForUser(tx, user.id, 'BOARDMAN', true);
     await deviceService.flagIfDeviceReused(tx, { newUserId: user.id, fingerprint });
-    if (acceptPolicies) await consentService.recordConsent(tx, user.id);
+    if (acceptPolicies) await consentService.recordConsent(tx, user.id, ROLES.BOARDMAN);
     return user;
   });
 }

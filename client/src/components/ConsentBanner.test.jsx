@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ConsentBanner from './ConsentBanner';
 import RegisterBetter from '../routes/auth/RegisterBetter';
+import RegisterBoardman from '../routes/auth/RegisterBoardman';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { usePublicInfo } from '../lib/usePublicInfo';
@@ -42,6 +43,24 @@ describe('Policy consent (FEAT-102)', () => {
     fireEvent.click(box);
     fireEvent.submit(box.closest('form'));
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/auth/register/better', expect.objectContaining({ acceptPolicies: true })));
+  });
+
+  it('Boardman sign-up also links the Boardman agreement (FEAT-105)', () => {
+    usePublicInfo.mockReturnValue(on);
+    render(<MemoryRouter><RegisterBoardman /></MemoryRouter>);
+    expect(screen.getByRole('checkbox', { name: 'I accept the terms of use, the Boardman agreement and the privacy notice.' })).toBeRequired();
+    expect(screen.getByRole('link', { name: 'Boardman agreement' })).toHaveAttribute('href', '/legal/boardman-agreement');
+  });
+
+  it('the banner names the Boardman agreement for Boardmen only (FEAT-105)', () => {
+    usePublicInfo.mockReturnValue(on);
+    useAuth.mockReturnValue({ user: { role: 'BOARDMAN' }, consentRequired: true, refresh: vi.fn() });
+    const { unmount } = render(<MemoryRouter><ConsentBanner /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Boardman agreement' })).toHaveAttribute('href', '/legal/boardman-agreement');
+    unmount();
+    useAuth.mockReturnValue({ user: { role: 'BETTER' }, consentRequired: true, refresh: vi.fn() });
+    render(<MemoryRouter><ConsentBanner /></MemoryRouter>);
+    expect(screen.queryByRole('link', { name: 'Boardman agreement' })).toBeNull();
   });
 
   it('the banner records acceptance of the current versions', async () => {

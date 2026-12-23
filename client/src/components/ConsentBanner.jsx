@@ -38,9 +38,10 @@ export default function ConsentBanner() {
       <p className="m-0 text-sm leading-snug">
         <Trans
           t={t}
-          i18nKey="consent.body"
+          i18nKey={user.role === 'BOARDMAN' ? 'consent.bodyBoardman' : 'consent.body'}
           components={{
             terms: <Link to="/legal/terms" className="font-semibold text-ink" />,
+            agreement: <Link to="/legal/boardman-agreement" className="font-semibold text-ink" />,
             privacy: <Link to="/legal/privacy" className="font-semibold text-ink" />,
           }}
         />
