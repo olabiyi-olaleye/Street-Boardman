@@ -131,7 +131,7 @@
     "submit": "Verify my ID",
     "checking": "Checking…",
     "noMatch": "We couldn't match that number. Check it and try again.",
-    "underage": "This ID belongs to someone under 18. Betting on StreetBoardman is for adults only."
+    "underage": "This ID belongs to someone under 18. Betting on StreetBoardman is for adults only, so betting and deposits are now closed on this account. You can still withdraw your balance."
   },
   "withdrawals": {
     "available": "Available to withdraw:",

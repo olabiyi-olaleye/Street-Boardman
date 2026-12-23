@@ -65,6 +65,7 @@
     "adjust": "Adjust balance",
     "staffRoleFor": "Staff role for {{name}}",
     "ownRole": "Another super admin must change your role",
+    "underage": "Under 18: play blocked",
     "staffRoles": {
       "NONE": "Admin · no access",
       "SUPPORT": "Admin · Support (view only)",

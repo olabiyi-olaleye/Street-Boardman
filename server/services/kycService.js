@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const prisma = require('../config/db');
 const AppError = require('../utils/appError');
 const kycProvider = require('./kycProvider');
+const logger = require('../utils/logger');
 
 // BVN/NIN values are never stored in plaintext — a fast, keyless SHA-256
 // digest is enough here (unlike passwords/OTPs, this isn't a secret an
@@ -52,6 +53,13 @@ async function verifyBvnOrNin(userId, { idType, value }) {
       provider,
     },
   });
+
+  // An under-18 ID ends play, not just the withdrawal upgrade (FEAT-086).
+  // Conditional so a repeat check keeps the first date.
+  if (underage) {
+    await prisma.user.updateMany({ where: { id: userId, ageRestrictedAt: null }, data: { ageRestrictedAt: new Date() } });
+    logger.warn({ event: 'kyc.underage', userId }, 'ID check shows an under-18 user; play blocked');
+  }
 
   const upgrades = matched && !underage;
   if (upgrades) {

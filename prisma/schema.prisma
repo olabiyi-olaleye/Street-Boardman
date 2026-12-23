@@ -179,6 +179,10 @@ model User {
   // When the user ticked "I am 18 or older" at sign-up (FEAT-085). A
   // declaration, not proof: the BVN/NIN check is what verifies age.
   ageConfirmedAt        DateTime?
+  // Set when a matched BVN/NIN shows the user is under 18 (FEAT-086).
+  // Blocks betting and deposits for good; withdrawing stays allowed so
+  // any balance can be returned.
+  ageRestrictedAt       DateTime?
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 

@@ -79,3 +79,14 @@ describe('Staff roles on the Users page (FEAT-084)', () => {
     await waitFor(() => expect(api.patch).toHaveBeenLastCalledWith('/admin/staff/a2/role', { staffRole: null }));
   });
 });
+
+describe('Under-18 users on the Users page (FEAT-086)', () => {
+  it('marks a user whose ID showed them under 18', async () => {
+    api.get.mockResolvedValue({ users: [
+      { id: 'u1', fullName: 'Young One', phone: '08022222221', role: 'BETTER', status: 'ACTIVE', ageRestrictedAt: '2026-12-23T10:00:00Z' },
+      { id: 'u2', fullName: 'Adult One', phone: '08022222222', role: 'BETTER', status: 'ACTIVE', ageRestrictedAt: null },
+    ] });
+    at('/admin/users', <Users />);
+    expect(await screen.findAllByText('Under 18: play blocked')).toHaveLength(1);
+  });
+});
