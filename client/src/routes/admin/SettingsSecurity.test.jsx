@@ -17,7 +17,10 @@ beforeEach(() => {
 describe('Admin settings and security (FEAT-072)', () => {
   it('shows each setting in its own tile, with its hint read out, and saves percentages as rates', async () => {
     api.get.mockResolvedValue({
-      settings: { boardmanCommissionRate: 0.05, platformCommissionRate: 0.05, resultConfirmationWindowHours: 12, minimumBetters: 3 },
+      settings: {
+        boardmanCommissionRate: 0.05, platformCommissionRate: 0.05, resultConfirmationWindowHours: 12, minimumBetters: 3,
+        tier0DailyDepositNgn: 50000, tier0MaxStakeNgn: 20000, tier1DailyDepositNgn: 500000, tier1DailyWithdrawalNgn: 200000,
+      },
     });
     api.patch.mockResolvedValue({});
     render(<MemoryRouter><Settings /></MemoryRouter>);
@@ -34,6 +37,10 @@ describe('Admin settings and security (FEAT-072)', () => {
       platformCommissionRate: 0.05,
       resultConfirmationWindowHours: 12,
       minimumBetters: 3,
+      tier0DailyDepositNgn: 50000,
+      tier0MaxStakeNgn: 20000,
+      tier1DailyDepositNgn: 500000,
+      tier1DailyWithdrawalNgn: 200000,
     }));
     expect(await screen.findByRole('status')).toHaveTextContent('Settings updated');
   });
@@ -58,5 +65,24 @@ describe('Admin settings and security (FEAT-072)', () => {
     fireEvent.change(screen.getByLabelText('Authentication code'), { target: { value: '12a3456' } });
     expect(screen.getByLabelText('Authentication code')).toHaveValue('123456');
     expect(turnOff).toBeEnabled();
+  });
+});
+
+describe('Money limits on the Settings page (FEAT-096)', () => {
+  it('shows the four tier limits and saves a changed one', async () => {
+    api.get.mockResolvedValue({
+      settings: {
+        boardmanCommissionRate: 0.05, platformCommissionRate: 0.03, resultConfirmationWindowHours: 2, minimumBetters: 2,
+        tier0DailyDepositNgn: 50000, tier0MaxStakeNgn: 20000, tier1DailyDepositNgn: 500000, tier1DailyWithdrawalNgn: 200000,
+      },
+    });
+    api.patch.mockResolvedValue({});
+    render(<MemoryRouter><Settings /></MemoryRouter>);
+    const stake = await screen.findByLabelText('Unverified: largest single stake');
+    expect(stake).toHaveValue(20000);
+    expect(screen.getByLabelText('Verified: withdrawals per 24 hours')).toHaveValue(200000);
+    fireEvent.change(stake, { target: { value: '25000' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Settings' }));
+    await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/admin/settings', expect.objectContaining({ tier0MaxStakeNgn: 25000 })));
   });
 });

@@ -9,6 +9,12 @@ module.exports = {
     PLATFORM_COMMISSION_RATE: 'platformCommissionRate',
     RESULT_CONFIRMATION_WINDOW_HOURS: 'resultConfirmationWindowHours',
     MINIMUM_BETTERS: 'minimumBetters',
+    // Platform money limits by verification tier, in naira (FEAT-096).
+    // Placeholders until the licence and the lawyer set real ones.
+    TIER0_DAILY_DEPOSIT_NGN: 'tier0DailyDepositNgn',
+    TIER0_MAX_STAKE_NGN: 'tier0MaxStakeNgn',
+    TIER1_DAILY_DEPOSIT_NGN: 'tier1DailyDepositNgn',
+    TIER1_DAILY_WITHDRAWAL_NGN: 'tier1DailyWithdrawalNgn',
   },
   // Current versions of the documents users must accept (FEAT-060).
   // Bumping one makes every user's consent "required" again.

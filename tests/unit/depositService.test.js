@@ -9,6 +9,8 @@ describe('depositService.createDemoDeposit — APP_MODE gating (TASK-001)', () =
       appMode: 'PRODUCTION',
       paystack: { secretKey: '', publicKey: '', webhookSecret: '' },
     }));
+    // Platform limits have their own tests (platformLimits.test.js, FEAT-096).
+    jest.doMock('../../server/services/platformLimitsService', () => ({ enforceDeposit: jest.fn() }));
     const depositService = require('../../server/services/depositService');
 
     await expect(depositService.createDemoDeposit('user-1', 1000)).rejects.toMatchObject({
@@ -34,6 +36,8 @@ describe('depositService.createDemoDeposit — APP_MODE gating (TASK-001)', () =
       getWalletByUserId: jest.fn().mockResolvedValue({ id: 'wallet-1' }),
       applyWalletTransaction: jest.fn().mockResolvedValue({}),
     }));
+    // Platform limits have their own tests (platformLimits.test.js, FEAT-096).
+    jest.doMock('../../server/services/platformLimitsService', () => ({ enforceDeposit: jest.fn() }));
     const depositService = require('../../server/services/depositService');
 
     await expect(depositService.createDemoDeposit('user-1', 1000)).resolves.toBeDefined();

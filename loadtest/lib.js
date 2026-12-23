@@ -89,6 +89,18 @@ export function adminSession() {
 
 // Registers and approves a Boardman, then opens a competition. Returns
 // what the scenarios need: the Boardman's session and the option ids.
+// The platform money limits (FEAT-096) default to small pilot amounts;
+// load-test bettors deposit far more. Raised through the admin API, the
+// way an operator would; the change is audited like any other.
+export function raiseMoneyLimits(admin) {
+  const high = 1000000000;
+  must(
+    patch('/api/admin/settings', { tier0DailyDepositNgn: high, tier0MaxStakeNgn: high, tier1DailyDepositNgn: high, tier1DailyWithdrawalNgn: high }, '10.255.255.1', admin),
+    200,
+    'raise money limits (needs an admin with MANAGE_SETTINGS)'
+  );
+}
+
 export function createCompetition(admin, { index, options = ['Home', 'Away'] }) {
   const ip = ipFor(900000 + index);
   const phone = phoneFor('81', index);

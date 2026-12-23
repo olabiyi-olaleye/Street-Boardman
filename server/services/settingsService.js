@@ -8,7 +8,36 @@ const DEFAULTS = {
   [SETTING_KEYS.PLATFORM_COMMISSION_RATE]: env.defaults.platformCommissionRate,
   [SETTING_KEYS.RESULT_CONFIRMATION_WINDOW_HOURS]: env.defaults.resultConfirmationWindowHours,
   [SETTING_KEYS.MINIMUM_BETTERS]: env.defaults.minimumBetters,
+  [SETTING_KEYS.TIER0_DAILY_DEPOSIT_NGN]: 50000,
+  [SETTING_KEYS.TIER0_MAX_STAKE_NGN]: 20000,
+  [SETTING_KEYS.TIER1_DAILY_DEPOSIT_NGN]: 500000,
+  [SETTING_KEYS.TIER1_DAILY_WITHDRAWAL_NGN]: 200000,
 };
+
+// Money limits are read on every bet and deposit. One cached read every
+// 30 s keeps the hot bet path at its old query count; an admin change made
+// through updateSetting clears it at once on this instance (FEAT-096).
+const LIMIT_KEYS = [
+  SETTING_KEYS.TIER0_DAILY_DEPOSIT_NGN,
+  SETTING_KEYS.TIER0_MAX_STAKE_NGN,
+  SETTING_KEYS.TIER1_DAILY_DEPOSIT_NGN,
+  SETTING_KEYS.TIER1_DAILY_WITHDRAWAL_NGN,
+];
+const LIMITS_TTL_MS = 30 * 1000;
+let limitsCache = null;
+
+async function getLimitSettings() {
+  if (limitsCache && limitsCache.expires > Date.now()) return limitsCache.value;
+  const rows = await prisma.systemSetting.findMany({ where: { key: { in: LIMIT_KEYS } } });
+  const stored = Object.fromEntries(rows.map((r) => [r.key, Number(r.value)]));
+  const value = Object.fromEntries(LIMIT_KEYS.map((k) => [k, k in stored ? stored[k] : DEFAULTS[k]]));
+  limitsCache = { value, expires: Date.now() + LIMITS_TTL_MS };
+  return value;
+}
+
+function clearLimitSettingsCache() {
+  limitsCache = null;
+}
 
 async function getSetting(key) {
   const row = await prisma.systemSetting.findUnique({ where: { key } });
@@ -33,6 +62,7 @@ async function updateSetting(key, value, adminUserId) {
     update: { value: String(value), updatedByAdminId: adminUserId },
     create: { key, value: String(value), updatedByAdminId: adminUserId },
   });
+  clearLimitSettingsCache();
   await recordAuditLog({
     actorUserId: adminUserId,
     action: 'SETTING_UPDATED',
@@ -44,4 +74,4 @@ async function updateSetting(key, value, adminUserId) {
   return updated;
 }
 
-module.exports = { getSetting, getAllSettings, updateSetting };
+module.exports = { getSetting, getAllSettings, updateSetting, getLimitSettings, clearLimitSettingsCache, LIMIT_KEYS };

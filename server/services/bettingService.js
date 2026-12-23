@@ -8,6 +8,7 @@ const { poolView } = require('./poolService');
 const { generateBetCode } = require('../utils/idGenerator');
 const { toDecimal, round2 } = require('../utils/money');
 const { recordAuditLog } = require('../middleware/auditLog');
+const platformLimits = require('./platformLimitsService');
 
 const MIN_STAKE = 100; // NGN — keeps demo bets meaningful, avoids 1-kobo noise
 
@@ -64,7 +65,7 @@ async function flagIfSelfBettingSuspected(tx, { betId, betterId, boardmanProfile
 // the API restarted mid-request: seen in the FEAT-054 failure drill)
 // returns the bet that was already placed, marked `replayed`, instead of
 // placing and charging a second one.
-async function placeBet({ betterId, betOptionId, stake, idempotencyKey, hasGamblingLimits = true }) {
+async function placeBet({ betterId, betOptionId, stake, idempotencyKey, hasGamblingLimits = true, kycTier = 'TIER_0' }) {
   const stakeDecimal = round2(toDecimal(stake));
   if (stakeDecimal.lte(0) || stakeDecimal.lt(MIN_STAKE)) {
     throw new AppError(`Minimum stake is ₦${MIN_STAKE}`, 422);
@@ -73,6 +74,9 @@ async function placeBet({ betterId, betOptionId, stake, idempotencyKey, hasGambl
     const earlier = await findByIdempotencyKey(betterId, idempotencyKey, { betOptionId, stakeDecimal });
     if (earlier) return earlier;
   }
+  // After the replay check: a retried bet returns what was placed even if
+  // the limits changed since (FEAT-096).
+  await platformLimits.enforceStake({ kycTier }, stakeDecimal);
 
   const betOption = await prisma.betOption.findUnique({
     where: { id: betOptionId },

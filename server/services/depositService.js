@@ -5,6 +5,7 @@ const AppError = require('../utils/appError');
 const env = require('../config/env');
 const walletService = require('./walletService');
 const responsibleGambling = require('./responsibleGamblingService');
+const platformLimits = require('./platformLimitsService');
 const { toDecimal, round2 } = require('../utils/money');
 
 // DEMO MODE: instantly credits the wallet with fake money. No real payment
@@ -13,7 +14,7 @@ const { toDecimal, round2 } = require('../utils/money');
 //
 // Blocked outright in PRODUCTION: without this guard, anyone could mint
 // fake balance via this endpoint and withdraw it as real money (TASK-001).
-async function createDemoDeposit(userId, amount, { hasGamblingLimits = true } = {}) {
+async function createDemoDeposit(userId, amount, { hasGamblingLimits = true, kycTier = 'TIER_0' } = {}) {
   if (env.appMode !== 'DEMO') {
     throw new AppError('Demo deposits are disabled — this app is running in PRODUCTION mode', 403);
   }
@@ -22,6 +23,7 @@ async function createDemoDeposit(userId, amount, { hasGamblingLimits = true } = 
   const depositLimits = await responsibleGambling.loadLimits({ id: userId, hasGamblingLimits }, 'DEPOSIT');
 
   return prisma.$transaction(async (tx) => {
+    await platformLimits.enforceDeposit(tx, { userId, kycTier }, amountDecimal);
     await responsibleGambling.enforceLimits(tx, userId, 'DEPOSIT', amountDecimal, depositLimits);
     const deposit = await tx.deposit.create({
       data: { userId, amount: amountDecimal, provider: 'DEMO', status: 'SUCCESSFUL', verifiedAt: new Date() },
@@ -55,6 +57,7 @@ async function initializePaystackDeposit(user, amount) {
   // taken the money, the deposit has to be credited.
   const depositLimits = await responsibleGambling.loadLimits(user, 'DEPOSIT');
   const deposit = await prisma.$transaction(async (tx) => {
+    await platformLimits.enforceDeposit(tx, { userId: user.id, kycTier: user.kycTier }, amountDecimal);
     await responsibleGambling.enforceLimits(tx, user.id, 'DEPOSIT', amountDecimal, depositLimits);
     return tx.deposit.create({
       data: { userId: user.id, amount: amountDecimal, provider: 'PAYSTACK', status: 'PENDING' },

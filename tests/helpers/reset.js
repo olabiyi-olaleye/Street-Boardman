@@ -1,4 +1,5 @@
 const prisma = require('../../server/config/db');
+const settingsService = require('../../server/services/settingsService');
 
 // A helper that deletes every row must check what it's pointed at rather
 // than trust configuration: a config mix-up once had several suites
@@ -56,6 +57,11 @@ async function resetDatabase() {
   await prisma.wallet.deleteMany();
   await prisma.user.deleteMany();
   await prisma.systemSetting.deleteMany();
+  // Platform money limits (FEAT-096) default to small pilot amounts, and
+  // most suites move larger sums. Tests start with them out of the way;
+  // platformLimits.test.js sets its own.
+  await prisma.systemSetting.createMany({ data: settingsService.LIMIT_KEYS.map((key) => ({ key, value: '1000000000' })) });
+  settingsService.clearLimitSettingsCache();
 }
 
 module.exports = { resetDatabase, prisma, assertTestDatabase };

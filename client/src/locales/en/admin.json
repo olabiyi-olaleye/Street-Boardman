@@ -53,7 +53,15 @@
     "minimumBettersHint": "Below this many distinct people, every stake is refunded in full with no commission taken — it never runs as a real competition.",
     "save": "Save Settings",
     "confirmationWindowHint": "How long Betters have to report a problem before a result confirms itself.",
-    "saveNote": "Only affects competitions created from now on. Saved changes are audited."
+    "saveNote": "Rates and the window affect competitions created from now on; limits apply at once. Saved changes are audited.",
+    "limitsTitle": "Money limits (₦)",
+    "limitsIntro": "Applied to every user on that verification level, on top of any limits they set themselves. Unverified users have not passed the BVN/NIN check and cannot withdraw. These are pilot placeholders until the licence sets real ones.",
+    "limits": {
+      "tier0DailyDepositNgn": "Unverified: deposits per 24 hours",
+      "tier0MaxStakeNgn": "Unverified: largest single stake",
+      "tier1DailyDepositNgn": "Verified: deposits per 24 hours",
+      "tier1DailyWithdrawalNgn": "Verified: withdrawals per 24 hours"
+    }
   },
   "users": {
     "title": "Users",
