@@ -9,6 +9,7 @@ import { Input, Select, Textarea } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Page } from '../../components/ui/page';
 import { categoryLabel } from '../../lib/category';
+import { useFieldErrors } from '../../lib/useFieldErrors';
 
 const CATEGORIES = ['FOOTBALL', 'SNOOKER', 'FIGHT', 'TABLE_GAME', 'OTHER'];
 
@@ -28,6 +29,7 @@ export default function CreateCompetition() {
     toLocalDatetimeInputValue(new Date(Date.now() + 3 * 60 * 60 * 1000))
   );
   const [error, setError] = useState('');
+  const fe = useFieldErrors('create-competition', error);
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
@@ -47,6 +49,7 @@ export default function CreateCompetition() {
       navigate(`/boardman/active`, { state: { createdId: competition.id } });
     } catch (err) {
       setError(err.message);
+      fe.setFrom(err);
     } finally {
       setSubmitting(false);
     }
@@ -56,15 +59,15 @@ export default function CreateCompetition() {
     <>
       <TopBar title={t('createCompetition.title')} back="/boardman" />
       <Page>
-        {error && <div className="error-banner" role="alert">{error}</div>}
+        {error && <div id={fe.errorId} className="error-banner" role="alert">{error}</div>}
         <form onSubmit={onSubmit}>
           <div className="mb-4">
             <Label htmlFor="comp-title">{t('createCompetition.titleLabel')}</Label>
-            <Input id="comp-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('createCompetition.titlePlaceholder')} required />
+            <Input id="comp-title" {...fe.invalid('title')} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('createCompetition.titlePlaceholder')} required />
           </div>
           <div className="mb-4">
             <Label htmlFor="comp-category">{t('createCompetition.categoryLabel')}</Label>
-            <Select id="comp-category" value={category} onChange={(e) => setCategory(e.target.value)}>
+            <Select id="comp-category" {...fe.invalid('category')} value={category} onChange={(e) => setCategory(e.target.value)}>
               {CATEGORIES.map((c) => <option key={c} value={c}>{categoryLabel(t, c)}</option>)}
             </Select>
           </div>
@@ -83,11 +86,11 @@ export default function CreateCompetition() {
           </fieldset>
           <div className="mb-4">
             <Label htmlFor="comp-deadline">{t('createCompetition.deadlineLabel')}</Label>
-            <Input id="comp-deadline" type="datetime-local" value={bettingDeadline} onChange={(e) => setBettingDeadline(e.target.value)} required />
+            <Input id="comp-deadline" {...fe.invalid('bettingDeadline')} type="datetime-local" value={bettingDeadline} onChange={(e) => setBettingDeadline(e.target.value)} required />
           </div>
           <div className="mb-4">
             <Label htmlFor="comp-notes">{t('createCompetition.notesLabel')}</Label>
-            <Textarea id="comp-notes" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+            <Textarea id="comp-notes" {...fe.invalid('description')} value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
           </div>
           <Button variant="primary" type="submit" disabled={submitting}>
             {submitting ? t('createCompetition.creating') : t('createCompetition.submit')}

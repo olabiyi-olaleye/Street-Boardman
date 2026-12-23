@@ -7,6 +7,7 @@ import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
+import { useFieldErrors } from '../lib/useFieldErrors';
 
 const ID_TYPES = ['BVN', 'NIN'];
 
@@ -19,6 +20,7 @@ export default function IdVerification() {
   const [idType, setIdType] = useState('BVN');
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
+  const fe = useFieldErrors('kyc', error);
   const [submitting, setSubmitting] = useState(false);
   const verified = user?.kycTier && user.kycTier !== 'TIER_0';
   const { hash } = useLocation();
@@ -41,6 +43,7 @@ export default function IdVerification() {
       else await refresh();
     } catch (err) {
       setError(err.message);
+      fe.setFrom(err);
     } finally {
       setSubmitting(false);
     }
@@ -57,7 +60,7 @@ export default function IdVerification() {
       ) : (
         <form onSubmit={onSubmit}>
           <p className="mb-3 mt-0 text-sm leading-normal text-muted">{t('kyc.why')}</p>
-          {error && <div className="error-banner" role="alert">{error}</div>}
+          {error && <div id={fe.errorId} className="error-banner" role="alert">{error}</div>}
           <fieldset className="m-0 mb-3 border-0 p-0">
             <legend className="mb-2 p-0 text-[13px] font-bold">{t('kyc.typeLabel')}</legend>
             <div className="flex gap-2">
@@ -83,7 +86,7 @@ export default function IdVerification() {
               placeholder="12345678901"
               value={value}
               onChange={(e) => setValue(e.target.value.replace(/\D/g, ''))}
-              aria-describedby="kyc-value-hint"
+              {...fe.invalid('value', 'kyc-value-hint')}
               required
             />
             <p id="kyc-value-hint" className="mb-0 mt-1.5 text-xs leading-snug text-muted">{t('kyc.numberHint')}</p>

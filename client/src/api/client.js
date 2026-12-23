@@ -42,6 +42,8 @@ async function request(path, { method = 'GET', body } = {}) {
     const err = new Error(data?.error || `Request failed (${res.status})`);
     // Same ID as the server's log line and Sentry event (TASK-041/042).
     err.requestId = res.headers.get('x-request-id');
+    // Inputs the server rejected (FEAT-091), for aria-invalid.
+    err.fields = data?.fields || [];
     // 4xx is the user's input being rejected — expected. 5xx is a bug.
     if (res.status >= 500) {
       captureException(err, { requestId: err.requestId, status: res.status, method, path });

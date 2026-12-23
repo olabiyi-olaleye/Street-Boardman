@@ -52,3 +52,25 @@ describe('18+ declaration (FEAT-085)', () => {
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/auth/register/better', expect.objectContaining({ confirmAdult: true })));
   });
 });
+
+describe('fields the server rejected are marked invalid (FEAT-091)', () => {
+  it('sets aria-invalid on the named field and links it to the error', async () => {
+    const { api } = await import('../../api/client');
+    api.post.mockRejectedValue(Object.assign(new Error('PIN/password must be at least 4 characters'), { fields: ['pin'] }));
+    render(<MemoryRouter><RegisterBetter /></MemoryRouter>);
+    const pin = screen.getByLabelText('Choose a PIN (4+ digits)');
+    expect(pin).not.toHaveAttribute('aria-invalid');
+
+    fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Ada Better' } });
+    fireEvent.change(screen.getByLabelText('Phone number'), { target: { value: '08030000000' } });
+    fireEvent.change(pin, { target: { value: '12' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /18 or older/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Register' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(pin).toHaveAttribute('aria-invalid', 'true');
+    expect(pin.getAttribute('aria-describedby').split(' ')).toEqual(['reg-better-pin-hint', alert.id]);
+    expect(pin).toHaveAccessibleDescription('You will use it to log in and to confirm withdrawals. PIN/password must be at least 4 characters');
+    expect(screen.getByLabelText('Full name')).not.toHaveAttribute('aria-invalid');
+  });
+});

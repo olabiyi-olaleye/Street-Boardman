@@ -69,6 +69,8 @@ describe('Adults only at sign-up', () => {
 
     expect(res.status).toBe(422);
     expect(JSON.stringify(res.body)).toContain('18 or older');
+    // FEAT-091: the failed input is named so the form can mark it invalid.
+    expect(res.body.fields).toEqual(['confirmAdult']);
     expect(await prisma.user.count({ where: { phone: '08035550001' } })).toBe(0);
   });
 

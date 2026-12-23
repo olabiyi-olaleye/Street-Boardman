@@ -10,6 +10,7 @@ import { naira } from '../../lib/money';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Page } from '../../components/ui/page';
+import { useFieldErrors } from '../../lib/useFieldErrors';
 
 const QUICK_AMOUNTS = [1000, 5000, 10000, 20000];
 
@@ -17,6 +18,7 @@ export default function Deposit() {
   const { t } = useTranslation('better');
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
+  const fe = useFieldErrors('deposit', error);
   const [success, setSuccess] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
@@ -31,6 +33,7 @@ export default function Deposit() {
       setTimeout(() => navigate('/better/wallet'), 1000);
     } catch (err) {
       setError(err.message);
+      fe.setFrom(err);
     } finally {
       setSubmitting(false);
     }
@@ -45,12 +48,12 @@ export default function Deposit() {
           <strong className="text-[11px] tracking-[0.1em]">{t('deposit.demoMode')}</strong>
           <p className="mb-0 mt-1 text-[13px] leading-snug text-muted">{t('deposit.demoHint')}</p>
         </div>
-        {error && <div className="error-banner" role="alert">{error}</div>}
+        {error && <div id={fe.errorId} className="error-banner" role="alert">{error}</div>}
         {success && <div className="success-banner" role="status">{success}</div>}
         <form onSubmit={onSubmit}>
           <div className="mb-4">
             <Label htmlFor="deposit-amount">{t('deposit.amountLabel')}</Label>
-            <Input id="deposit-amount" type="number" min="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} className="font-display text-[28px] font-extrabold" required />
+            <Input id="deposit-amount" {...fe.invalid('amount')} type="number" min="1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} className="font-display text-[28px] font-extrabold" required />
           </div>
           <div className="mb-5 grid grid-cols-4 gap-2">
             {QUICK_AMOUNTS.map((n) => (

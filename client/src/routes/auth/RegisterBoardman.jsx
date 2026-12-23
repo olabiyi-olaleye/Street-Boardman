@@ -9,6 +9,7 @@ import { Label } from '../../components/ui/label';
 import { Page } from '../../components/ui/page';
 import { BackLink } from '../../components/AuthFrame';
 import AdultConfirm from '../../components/AdultConfirm';
+import { useFieldErrors } from '../../lib/useFieldErrors';
 
 export default function RegisterBoardman() {
   const { t } = useTranslation('auth');
@@ -18,6 +19,7 @@ export default function RegisterBoardman() {
   const [adult, setAdult] = useState(false);
   const [businessLocation, setBusinessLocation] = useState('');
   const [error, setError] = useState('');
+  const fe = useFieldErrors('reg-boardman', error);
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { refresh } = useAuth();
@@ -34,6 +36,7 @@ export default function RegisterBoardman() {
       setTimeout(() => navigate('/boardman'), 1200);
     } catch (err) {
       setError(err.message);
+      fe.setFrom(err);
     } finally {
       setSubmitting(false);
     }
@@ -61,32 +64,32 @@ export default function RegisterBoardman() {
           </li>
         ))}
       </ol>
-      {error && <div className="error-banner m-0" role="alert">{error}</div>}
+      {error && <div id={fe.errorId} className="error-banner m-0" role="alert">{error}</div>}
       {message && <div className="success-banner m-0" role="status">{message}</div>}
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         <div>
           <Label htmlFor="reg-boardman-name">{t('registerBoardman.nameLabel')}</Label>
-          <Input id="reg-boardman-name" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" required />
+          <Input id="reg-boardman-name" {...fe.invalid('fullName')} value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" required />
         </div>
         <div>
           <Label htmlFor="reg-boardman-phone">{t('registerBoardman.phoneLabel')}</Label>
-          <Input id="reg-boardman-phone" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" required />
+          <Input id="reg-boardman-phone" {...fe.invalid('phone')} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" required />
         </div>
         <div>
           <Label htmlFor="reg-boardman-pin">{t('registerBoardman.pinLabel')}</Label>
-          <Input id="reg-boardman-pin" value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="new-password" required />
+          <Input id="reg-boardman-pin" {...fe.invalid('pin')} value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="new-password" required />
         </div>
         <div>
           <Label htmlFor="reg-boardman-location">{t('registerBoardman.locationLabel')}</Label>
           <Input
-            id="reg-boardman-location"
+            id="reg-boardman-location" {...fe.invalid('businessLocation')}
             value={businessLocation}
             onChange={(e) => setBusinessLocation(e.target.value)}
             placeholder={t('registerBoardman.locationPlaceholder')}
             required
           />
         </div>
-        <AdultConfirm id="reg-boardman-adult" checked={adult} onChange={setAdult} />
+        <AdultConfirm id="reg-boardman-adult" {...fe.invalid('confirmAdult')} checked={adult} onChange={setAdult} />
         <Button variant="primary" className="mb-0 mt-1" disabled={submitting} type="submit">
           {submitting ? t('registerBoardman.submitting') : t('registerBoardman.submit')}
         </Button>

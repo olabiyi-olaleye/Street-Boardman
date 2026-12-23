@@ -8,6 +8,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { StatusBadge } from './ui/status-badge';
+import { useFieldErrors } from '../lib/useFieldErrors';
 
 // FEAT-077: one withdraw screen for Betters and Boardmen (they were copies).
 // The server refuses withdrawals until the ID is verified, so an unverified
@@ -25,6 +26,7 @@ export default function WithdrawForm({ profilePath }) {
   const [accountName, setAccountName] = useState('');
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
+  const fe = useFieldErrors('withdraw', error);
   const [success, setSuccess] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const verified = user?.kycTier && user.kycTier !== 'TIER_0';
@@ -51,6 +53,7 @@ export default function WithdrawForm({ profilePath }) {
       load();
     } catch (err) {
       setError(err.message);
+      fe.setFrom(err);
     } finally {
       setPin('');
       setSubmitting(false);
@@ -59,7 +62,7 @@ export default function WithdrawForm({ profilePath }) {
 
   return (
     <>
-      {error && <div className="error-banner" role="alert">{error}</div>}
+      {error && <div id={fe.errorId} className="error-banner" role="alert">{error}</div>}
       {success && <div className="success-banner" role="status">{success}</div>}
       <p className="mb-4 mt-0 text-sm text-muted">
         {t('withdrawals.available')} <strong className="font-display text-lg text-ink tabular-nums">{naira(balance)}</strong>
@@ -69,27 +72,27 @@ export default function WithdrawForm({ profilePath }) {
         <form onSubmit={onSubmit} className="mb-6">
           <div className="mb-4">
             <Label htmlFor="withdraw-amount">{t('withdrawals.amountLabel')}</Label>
-            <Input id="withdraw-amount" type="number" min="1" inputMode="numeric" className="font-display text-[28px] font-extrabold" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+            <Input id="withdraw-amount" {...fe.invalid('amount')} type="number" min="1" inputMode="numeric" className="font-display text-[28px] font-extrabold" value={amount} onChange={(e) => setAmount(e.target.value)} required />
           </div>
           {/* FEAT-069: the three bank fields read as one destination. */}
           <fieldset className="mb-4 rounded-[20px] border-0 bg-surface p-4">
             <legend className="float-left mb-3 text-[13px] font-bold">{t('withdrawals.destination')}</legend>
             <div className="clear-both mb-3">
               <Label htmlFor="withdraw-bank-name">{t('withdrawals.bankNameLabel')}</Label>
-              <Input id="withdraw-bank-name" autoComplete="off" value={bankName} onChange={(e) => setBankName(e.target.value)} required />
+              <Input id="withdraw-bank-name" {...fe.invalid('destination.bankName')} autoComplete="off" value={bankName} onChange={(e) => setBankName(e.target.value)} required />
             </div>
             <div className="mb-3">
               <Label htmlFor="withdraw-account-number">{t('withdrawals.accountNumberLabel')}</Label>
-              <Input id="withdraw-account-number" inputMode="numeric" autoComplete="off" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} required />
+              <Input id="withdraw-account-number" {...fe.invalid('destination.accountNumber')} inputMode="numeric" autoComplete="off" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} required />
             </div>
             <div>
               <Label htmlFor="withdraw-account-name">{t('withdrawals.accountNameLabel')}</Label>
-              <Input id="withdraw-account-name" autoComplete="off" value={accountName} onChange={(e) => setAccountName(e.target.value)} required />
+              <Input id="withdraw-account-name" {...fe.invalid('destination.accountName')} autoComplete="off" value={accountName} onChange={(e) => setAccountName(e.target.value)} required />
             </div>
           </fieldset>
           <div className="mb-4">
             <Label htmlFor="withdraw-pin">{t('withdrawals.pinLabel')}</Label>
-            <Input id="withdraw-pin" type="password" inputMode="numeric" autoComplete="current-password" value={pin} onChange={(e) => setPin(e.target.value)} aria-describedby="withdraw-pin-hint" required />
+            <Input id="withdraw-pin" type="password" inputMode="numeric" autoComplete="current-password" value={pin} onChange={(e) => setPin(e.target.value)} {...fe.invalid('pin', 'withdraw-pin-hint')} required />
             <p id="withdraw-pin-hint" className="mb-0 mt-1.5 text-xs leading-snug text-muted">{t('withdrawals.pinHint')}</p>
           </div>
           <Button variant="money" type="submit" disabled={submitting}>
