@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import TopBar from '../../components/TopBar';
@@ -20,12 +20,14 @@ export default function Deposit() {
   const [error, setError] = useState('');
   const fe = useFieldErrors('deposit', error);
   const [success, setSuccess] = useState('');
+  const [needsId, setNeedsId] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
   const onSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setNeedsId(false);
     setSubmitting(true);
     try {
       await api.post('/deposits/demo', { amount: Number(amount) });
@@ -34,6 +36,7 @@ export default function Deposit() {
     } catch (err) {
       setError(err.message);
       fe.setFrom(err);
+      setNeedsId(err.code === 'KYC_REQUIRED');
     } finally {
       setSubmitting(false);
     }
@@ -49,6 +52,12 @@ export default function Deposit() {
           <p className="mb-0 mt-1 text-[13px] leading-snug text-muted">{t('deposit.demoHint')}</p>
         </div>
         {error && <div id={fe.errorId} className="error-banner" role="alert">{error}</div>}
+        {/* FEAT-097: past the unverified total, the way on is the ID check. */}
+        {needsId && (
+          <Button asChild variant="secondary" className="mb-4">
+            <Link to="/better/profile#verify-id">{t('deposit.verifyId')}</Link>
+          </Button>
+        )}
         {success && <div className="success-banner" role="status">{success}</div>}
         <form onSubmit={onSubmit}>
           <div className="mb-4">

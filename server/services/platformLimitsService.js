@@ -51,6 +51,24 @@ async function enforceDeposit(tx, { userId, kycTier }, amount) {
     const left = toDecimal(daily).minus(used);
     refuse(`This would go over the ${naira(daily)} daily deposit limit for your account (${naira(left.gt(0) ? left : 0)} left today)`);
   }
+  if (kycTier !== 'TIER_1') await requireKycAboveTotal(tx, userId, amount, limits[SETTING_KEYS.KYC_REQUIRED_ABOVE_NGN]);
+}
+
+// Customer due diligence before larger sums come in, not only when money
+// leaves (FEAT-097, MLPPA 2022). Counts every deposit ever made, since
+// verification is a one-off. Runs under enforceDeposit's wallet lock.
+async function requireKycAboveTotal(tx, userId, amount, threshold) {
+  const { _sum } = await tx.deposit.aggregate({
+    where: { userId, status: { in: ['SUCCESSFUL', 'PENDING'] } },
+    _sum: { amount: true },
+  });
+  if (toDecimal(_sum.amount || 0).plus(amount).gt(threshold)) {
+    throw new AppError(
+      `Verify your ID (BVN or NIN) to deposit more than ${naira(threshold)} in total. It takes a minute, from your profile.`,
+      403,
+      'KYC_REQUIRED'
+    );
+  }
 }
 
 // Inside the withdrawal transaction. Only verified (TIER_1) users can

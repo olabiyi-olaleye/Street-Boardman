@@ -15,6 +15,9 @@ module.exports = {
     TIER0_MAX_STAKE_NGN: 'tier0MaxStakeNgn',
     TIER1_DAILY_DEPOSIT_NGN: 'tier1DailyDepositNgn',
     TIER1_DAILY_WITHDRAWAL_NGN: 'tier1DailyWithdrawalNgn',
+    // Total an unverified user may ever deposit before the BVN/NIN check
+    // is required (FEAT-097).
+    KYC_REQUIRED_ABOVE_NGN: 'kycRequiredAboveNgn',
   },
   // Current versions of the documents users must accept (FEAT-060).
   // Bumping one makes every user's consent "required" again.

@@ -104,3 +104,20 @@ describe('minimum betters setting', () => {
     expect((await admin.patch('/api/admin/settings').send({ minimumBetters: 0 })).status).toBe(422);
   });
 });
+
+// FEAT-097: ID check before more money comes in, not only before it leaves.
+describe('ID check above ₦50,000 total deposits', () => {
+  it('asks an unverified user to verify once total deposits would pass ₦50,000', async () => {
+    const b = await fundedBetter(0);
+    expect((await deposit(b.agent, 30000)).status).toBe(201);
+    // A day later the daily limit has room again; the lifetime total doesn't.
+    await prisma.deposit.updateMany({ where: { userId: b.userId }, data: { createdAt: new Date(Date.now() - 2 * 24 * 3600 * 1000) } });
+    const res = await deposit(b.agent, 25000);
+    expect(res.status).toBe(403);
+    expect(res.body.code).toBe('KYC_REQUIRED');
+    expect((await deposit(b.agent, 20000)).status).toBe(201);
+
+    await b.agent.post('/api/users/me/kyc/verify').send({ idType: 'BVN', value: '12345678901' });
+    expect((await deposit(b.agent, 25000)).status).toBe(201);
+  });
+});

@@ -224,6 +224,7 @@ const updateSettingsSchema = z.object({
   tier0MaxStakeNgn: z.number().int().min(0).max(1_000_000_000).optional(),
   tier1DailyDepositNgn: z.number().int().min(0).max(1_000_000_000).optional(),
   tier1DailyWithdrawalNgn: z.number().int().min(0).max(1_000_000_000).optional(),
+  kycRequiredAboveNgn: z.number().int().min(0).max(1_000_000_000).optional(),
 });
 
 module.exports = {

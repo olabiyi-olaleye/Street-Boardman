@@ -103,6 +103,7 @@
   "deposit": {
     "title": "Deposit",
     "demoMode": "DEMO MODE",
+    "verifyId": "Verify my ID",
     "demoHint": "This adds test money to your wallet instantly. No real payment is taken.",
     "amountLabel": "Amount (₦)",
     "processing": "Processing...",

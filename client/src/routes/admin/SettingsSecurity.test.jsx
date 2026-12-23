@@ -19,7 +19,7 @@ describe('Admin settings and security (FEAT-072)', () => {
     api.get.mockResolvedValue({
       settings: {
         boardmanCommissionRate: 0.05, platformCommissionRate: 0.05, resultConfirmationWindowHours: 12, minimumBetters: 3,
-        tier0DailyDepositNgn: 50000, tier0MaxStakeNgn: 20000, tier1DailyDepositNgn: 500000, tier1DailyWithdrawalNgn: 200000,
+        tier0DailyDepositNgn: 50000, tier0MaxStakeNgn: 20000, kycRequiredAboveNgn: 50000, tier1DailyDepositNgn: 500000, tier1DailyWithdrawalNgn: 200000,
       },
     });
     api.patch.mockResolvedValue({});
@@ -39,6 +39,7 @@ describe('Admin settings and security (FEAT-072)', () => {
       minimumBetters: 3,
       tier0DailyDepositNgn: 50000,
       tier0MaxStakeNgn: 20000,
+      kycRequiredAboveNgn: 50000,
       tier1DailyDepositNgn: 500000,
       tier1DailyWithdrawalNgn: 200000,
     }));
@@ -73,7 +74,7 @@ describe('Money limits on the Settings page (FEAT-096)', () => {
     api.get.mockResolvedValue({
       settings: {
         boardmanCommissionRate: 0.05, platformCommissionRate: 0.03, resultConfirmationWindowHours: 2, minimumBetters: 2,
-        tier0DailyDepositNgn: 50000, tier0MaxStakeNgn: 20000, tier1DailyDepositNgn: 500000, tier1DailyWithdrawalNgn: 200000,
+        tier0DailyDepositNgn: 50000, tier0MaxStakeNgn: 20000, kycRequiredAboveNgn: 50000, tier1DailyDepositNgn: 500000, tier1DailyWithdrawalNgn: 200000,
       },
     });
     api.patch.mockResolvedValue({});

@@ -44,6 +44,8 @@ async function request(path, { method = 'GET', body } = {}) {
     err.requestId = res.headers.get('x-request-id');
     // Inputs the server rejected (FEAT-091), for aria-invalid.
     err.fields = data?.fields || [];
+    // Machine-readable reason, e.g. KYC_REQUIRED (FEAT-097).
+    err.code = data?.code;
     // 4xx is the user's input being rejected — expected. 5xx is a bug.
     if (res.status >= 500) {
       captureException(err, { requestId: err.requestId, status: res.status, method, path });

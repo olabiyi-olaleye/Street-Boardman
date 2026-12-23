@@ -29,7 +29,7 @@ function SettingField({ id, label, hint, value, onChange, ...inputProps }) {
 
 // Platform money limits by verification tier, in naira (FEAT-096). They
 // apply to the next deposit, bet or withdrawal, unlike the rates above.
-const LIMIT_FIELDS = ['tier0DailyDepositNgn', 'tier0MaxStakeNgn', 'tier1DailyDepositNgn', 'tier1DailyWithdrawalNgn'];
+const LIMIT_FIELDS = ['tier0DailyDepositNgn', 'tier0MaxStakeNgn', 'kycRequiredAboveNgn', 'tier1DailyDepositNgn', 'tier1DailyWithdrawalNgn'];
 
 export default function Settings() {
   const { t } = useTranslation('admin');

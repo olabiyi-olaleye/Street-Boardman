@@ -59,6 +59,7 @@
     "limits": {
       "tier0DailyDepositNgn": "Unverified: deposits per 24 hours",
       "tier0MaxStakeNgn": "Unverified: largest single stake",
+      "kycRequiredAboveNgn": "Unverified: total deposits before ID check is required",
       "tier1DailyDepositNgn": "Verified: deposits per 24 hours",
       "tier1DailyWithdrawalNgn": "Verified: withdrawals per 24 hours"
     }
