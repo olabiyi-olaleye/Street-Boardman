@@ -7,6 +7,26 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Page } from '../../components/ui/page';
 
+// One white tile per setting, value set large because it is what staff scan
+// for; the hint is tied to the field for screen readers (FEAT-072).
+function SettingField({ id, label, hint, value, onChange, ...inputProps }) {
+  return (
+    <div className="flex flex-col gap-2 rounded-[20px] bg-surface p-[18px]">
+      <Label htmlFor={id} className="mb-0 text-sm font-semibold">{label}</Label>
+      <Input
+        id={id}
+        type="number"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        className="text-xl font-bold"
+        {...inputProps}
+      />
+      {hint && <p id={`${id}-hint`} className="m-0 text-xs leading-snug text-muted">{hint}</p>}
+    </div>
+  );
+}
+
 export default function Settings() {
   const { t } = useTranslation('admin');
   const [settings, setSettings] = useState(null);
@@ -47,34 +67,24 @@ export default function Settings() {
   if (!settings) return <Page role="status">Loading...</Page>;
 
   return (
-    <>
-      <AdminLayout title={t('settings.title')}>
-        <p className="text-sm text-muted">
-          {t('settings.description')}
-        </p>
-        {error && <div className="error-banner" role="alert">{error}</div>}
-        {message && <div className="success-banner" role="status">{message}</div>}
-        <form onSubmit={onSave}>
-          <div className="mb-4">
-            <Label htmlFor="boardman-rate">{t('settings.boardmanRateLabel')}</Label>
-            <Input id="boardman-rate" type="number" step="0.1" value={boardmanRate} onChange={(e) => setBoardmanRate(e.target.value)} />
-          </div>
-          <div className="mb-4">
-            <Label htmlFor="platform-rate">{t('settings.platformRateLabel')}</Label>
-            <Input id="platform-rate" type="number" step="0.1" value={platformRate} onChange={(e) => setPlatformRate(e.target.value)} />
-          </div>
-          <div className="mb-4">
-            <Label htmlFor="confirmation-window">{t('settings.confirmationWindowLabel')}</Label>
-            <Input id="confirmation-window" type="number" step="0.5" value={windowHours} onChange={(e) => setWindowHours(e.target.value)} />
-          </div>
-          <div className="mb-4">
-            <Label htmlFor="minimum-betters">{t('settings.minimumBettersLabel')}</Label>
-            <Input id="minimum-betters" type="number" step="1" min="1" value={minimumBetters} onChange={(e) => setMinimumBetters(e.target.value)} />
-            <p className="text-sm text-muted">{t('settings.minimumBettersHint')}</p>
-          </div>
-          <Button variant="primary" type="submit">{t('settings.save')}</Button>
-        </form>
-      </AdminLayout>
-    </>
+    <AdminLayout title={t('settings.title')}>
+      <p className="mb-4 max-w-[720px] rounded-2xl bg-surface px-[18px] py-3.5 text-sm leading-relaxed text-muted">
+        {t('settings.description')}
+      </p>
+      {error && <div className="error-banner" role="alert">{error}</div>}
+      {message && <div className="success-banner" role="status">{message}</div>}
+      <form onSubmit={onSave}>
+        <div className="grid max-w-[900px] gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
+          <SettingField id="boardman-rate" label={t('settings.boardmanRateLabel')} step="0.1" value={boardmanRate} onChange={setBoardmanRate} />
+          <SettingField id="platform-rate" label={t('settings.platformRateLabel')} step="0.1" value={platformRate} onChange={setPlatformRate} />
+          <SettingField id="confirmation-window" label={t('settings.confirmationWindowLabel')} hint={t('settings.confirmationWindowHint')} step="0.5" value={windowHours} onChange={setWindowHours} />
+          <SettingField id="minimum-betters" label={t('settings.minimumBettersLabel')} hint={t('settings.minimumBettersHint')} step="1" min="1" value={minimumBetters} onChange={setMinimumBetters} />
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-3.5">
+          <Button variant="primary" type="submit" className="mb-0 w-auto px-6">{t('settings.save')}</Button>
+          <span className="text-[13px] text-muted">{t('settings.saveNote')}</span>
+        </div>
+      </form>
+    </AdminLayout>
   );
 }

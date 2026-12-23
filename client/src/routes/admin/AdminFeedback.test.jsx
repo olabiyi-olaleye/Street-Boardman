@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import AdminFeedback from './AdminFeedback';
 import { api } from '../../api/client';
@@ -42,8 +42,26 @@ describe('AdminFeedback (FEAT-066)', () => {
     expect(await screen.findByText('No feedback yet.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Download CSV' })).toHaveAttribute('href', '/api/admin/feedback?format=csv');
 
-    fireEvent.change(screen.getByLabelText('Show feedback from'), { target: { value: 'BOARDMAN' } });
+    const filter = screen.getByRole('group', { name: 'Show feedback from' });
+    expect(within(filter).getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(within(filter).getByRole('button', { name: 'Boardmen' }));
+    expect(within(filter).getByRole('button', { name: 'Boardmen' })).toHaveAttribute('aria-pressed', 'true');
     await waitFor(() => expect(api.get).toHaveBeenLastCalledWith('/admin/feedback?role=BOARDMAN'));
     expect(screen.getByRole('link', { name: 'Download CSV' })).toHaveAttribute('href', '/api/admin/feedback?format=csv&role=BOARDMAN');
+  });
+
+  it('narrows the loaded messages by a search, and says when nothing matches (FEAT-072)', async () => {
+    const other = { ...row, id: 'f2', message: 'Love the new ticket', page: '/better/bets' };
+    api.get.mockResolvedValueOnce({ feedback: [row, other], page: { page: 1, pageSize: 100, total: 2 } });
+    render(<MemoryRouter><AdminFeedback /></MemoryRouter>);
+    await screen.findByText('Love the new ticket');
+
+    fireEvent.change(screen.getByLabelText('Search feedback'), { target: { value: 'deposit' } });
+    expect(screen.getByText('Deposit button hidden on my phone')).toBeInTheDocument();
+    expect(screen.queryByText('Love the new ticket')).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Search feedback'), { target: { value: 'nothing like this' } });
+    expect(screen.getByText('No feedback matches that search.')).toBeInTheDocument();
+    expect(api.get).toHaveBeenCalledTimes(1);
   });
 });

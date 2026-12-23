@@ -4,14 +4,19 @@ import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import AdminLayout from '../../components/AdminLayout';
 import { Button } from '../../components/ui/button';
-import { Card } from '../../components/ui/card';
+import { Badge } from '../../components/ui/badge';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
+
+// FEAT-072: each part of the page is one white panel with its own heading.
+const PANEL = 'flex flex-col gap-3.5 rounded-3xl bg-surface p-[22px]';
 
 function CodeInput({ value, onChange, id }) {
   return (
     <Input
       id={id}
+      placeholder="123456"
+      className="min-w-0 flex-1 text-lg font-semibold tracking-[0.2em]"
       value={value}
       onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))}
       inputMode="numeric"
@@ -56,29 +61,29 @@ function ChangePassword({ required, onChanged }) {
   };
 
   return (
-    <Card asChild>
-      <form onSubmit={submit}>
-        <p className="text-sm text-muted">{t('security.passwordLabel')}</p>
-        {required && <p><strong>{t('security.passwordTooShort')}</strong></p>}
-        {error && <div className="error-banner" role="alert">{error}</div>}
-        <div className="mb-4">
+    <section className={PANEL} aria-labelledby="password-heading">
+      <h2 id="password-heading" className="m-0 text-lg font-bold">{t('security.passwordLabel')}</h2>
+      {required && <p className="m-0"><strong>{t('security.passwordTooShort')}</strong></p>}
+      {error && <div className="error-banner" role="alert">{error}</div>}
+      <form onSubmit={submit} className="flex flex-col gap-3">
+        <div>
           <Label htmlFor="current-password">{t('security.currentPasswordLabel')}</Label>
           <Input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
         </div>
-        <div className="mb-4">
+        <div>
           <Label htmlFor="new-password">{t('security.newPasswordLabel')}</Label>
           <Input id="new-password" type="password" autoComplete="new-password" minLength={12} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
         </div>
-        <div className="mb-4">
+        <div>
           <Label htmlFor="confirm-password">{t('security.confirmPasswordLabel')}</Label>
           <Input id="confirm-password" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
         </div>
-        <p className="text-sm text-muted">{t('security.signOutWarning')}</p>
-        <Button variant="primary" type="submit" disabled={busy}>
+        <p className="m-0 rounded-[10px] bg-[#fbebc8] px-3 py-2.5 text-[13px] text-[#7a4f00]">{t('security.signOutWarning')}</p>
+        <Button variant="primary" type="submit" disabled={busy} className="mb-0">
           {busy ? t('security.saving') : t('security.changePassword')}
         </Button>
       </form>
-    </Card>
+    </section>
   );
 }
 
@@ -142,72 +147,75 @@ export default function Security() {
   };
 
   return (
-    <>
-      <AdminLayout title={t('security.title')}>
-        {gated && (
-          <div className="error-banner" role="alert">
-            {t('security.lockedPrefix')}
-            {[gate.mfaRequired && t('security.mfaAction'), gate.passwordChangeRequired && t('security.passwordAction')]
-              .filter(Boolean)
-              .join(' and ')}
-            .
+    <AdminLayout title={t('security.title')}>
+      {gated && (
+        <div className="error-banner" role="alert">
+          {t('security.lockedPrefix')}
+          {[gate.mfaRequired && t('security.mfaAction'), gate.passwordChangeRequired && t('security.passwordAction')]
+            .filter(Boolean)
+            .join(' and ')}
+          .
+        </div>
+      )}
+      {error && <div className="error-banner" role="alert">{error}</div>}
+      {notice && <div className="success-banner" role="status">{notice}</div>}
+
+      <div className="grid items-start gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))]">
+        <section className={PANEL} aria-labelledby="mfa-heading">
+          <div className="flex items-center justify-between gap-2.5">
+            <h2 id="mfa-heading" className="m-0 text-lg font-bold">{t('security.twoFactor')}</h2>
+            <Badge variant={user?.mfaEnabled ? 'open' : 'disputed'}>{user?.mfaEnabled ? t('security.on') : t('security.off')}</Badge>
           </div>
-        )}
-        {error && <div className="error-banner" role="alert">{error}</div>}
-        {notice && <div className="success-banner" role="status">{notice}</div>}
-
-        <Card>
-          <p className="text-sm text-muted">{t('security.twoFactor')}</p>
-          <p className="text-[18px] font-bold">{user?.mfaEnabled ? t('security.on') : t('security.off')}</p>
           {!user?.mfaEnabled && (
-            <p className="text-sm text-muted">
-              {t('security.mfaDescription')}
-            </p>
+            <p className="m-0 text-sm leading-normal text-muted">{t('security.mfaDescription')}</p>
           )}
-        </Card>
 
-        {!user?.mfaEnabled && !setup && (
-          <Button type="button" variant="primary" onClick={startSetup} disabled={busy}>
-            {busy ? t('security.preparing') : t('security.setupButton')}
-          </Button>
-        )}
+          {!user?.mfaEnabled && !setup && (
+            <Button type="button" variant="primary" onClick={startSetup} disabled={busy} className="mb-0">
+              {busy ? t('security.preparing') : t('security.setupButton')}
+            </Button>
+          )}
 
-        {setup && (
-          <Card>
-            <p>
-              <strong>1.</strong> {t('security.scanStep')}
-            </p>
-            <img src={setup.qrDataUrl} alt={t('security.qrAlt')} width={220} height={220} />
-            <p className="text-sm text-muted">
-              {t('security.cantScan')}<a href={setup.otpauthUrl}>{t('security.openInApp')}</a>{t('security.orEnterKey')}
-            </p>
-            <p><code className="break-all">{setup.secret}</code></p>
-            <form onSubmit={confirmSetup}>
-              <div className="mb-4">
-                <Label htmlFor="mfa-setup-code"><strong>2.</strong> {t('security.enterCodeLabel')}</Label>
-                <CodeInput id="mfa-setup-code" value={code} onChange={setCode} />
-              </div>
-              <Button variant="primary" type="submit" disabled={busy || code.length !== 6}>
-                {busy ? t('security.checking') : t('security.turnOn')}
-              </Button>
-            </form>
-          </Card>
-        )}
+          {setup && (
+            <ol className="m-0 flex list-decimal flex-col gap-3.5 pl-5 text-sm leading-normal marker:font-bold">
+              <li>
+                {t('security.scanStep')}
+                <div className="mt-2.5 flex flex-wrap items-center gap-3.5">
+                  <img src={setup.qrDataUrl} alt={t('security.qrAlt')} width={140} height={140} className="flex-none rounded-xl ring-1 ring-border" />
+                  <span className="min-w-0 flex-1 text-[13px] text-muted">
+                    {t('security.cantScan')}<a href={setup.otpauthUrl}>{t('security.openInApp')}</a>{t('security.orEnterKey')}
+                    <br />
+                    <code className="break-all text-sm tracking-wider text-ink">{setup.secret}</code>
+                  </span>
+                </div>
+              </li>
+              <li>
+                <form onSubmit={confirmSetup}>
+                  <Label htmlFor="mfa-setup-code" className="text-sm">{t('security.enterCodeLabel')}</Label>
+                  <div className="mt-2 flex gap-2.5">
+                    <CodeInput id="mfa-setup-code" value={code} onChange={setCode} />
+                    <Button variant="primary" type="submit" disabled={busy || code.length !== 6} className="mb-0 w-auto px-[18px]">
+                      {busy ? t('security.checking') : t('security.turnOn')}
+                    </Button>
+                  </div>
+                </form>
+              </li>
+            </ol>
+          )}
 
-        {user?.mfaEnabled && (
-          <Card asChild>
+          {user?.mfaEnabled && (
             <form onSubmit={disable}>
-              <p className="text-sm text-muted">{t('security.disableHint')}</p>
-              <div className="mb-4">
-                <Label htmlFor="mfa-disable-code">{t('security.authCodeLabel')}</Label>
+              <p className="mt-0 text-sm text-muted">{t('security.disableHint')}</p>
+              <Label htmlFor="mfa-disable-code">{t('security.authCodeLabel')}</Label>
+              <div className="flex gap-2.5">
                 <CodeInput id="mfa-disable-code" value={code} onChange={setCode} />
+                <Button variant="destructive" type="submit" disabled={busy || code.length !== 6} className="mb-0 w-auto px-[18px]">
+                  {t('security.turnOff')}
+                </Button>
               </div>
-              <Button variant="destructive" type="submit" disabled={busy || code.length !== 6}>
-                {t('security.turnOff')}
-              </Button>
             </form>
-          </Card>
-        )}
+          )}
+        </section>
 
         <ChangePassword
           required={Boolean(gate?.passwordChangeRequired)}
@@ -216,7 +224,7 @@ export default function Security() {
             setNotice(t('security.passwordChangedNotice'));
           }}
         />
-      </AdminLayout>
-    </>
+      </div>
+    </AdminLayout>
   );
 }
