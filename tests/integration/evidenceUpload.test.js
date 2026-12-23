@@ -8,7 +8,7 @@ const request = require('supertest');
 const app = require('../../server/app');
 const env = require('../../server/config/env');
 const { resetDatabase, prisma } = require('../helpers/reset');
-const { resetAuthLimiter, approvedBoardman, fundedBetter, openCompetition } = require('../helpers/fixtures');
+const { resetAuthLimiter, approvedBoardman, fundedBetter, openCompetition, staffAgent } = require('../helpers/fixtures');
 
 // A minimal JPEG: SOI, an EXIF APP1 segment with a fake GPS tag, a JFIF
 // APP0 segment, start-of-scan, a little "image data", EOI.
@@ -77,7 +77,7 @@ describe('Uploading evidence photos (FEAT-042)', () => {
     expect(stored.includes(Buffer.from('JFIF'))).toBe(true);
     expect(stored.subarray(-2)).toEqual(Buffer.from([0xff, 0xd9]));
 
-    const served = await request(app).get(res.body.upload.url).buffer(true).parse((r, cb) => {
+    const served = await bm.agent.get(res.body.upload.url).buffer(true).parse((r, cb) => {
       const chunks = [];
       r.on('data', (c) => chunks.push(c));
       r.on('end', () => cb(null, Buffer.concat(chunks)));
@@ -141,6 +141,37 @@ describe('Uploading evidence photos (FEAT-042)', () => {
   });
 
   it('returns 404 for unknown evidence', async () => {
-    expect((await request(app).get('/api/uploads/evidence/00000000-0000-4000-8000-000000000000')).status).toBe(404);
+    const bm = await approvedBoardman();
+    expect((await bm.agent.get('/api/uploads/evidence/00000000-0000-4000-8000-000000000000')).status).toBe(404);
+  });
+});
+
+// FEAT-089: photos were public to anyone with the link. Now only the
+// uploader, staff and Betters on that competition can see them; everyone
+// else gets 404, the same as for a photo that doesn't exist.
+describe('Who can see evidence photos (FEAT-089)', () => {
+  it('needs a login, and is limited to the uploader, staff and Betters on the competition', async () => {
+    const bm = await approvedBoardman();
+    const competition = await openCompetition(bm);
+    const backer = await fundedBetter();
+    const stranger = await fundedBetter();
+    const staff = (await staffAgent('SUPPORT')).agent;
+    await backer.agent.post('/api/bets').send({ betOptionId: competition.betOptions[0].id, stake: 500 });
+
+    const photo = (await upload(bm.agent, jpegWithExif(), 'image/jpeg')).body.upload;
+    // Before it is attached to a result, only the uploader and staff see it.
+    expect((await backer.agent.get(photo.url)).status).toBe(404);
+    expect((await staff.get(photo.url)).status).toBe(200);
+
+    await bm.agent.patch(`/api/competitions/${competition.id}/close-betting`);
+    const submitted = await bm.agent.post(`/api/competitions/${competition.id}/result`)
+      .send({ winningOptionId: competition.betOptions[0].id, evidenceUploadIds: [photo.id] });
+    expect(submitted.status).toBe(201);
+
+    expect((await request(app).get(photo.url)).status).toBe(401);
+    expect((await stranger.agent.get(photo.url)).status).toBe(404);
+    expect((await backer.agent.get(photo.url)).status).toBe(200);
+    expect((await bm.agent.get(photo.url)).status).toBe(200);
+    expect((await staff.get(photo.url)).status).toBe(200);
   });
 });

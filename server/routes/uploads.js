@@ -19,8 +19,8 @@ router.post(
   uploadController.uploadEvidence
 );
 
-// Evidence is shown on the competition page to anyone who bet; ids are
-// random UUIDs.
-router.get('/evidence/:id', uploadController.getEvidence);
+// Login required (FEAT-089); uploadService.readEvidence decides who may
+// see each photo.
+router.get('/evidence/:id', requireAuth, uploadController.getEvidence);
 
 module.exports = router;
