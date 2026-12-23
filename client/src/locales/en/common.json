@@ -249,5 +249,11 @@
     "updated": "Last updated {{date}}",
     "pending": "Being prepared — contact us via Feedback.",
     "contactFeedback": "Open Feedback"
+  },
+  "consent": {
+    "title": "Please accept our terms to keep playing",
+    "body": "Read the <terms>terms of use</terms> and the <privacy>privacy notice</privacy>. Until you accept them you can still log in and withdraw, but not bet or deposit.",
+    "accept": "I accept",
+    "accepting": "Saving..."
   }
 }

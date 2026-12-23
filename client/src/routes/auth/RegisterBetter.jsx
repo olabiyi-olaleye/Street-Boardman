@@ -10,6 +10,8 @@ import { Page } from '../../components/ui/page';
 import { BackLink } from '../../components/AuthFrame';
 import { Icon } from '../../components/icons';
 import AdultConfirm from '../../components/AdultConfirm';
+import PolicyConsent from '../../components/PolicyConsent';
+import { usePublicInfo } from '../../lib/usePublicInfo';
 import { useFieldErrors } from '../../lib/useFieldErrors';
 
 export default function RegisterBetter() {
@@ -18,6 +20,8 @@ export default function RegisterBetter() {
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
   const [adult, setAdult] = useState(false);
+  const [policies, setPolicies] = useState(false);
+  const askConsent = Boolean(usePublicInfo()?.requireConsent);
   const [error, setError] = useState('');
   const fe = useFieldErrors('reg-better', error);
   const [submitting, setSubmitting] = useState(false);
@@ -29,7 +33,7 @@ export default function RegisterBetter() {
     setError('');
     setSubmitting(true);
     try {
-      await api.post('/auth/register/better', { fullName, phone, pin, confirmAdult: adult });
+      await api.post('/auth/register/better', { fullName, phone, pin, confirmAdult: adult, ...(askConsent ? { acceptPolicies: policies } : {}) });
       await refresh();
       navigate('/better');
     } catch (err) {
@@ -65,6 +69,7 @@ export default function RegisterBetter() {
           <p id="reg-better-pin-hint" className="mb-0 mt-1.5 text-xs text-muted">{t('registerBetter.pinHint')}</p>
         </div>
         <AdultConfirm id="reg-better-adult" {...fe.invalid('confirmAdult')} checked={adult} onChange={setAdult} />
+        {askConsent && <PolicyConsent id="reg-better-policies" {...fe.invalid('acceptPolicies')} checked={policies} onChange={setPolicies} />}
         <Button variant="primary" className="mb-0 mt-1" disabled={submitting} type="submit">
           {submitting ? t('registerBetter.submitting') : t('registerBetter.submit')}
         </Button>

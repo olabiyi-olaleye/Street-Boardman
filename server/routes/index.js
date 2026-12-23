@@ -13,6 +13,7 @@ router.use('/notifications', require('./notifications'));
 router.use('/uploads', require('./uploads'));
 router.use('/tickets', require('./tickets'));
 router.use('/feedback', require('./feedback'));
+router.use('/public', require('./public'));
 router.use('/admin', require('./admin'));
 
 module.exports = router;

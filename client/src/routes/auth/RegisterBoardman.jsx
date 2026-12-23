@@ -9,6 +9,8 @@ import { Label } from '../../components/ui/label';
 import { Page } from '../../components/ui/page';
 import { BackLink } from '../../components/AuthFrame';
 import AdultConfirm from '../../components/AdultConfirm';
+import PolicyConsent from '../../components/PolicyConsent';
+import { usePublicInfo } from '../../lib/usePublicInfo';
 import { useFieldErrors } from '../../lib/useFieldErrors';
 
 export default function RegisterBoardman() {
@@ -17,6 +19,8 @@ export default function RegisterBoardman() {
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
   const [adult, setAdult] = useState(false);
+  const [policies, setPolicies] = useState(false);
+  const askConsent = Boolean(usePublicInfo()?.requireConsent);
   const [businessLocation, setBusinessLocation] = useState('');
   const [error, setError] = useState('');
   const fe = useFieldErrors('reg-boardman', error);
@@ -30,7 +34,7 @@ export default function RegisterBoardman() {
     setError('');
     setSubmitting(true);
     try {
-      const res = await api.post('/auth/register/boardman', { fullName, phone, pin, businessLocation, confirmAdult: adult });
+      const res = await api.post('/auth/register/boardman', { fullName, phone, pin, businessLocation, confirmAdult: adult, ...(askConsent ? { acceptPolicies: policies } : {}) });
       setMessage(res.message);
       await refresh();
       setTimeout(() => navigate('/boardman'), 1200);
@@ -90,6 +94,7 @@ export default function RegisterBoardman() {
           />
         </div>
         <AdultConfirm id="reg-boardman-adult" {...fe.invalid('confirmAdult')} checked={adult} onChange={setAdult} />
+        {askConsent && <PolicyConsent id="reg-boardman-policies" {...fe.invalid('acceptPolicies')} checked={policies} onChange={setPolicies} />}
         <Button variant="primary" className="mb-0 mt-1" disabled={submitting} type="submit">
           {submitting ? t('registerBoardman.submitting') : t('registerBoardman.submit')}
         </Button>

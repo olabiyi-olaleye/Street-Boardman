@@ -6,6 +6,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [boardmanProfile, setBoardmanProfile] = useState(null);
+  const [consentRequired, setConsentRequired] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
@@ -13,6 +14,7 @@ export function AuthProvider({ children }) {
       const data = await api.get('/users/me');
       setUser(data.user);
       setBoardmanProfile(data.boardmanProfile);
+      setConsentRequired(Boolean(data.consentRequired));
     } catch {
       setUser(null);
       setBoardmanProfile(null);
@@ -32,7 +34,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, boardmanProfile, loading, refresh, logout }}>
+    <AuthContext.Provider value={{ user, boardmanProfile, consentRequired, loading, refresh, logout }}>
       {children}
     </AuthContext.Provider>
   );

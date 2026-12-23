@@ -1,4 +1,5 @@
 const prisma = require('../config/db');
+const env = require('../config/env');
 const consentService = require('./consentService');
 const AppError = require('../utils/appError');
 const password = require('../utils/password');
@@ -13,6 +14,7 @@ async function registerBetter({ fullName, phone, pin, acceptPolicies }, fingerpr
   const existing = await prisma.user.findUnique({ where: { phone } });
   if (existing) throw new AppError('An account with this phone number already exists', 409);
 
+  assertPoliciesAccepted(acceptPolicies);
   const pinHash = await password.hash(pin);
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.create({
@@ -25,10 +27,20 @@ async function registerBetter({ fullName, phone, pin, acceptPolicies }, fingerpr
   });
 }
 
+// With REQUIRE_POLICY_CONSENT on, sign-up needs the terms and privacy
+// policy ticked; otherwise the new account could not bet or deposit
+// (requireConsent) until it accepted them (FEAT-102).
+function assertPoliciesAccepted(acceptPolicies) {
+  if (env.privacy.requireConsent && acceptPolicies !== true) {
+    throw new AppError('Please accept the terms and privacy policy to sign up', 422, 'CONSENT_REQUIRED');
+  }
+}
+
 async function registerBoardman({ fullName, phone, pin, businessLocation, kycDocumentUrl, acceptPolicies }, fingerprint) {
   const existing = await prisma.user.findUnique({ where: { phone } });
   if (existing) throw new AppError('An account with this phone number already exists', 409);
 
+  assertPoliciesAccepted(acceptPolicies);
   const pinHash = await password.hash(pin);
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.create({

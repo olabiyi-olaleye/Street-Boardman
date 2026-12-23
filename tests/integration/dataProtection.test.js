@@ -65,6 +65,31 @@ describe('Consent (FEAT-060)', () => {
     await u.agent.post('/api/users/me/consent').send(POLICY_VERSIONS);
     expect((await u.agent.post('/api/deposits/demo').send({ amount: 1000 })).status).toBe(201);
   });
+
+  it('tells the signed-out client whether consent is on (FEAT-102)', async () => {
+    const off = await request(app).get('/api/public/info');
+    expect(off.status).toBe(200);
+    expect(off.body).toMatchObject({ appMode: 'DEMO', requireConsent: false, policyVersions: POLICY_VERSIONS });
+    env.privacy.requireConsent = true;
+    expect((await request(app).get('/api/public/info')).body.requireConsent).toBe(true);
+  });
+
+  it('needs the policies ticked at sign-up only while consent is on (FEAT-102)', async () => {
+    env.privacy.requireConsent = true;
+    const phone = nextPhone('0971');
+    const base = { fullName: 'Ngozi Better', phone, pin: '123456', confirmAdult: true };
+    const refused = await request(app).post('/api/auth/register/better').send(base);
+    expect(refused.status).toBe(422);
+    expect(refused.body.code).toBe('CONSENT_REQUIRED');
+    expect(await prisma.user.count({ where: { phone } })).toBe(0);
+    const boardman = await request(app).post('/api/auth/register/boardman').send({ ...base, phone: nextPhone('0972'), businessLocation: 'Ojuelegba' });
+    expect(boardman.status).toBe(422);
+    expect(boardman.body.code).toBe('CONSENT_REQUIRED');
+
+    const u = await register({ acceptPolicies: true });
+    expect((await u.agent.get('/api/users/me')).body.consentRequired).toBe(false);
+    expect((await u.agent.post('/api/deposits/demo').send({ amount: 1000 })).status).toBe(201);
+  });
 });
 
 describe('Download my data (FEAT-060)', () => {

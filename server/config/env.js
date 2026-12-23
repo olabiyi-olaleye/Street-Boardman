@@ -144,8 +144,9 @@ module.exports = {
   },
 
   // FEAT-060: when true, betting and deposits require the current terms and
-  // privacy policy to have been accepted. Off until the client's sign-up
-  // and re-consent screens send it, so turning this on can't lock users out.
+  // privacy policy to have been accepted, and sign-up asks for them. The
+  // sign-up box and the accept-again banner exist (FEAT-102); keep this off
+  // until client/src/legal/ holds approved terms and privacy text.
   privacy: {
     requireConsent: process.env.REQUIRE_POLICY_CONSENT === 'true',
   },

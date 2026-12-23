@@ -8,6 +8,7 @@ import Landing from './routes/auth/Landing';
 import Login from './routes/auth/Login';
 import ForgotPin from './routes/auth/ForgotPin';
 import LegalPage from './routes/public/LegalPage';
+import ConsentBanner from './components/ConsentBanner';
 import RegisterBetter from './routes/auth/RegisterBetter';
 import RegisterBoardman from './routes/auth/RegisterBoardman';
 import SharedTicket from './routes/public/SharedTicket';
@@ -66,6 +67,7 @@ export default function App() {
   return (
     <Suspense fallback={<div role="status" className="px-4 py-10 text-center text-muted">{t('loading')}</div>}>
       <PageTitle />
+      <ConsentBanner />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
