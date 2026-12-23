@@ -5,3 +5,6 @@
 # settlementReconciliation.test.js: an 18-character placeholder Paystack key used
 # only to put the mocked client in PRODUCTION mode; real keys are sk_test_ + 40 hex.
 7f702f3de8b6749c00157d279fa6e037b13c38a7:tests/integration/settlementReconciliation.test.js:stripe-access-token:29
+# deviceService.test.js: a made-up test key used only to check that the device
+# hash is keyed (FEAT-106); production reads KYC_HASH_SECRET from the environment.
+571de6a637385254a5c8ef63e4c4e51946904c74:tests/unit/deviceService.test.js:generic-api-key:33
