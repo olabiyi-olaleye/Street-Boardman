@@ -17,6 +17,22 @@ function requestId(req, res, next) {
   runWithContext({ requestId: id }, next);
 }
 
+// remoteAddress is the socket peer, which behind Render or a load balancer
+// is always the proxy. clientIp is what the app actually uses for rate
+// limits (Express req.ip after TRUST_PROXY_HOPS), so the logs show whether
+// that setting is right: each visitor should appear with their own IP
+// (ASVS O14).
+function serializeRequest(req) {
+  return {
+    id: req.id,
+    method: req.method,
+    url: req.url,
+    remoteAddress: req.remoteAddress,
+    clientIp: req.raw?.ip,
+    userAgent: req.headers['user-agent'],
+  };
+}
+
 const httpLogger = pinoHttp({
   logger,
   genReqId: (req) => req.id,
@@ -30,15 +46,9 @@ const httpLogger = pinoHttp({
   // The defaults dump every request and response header on every line;
   // this keeps what's actually used when investigating an incident.
   serializers: {
-    req: (req) => ({
-      id: req.id,
-      method: req.method,
-      url: req.url,
-      remoteAddress: req.remoteAddress,
-      userAgent: req.headers['user-agent'],
-    }),
+    req: serializeRequest,
     res: (res) => ({ statusCode: res.statusCode }),
   },
 });
 
-module.exports = { requestId, httpLogger };
+module.exports = { requestId, httpLogger, serializeRequest };
