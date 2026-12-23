@@ -117,4 +117,9 @@ describe('Feedback and personal data (FEAT-066, NDPA)', () => {
     expect((await privacyService.runRetention({ now })).feedbackDeleted).toBe(1);
     expect((await prisma.feedback.findMany()).map((f) => f.message)).toEqual(['Recent note']);
   });
+
+  // The Feedback screen tells users "12 months" (FEAT-093): change both together.
+  it('matches the 12 months promised on the Feedback screen', () => {
+    expect(privacyService.FEEDBACK_RETENTION_DAYS).toBe(365);
+  });
 });

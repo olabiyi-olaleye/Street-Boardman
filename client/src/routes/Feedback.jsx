@@ -72,13 +72,15 @@ export default function Feedback() {
               onChange={(e) => setMessage(e.target.value)}
               placeholder={t('feedback.placeholder')}
               className="resize-none rounded-2xl leading-normal"
-              aria-describedby="feedback-meta"
+              aria-describedby="feedback-meta feedback-retention"
               required
             />
             <div id="feedback-meta" className="mt-1.5 flex justify-between gap-3 text-xs text-muted">
               <span className="truncate">{t('feedback.from', { page: from })}</span>
               <span className="shrink-0 tabular-nums">{t('feedback.count', { count: message.length })}</span>
             </div>
+            {/* Matches FEEDBACK_RETENTION_DAYS in privacyService (FEAT-093). */}
+            <p id="feedback-retention" className="mb-0 mt-1.5 text-xs leading-snug text-muted">{t('feedback.retention')}</p>
           </div>
           <div className="grid grid-cols-[1fr_2fr] gap-2.5">
             <Button variant="secondary" className="mb-0" type="button" onClick={() => navigate(from)}>{t('feedback.cancel')}</Button>

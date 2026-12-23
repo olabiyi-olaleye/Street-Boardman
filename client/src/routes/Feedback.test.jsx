@@ -91,3 +91,12 @@ describe('TopBar feedback link (FEAT-066)', () => {
     expect(screen.queryByRole('link', { name: 'Feedback' })).not.toBeInTheDocument();
   });
 });
+
+describe('Feedback retention notice (FEAT-093)', () => {
+  it('tells the writer how long feedback is kept, tied to the message box', () => {
+    renderFeedback({ from: '/better' });
+    expect(screen.getByLabelText('Your feedback')).toHaveAccessibleDescription(
+      expect.stringContaining('We keep feedback for 12 months, then delete it automatically.')
+    );
+  });
+});

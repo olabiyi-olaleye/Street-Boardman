@@ -73,7 +73,8 @@
     "back": "Back to where I was",
     "close": "Close",
     "from": "From: {{page}}",
-    "count": "{{count}} / 2000"
+    "count": "{{count}} / 2000",
+    "retention": "We keep feedback for 12 months, then delete it automatically. Don't include your PIN or bank details."
   },
   "status": {
     "competition": {
