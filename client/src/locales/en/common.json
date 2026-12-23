@@ -164,5 +164,8 @@
       "WITHDRAWAL_REJECTED": "Withdrawal rejected · refunded",
       "OTHER": "Update"
     }
+  },
+  "profile": {
+    "moreLabel": "More settings"
   }
 }

@@ -28,6 +28,7 @@ const Deposit = fromRole(better, 'Deposit');
 const Withdraw = fromRole(better, 'Withdraw');
 const TransactionHistory = fromRole(better, 'TransactionHistory');
 const Profile = fromRole(better, 'Profile');
+const PlaySafely = fromRole(better, 'PlaySafely');
 const BoardmanDashboard = fromRole(boardman, 'BoardmanDashboard');
 const CreateCompetition = fromRole(boardman, 'CreateCompetition');
 const ActiveCompetitions = fromRole(boardman, 'ActiveCompetitions');
@@ -74,6 +75,7 @@ export default function App() {
         <Route path="/better/withdraw" element={<ProtectedRoute role="BETTER"><Withdraw /></ProtectedRoute>} />
         <Route path="/better/transactions" element={<ProtectedRoute role="BETTER"><TransactionHistory /></ProtectedRoute>} />
         <Route path="/better/profile" element={<ProtectedRoute role="BETTER"><Profile /></ProtectedRoute>} />
+        <Route path="/better/play-safely" element={<ProtectedRoute role="BETTER"><PlaySafely /></ProtectedRoute>} />
 
         <Route path="/boardman" element={<ProtectedRoute role="BOARDMAN"><BoardmanDashboard /></ProtectedRoute>} />
         <Route path="/boardman/create" element={<ProtectedRoute role="BOARDMAN"><CreateCompetition /></ProtectedRoute>} />

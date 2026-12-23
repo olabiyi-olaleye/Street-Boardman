@@ -118,7 +118,8 @@
     "phoneNumber": "Phone number",
     "accountStatus": "Account status",
     "needHelp": "Need help?",
-    "helpText": "Contact support through your Boardman, or reach the platform support line listed in the app footer."
+    "helpText": "Contact support through your Boardman, or reach the platform support line listed in the app footer.",
+    "playSafely": "Play safely: limits and breaks"
   },
   "betTicket": {
     "title": "Bet Ticket",
@@ -164,5 +165,53 @@
     },
     "disputedNotice": "This result is disputed. Payouts are frozen until a Platform Admin decides.",
     "ifPickWins": "if your pick wins"
+  },
+  "safe": {
+    "title": "Play safely",
+    "intro": "Set your own limits, take a break, or stop betting for a while. You can always withdraw your balance.",
+    "statusBreak": "You are on a break from betting until {{date}}.",
+    "statusExcluded": "You have stopped betting until {{date}}.",
+    "statusExcludedForever": "You have stopped betting permanently.",
+    "limitsTitle": "Spending limits",
+    "limitsText": "Lowering a limit works straight away. Raising or removing one takes 24 hours, so you have time to think.",
+    "kindLabel": "Limit on",
+    "periodLabel": "Per",
+    "kind": {
+      "STAKE": "Stakes",
+      "DEPOSIT": "Deposits"
+    },
+    "period": {
+      "DAY": "Day",
+      "WEEK": "Week",
+      "MONTH": "Month"
+    },
+    "amountLabel": "Most I can spend (₦)",
+    "saveLimit": "Save limit",
+    "limitSaved": "Limit saved. It applies now.",
+    "limitQueued": "That raises your limit, so it starts in 24 hours.",
+    "limitRemoveQueued": "Your limit will be removed in 24 hours.",
+    "used": "{{used}} of {{limit}} used",
+    "noLimitNow": "No limit",
+    "pendingRaise": "changes to {{amount}} on {{date}}",
+    "pendingRemove": "removed on {{date}}",
+    "remove": "Remove",
+    "breakTitle": "Take a 24-hour break",
+    "breakText": "No betting or deposits for 24 hours. You can still withdraw. It cannot be ended early.",
+    "breakButton": "Start a 24-hour break",
+    "breakConfirm": "Yes, start my break",
+    "notNow": "Not now",
+    "breakStarted": "Your break has started. See you in 24 hours.",
+    "excludeTitle": "Stop betting for longer",
+    "excludeText": "Self-exclusion blocks betting and deposits for the period you choose. Nobody, not even StreetBoardman staff, can end it early.",
+    "excludeFor": "Stop for",
+    "exclusion": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "6m": "6 months",
+      "permanent": "Permanently"
+    },
+    "excludeUnderstand": "I understand this cannot be undone or shortened.",
+    "excludeButton": "Stop betting",
+    "excluded": "Done. Betting is blocked for the period you chose."
   }
 }

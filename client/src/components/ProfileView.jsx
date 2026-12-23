@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Icon } from './icons';
 import { useAuth } from '../context/AuthContext';
 import { StatusBadge } from './ui/status-badge';
 import IdVerification from './IdVerification';
@@ -6,7 +8,7 @@ import IdVerification from './IdVerification';
 // FEAT-069: one profile layout for Betters and Boardmen — who you are at the
 // top, account facts as a list, help last. `children` adds role-specific
 // rows (e.g. a Boardman's approval and location).
-export default function ProfileView({ ns, children }) {
+export default function ProfileView({ ns, children, links = [] }) {
   const { t } = useTranslation(ns);
   const { user } = useAuth();
   const initials = (user?.fullName || '')
@@ -43,6 +45,16 @@ export default function ProfileView({ ns, children }) {
         {children}
       </dl>
       <IdVerification />
+      {links.length > 0 && (
+        <nav aria-label={t('profile.moreLabel', { ns: 'common' })} className="mb-3 rounded-[20px] bg-surface px-4">
+          {links.map(({ to, label }) => (
+            <Link key={to} to={to} className="flex min-h-12 items-center justify-between gap-3 border-b border-line text-sm font-semibold text-ink no-underline last:border-b-0">
+              {label}
+              <Icon name="next" size={18} />
+            </Link>
+          ))}
+        </nav>
+      )}
       <section className="rounded-[20px] bg-ink p-4 text-on-ink">
         <h2 className="mb-1 mt-0 text-[17px] font-bold">{t('profile.needHelp')}</h2>
         <p className="m-0 text-sm leading-normal text-on-ink-muted">{t('profile.helpText')}</p>
