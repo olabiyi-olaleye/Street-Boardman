@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import ActiveCompetitions from './ActiveCompetitions';
 import CompetitionManage from './CompetitionManage';
@@ -59,5 +59,37 @@ describe('CompetitionManage (FEAT-070)', () => {
     expect(screen.getByText(/can't be undone/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Close Betting' }));
     expect(api.patch).toHaveBeenCalledWith('/competitions/1/close-betting');
+  });
+});
+
+describe('Boardman cancels a competition (FEAT-079)', () => {
+  const renderManage = (status) => {
+    api.get.mockImplementation((url) => Promise.resolve(url.endsWith('/bets') ? { bets: [] } : { competition: comp('1', status) }));
+    return render(
+      <MemoryRouter initialEntries={['/boardman/competitions/1']}>
+        <Routes><Route path="/boardman/competitions/:id" element={<CompetitionManage />} /></Routes>
+      </MemoryRouter>
+    );
+  };
+
+  it('needs a reason and a second tap, then refunds', async () => {
+    api.post.mockResolvedValue({ refundedBets: 3 });
+    renderManage('BETTING_CLOSED');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel competition' }));
+    expect(api.post).not.toHaveBeenCalled();
+    const confirm = screen.getByRole('button', { name: 'Cancel & Refund' });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Tell your Betters why'), { target: { value: ' Match called off ' } });
+    fireEvent.click(confirm);
+
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/competitions/1/cancel', { reason: 'Match called off' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('3 bets refunded');
+  });
+
+  it('is not offered once a result is in (that is a dispute)', async () => {
+    renderManage('PENDING_CONFIRMATION');
+    await screen.findByText('Comp 1');
+    expect(screen.queryByRole('button', { name: 'Cancel competition' })).not.toBeInTheDocument();
   });
 });
