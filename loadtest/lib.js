@@ -95,7 +95,7 @@ export function adminSession() {
 export function raiseMoneyLimits(admin) {
   const high = 1000000000;
   must(
-    patch('/api/admin/settings', { tier0DailyDepositNgn: high, tier0MaxStakeNgn: high, tier1DailyDepositNgn: high, tier1DailyWithdrawalNgn: high }, '10.255.255.1', admin),
+    patch('/api/admin/settings', { tier0DailyDepositNgn: high, tier0MaxStakeNgn: high, tier1DailyDepositNgn: high, tier1DailyWithdrawalNgn: high, kycRequiredAboveNgn: high }, '10.255.255.1', admin),
     200,
     'raise money limits (needs an admin with MANAGE_SETTINGS)'
   );
