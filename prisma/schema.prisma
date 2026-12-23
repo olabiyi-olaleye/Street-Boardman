@@ -176,6 +176,9 @@ model User {
   // look limits up for users who have them (the hot path stays one query
   // shorter for everyone else).
   hasGamblingLimits     Boolean   @default(false)
+  // When the user ticked "I am 18 or older" at sign-up (FEAT-085). A
+  // declaration, not proof: the BVN/NIN check is what verifies age.
+  ageConfirmedAt        DateTime?
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 

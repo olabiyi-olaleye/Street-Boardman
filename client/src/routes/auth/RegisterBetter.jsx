@@ -9,12 +9,14 @@ import { Label } from '../../components/ui/label';
 import { Page } from '../../components/ui/page';
 import { BackLink } from '../../components/AuthFrame';
 import { Icon } from '../../components/icons';
+import AdultConfirm from '../../components/AdultConfirm';
 
 export default function RegisterBetter() {
   const { t } = useTranslation('auth');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
+  const [adult, setAdult] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { refresh } = useAuth();
@@ -25,7 +27,7 @@ export default function RegisterBetter() {
     setError('');
     setSubmitting(true);
     try {
-      await api.post('/auth/register/better', { fullName, phone, pin });
+      await api.post('/auth/register/better', { fullName, phone, pin, confirmAdult: adult });
       await refresh();
       navigate('/better');
     } catch (err) {
@@ -59,6 +61,7 @@ export default function RegisterBetter() {
           <Input id="reg-better-pin" value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="new-password" aria-describedby="reg-better-pin-hint" required />
           <p id="reg-better-pin-hint" className="mb-0 mt-1.5 text-xs text-muted">{t('registerBetter.pinHint')}</p>
         </div>
+        <AdultConfirm id="reg-better-adult" checked={adult} onChange={setAdult} />
         <Button variant="primary" className="mb-0 mt-1" disabled={submitting} type="submit">
           {submitting ? t('registerBetter.submitting') : t('registerBetter.submit')}
         </Button>

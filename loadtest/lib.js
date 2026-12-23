@@ -95,7 +95,7 @@ export function createCompetition(admin, { index, options = ['Home', 'Away'] }) 
   const reg = post('/api/auth/register/boardman', {
     fullName: `Load Boardman ${index}`,
     phone,
-    pin: PIN,
+    pin: PIN, confirmAdult: true,
     businessLocation: 'Lagos',
   }, ip);
   must(reg, 201, 'register boardman');
@@ -120,7 +120,7 @@ export function createCompetition(admin, { index, options = ['Home', 'Away'] }) 
 // on the server), which is why setup — not the measured phase — does it.
 export function createBettor(index, deposit) {
   const ip = ipFor(index);
-  const reg = post('/api/auth/register/better', { fullName: `Load Bettor ${index}`, phone: phoneFor('70', index), pin: PIN }, ip);
+  const reg = post('/api/auth/register/better', { fullName: `Load Bettor ${index}`, phone: phoneFor('70', index), pin: PIN, confirmAdult: true }, ip);
   must(reg, 201, `register bettor ${index}`);
   const session = sessionFrom(reg);
   must(post('/api/deposits/demo', { amount: deposit }, ip, session), 201, `deposit for bettor ${index}`);

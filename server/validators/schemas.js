@@ -25,10 +25,15 @@ const httpsUrl = z
 // until the sign-up form sends it; see REQUIRE_POLICY_CONSENT.
 const acceptPolicies = z.literal(true).optional();
 
+// Betting is for adults only (FEAT-085). Required at sign-up so no one
+// reaches a stake without at least declaring they are 18 or older.
+const confirmAdult = z.literal(true, { error: 'You must be 18 or older to use StreetBoardman' });
+
 const registerBetterSchema = z.object({
   fullName: z.string().min(2, 'Full name is required'),
   phone,
   pin,
+  confirmAdult,
   acceptPolicies,
 });
 
@@ -38,6 +43,7 @@ const registerBoardmanSchema = z.object({
   pin,
   businessLocation: z.string().min(2, 'Location is required'),
   kycDocumentUrl: httpsUrl.optional(),
+  confirmAdult,
   acceptPolicies,
 });
 

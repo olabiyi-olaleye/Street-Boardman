@@ -23,13 +23,13 @@ describe('Device fingerprint dedup at registration (TASK-029)', () => {
     const first = await request(app)
       .post('/api/auth/register/better')
       .set('User-Agent', ua)
-      .send({ fullName: 'First Person', phone: nextPhone('0897'), pin: '1234' });
+      .send({ fullName: 'First Person', phone: nextPhone('0897'), pin: '1234', confirmAdult: true });
     expect(first.status).toBe(201);
 
     const second = await request(app)
       .post('/api/auth/register/better')
       .set('User-Agent', ua)
-      .send({ fullName: 'Second Person', phone: nextPhone('0897'), pin: '1234' });
+      .send({ fullName: 'Second Person', phone: nextPhone('0897'), pin: '1234', confirmAdult: true });
     expect(second.status).toBe(201); // never blocked, only flagged
 
     const flags = await prisma.auditLog.findMany({
@@ -43,12 +43,12 @@ describe('Device fingerprint dedup at registration (TASK-029)', () => {
     const first = await request(app)
       .post('/api/auth/register/better')
       .set('User-Agent', 'device-a')
-      .send({ fullName: 'Person A', phone: nextPhone('0898'), pin: '1234' });
+      .send({ fullName: 'Person A', phone: nextPhone('0898'), pin: '1234', confirmAdult: true });
 
     const second = await request(app)
       .post('/api/auth/register/better')
       .set('User-Agent', 'device-b')
-      .send({ fullName: 'Person B', phone: nextPhone('0898'), pin: '1234' });
+      .send({ fullName: 'Person B', phone: nextPhone('0898'), pin: '1234', confirmAdult: true });
 
     const flags = await prisma.auditLog.findMany({
       where: { action: 'DEVICE_FINGERPRINT_REUSED', entityId: second.body.user.id },
@@ -60,7 +60,7 @@ describe('Device fingerprint dedup at registration (TASK-029)', () => {
     const res = await request(app)
       .post('/api/auth/register/better')
       .set('User-Agent', 'plaintext-check-agent')
-      .send({ fullName: 'Hash Check', phone: nextPhone('0899'), pin: '1234' });
+      .send({ fullName: 'Hash Check', phone: nextPhone('0899'), pin: '1234', confirmAdult: true });
 
     const user = await prisma.user.findUnique({ where: { id: res.body.user.id } });
     expect(user.deviceFingerprint).not.toContain('plaintext-check-agent');
@@ -80,7 +80,7 @@ describe('Insider-betting flag also fires on a shared device (TASK-029 extends T
     const boardmanRes = await request(app)
       .post('/api/auth/register/boardman')
       .set('User-Agent', sharedUa)
-      .send({ fullName: 'Boardman Name', phone: nextPhone('0901'), pin: '1234', businessLocation: 'Lagos' });
+      .send({ fullName: 'Boardman Name', phone: nextPhone('0901'), pin: '1234', confirmAdult: true, businessLocation: 'Lagos' });
     const profile = await prisma.boardmanProfile.findUnique({ where: { userId: boardmanRes.body.user.id } });
     await adminService.approveBoardman(profile.id, admin.id);
     const boardmanAgent = request.agent(app);
@@ -93,7 +93,7 @@ describe('Insider-betting flag also fires on a shared device (TASK-029 extends T
     const betterRes = await betterAgent
       .set('User-Agent', sharedUa)
       .post('/api/auth/register/better')
-      .send({ fullName: 'Totally Different Name', phone: nextPhone('0902'), pin: '1234' });
+      .send({ fullName: 'Totally Different Name', phone: nextPhone('0902'), pin: '1234', confirmAdult: true });
     await betterAgent.set('User-Agent', sharedUa).post('/api/deposits/demo').send({ amount: 5000 });
 
     const deadline = new Date(Date.now() + 3600000).toISOString();

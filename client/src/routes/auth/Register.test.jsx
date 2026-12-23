@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import RegisterBetter from './RegisterBetter';
 import RegisterBoardman from './RegisterBoardman';
@@ -24,5 +24,31 @@ describe('Register screens (FEAT-068)', () => {
       '1Apply here', '2An Admin reviews you', '3Run real competitions',
     ]);
     expect(screen.queryByText(/PENDING_APPROVAL/)).not.toBeInTheDocument();
+  });
+});
+
+describe('18+ declaration (FEAT-085)', () => {
+  const label = 'I am 18 or older. Betting on StreetBoardman is for adults only.';
+
+  it.each([
+    ['Better', RegisterBetter],
+    ['Boardman', RegisterBoardman],
+  ])('the %s form requires it, unticked by default', (_, Form) => {
+    render(<MemoryRouter><Form /></MemoryRouter>);
+    const box = screen.getByRole('checkbox', { name: label });
+    expect(box).not.toBeChecked();
+    expect(box).toBeRequired();
+  });
+
+  it('sends confirmAdult with the sign-up', async () => {
+    const { api } = await import('../../api/client');
+    api.post.mockResolvedValue({});
+    render(<MemoryRouter><RegisterBetter /></MemoryRouter>);
+    fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Ada Better' } });
+    fireEvent.change(screen.getByLabelText('Phone number'), { target: { value: '08030000000' } });
+    fireEvent.change(screen.getByLabelText('Choose a PIN (4+ digits)'), { target: { value: '1234' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: label }));
+    fireEvent.click(screen.getByRole('button', { name: 'Register' }));
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/auth/register/better', expect.objectContaining({ confirmAdult: true })));
   });
 });

@@ -25,7 +25,7 @@ afterAll(async () => {
 async function register(extra = {}) {
   const agent = request.agent(app);
   const phone = nextPhone('0970');
-  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Ngozi Better', phone, pin: '1234', ...extra });
+  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Ngozi Better', phone, pin: '1234', confirmAdult: true, ...extra });
   return { agent, phone, userId: res.body.user.id };
 }
 
@@ -126,7 +126,7 @@ describe('Delete my account (FEAT-060)', () => {
 
     expect((await u.agent.get('/api/users/me')).status).toBeGreaterThanOrEqual(401);
     expect((await request(app).post('/api/auth/login').send({ phone: u.phone, pin: '1234' })).status).toBe(401);
-    expect((await request(app).post('/api/auth/register/better').send({ fullName: 'New Owner', phone: u.phone, pin: '9999' })).status).toBe(201);
+    expect((await request(app).post('/api/auth/register/better').send({ fullName: 'New Owner', phone: u.phone, pin: '9999', confirmAdult: true })).status).toBe(201);
   });
 
   it('refuses while money or obligations remain, on a wrong PIN, without DELETE, and for staff', async () => {

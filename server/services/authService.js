@@ -16,7 +16,7 @@ async function registerBetter({ fullName, phone, pin, acceptPolicies }, fingerpr
   const pinHash = await password.hash(pin);
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.create({
-      data: { role: ROLES.BETTER, fullName, phone, passwordHash: pinHash, deviceFingerprint: fingerprint },
+      data: { role: ROLES.BETTER, fullName, phone, passwordHash: pinHash, deviceFingerprint: fingerprint, ageConfirmedAt: new Date() },
     });
     await walletService.createWalletForUser(tx, user.id, 'BETTER', true);
     await deviceService.flagIfDeviceReused(tx, { newUserId: user.id, fingerprint });
@@ -32,7 +32,7 @@ async function registerBoardman({ fullName, phone, pin, businessLocation, kycDoc
   const pinHash = await password.hash(pin);
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.create({
-      data: { role: ROLES.BOARDMAN, fullName, phone, passwordHash: pinHash, deviceFingerprint: fingerprint },
+      data: { role: ROLES.BOARDMAN, fullName, phone, passwordHash: pinHash, deviceFingerprint: fingerprint, ageConfirmedAt: new Date() },
     });
     await tx.boardmanProfile.create({
       data: { userId: user.id, businessLocation, kycDocumentUrl, approvalStatus: 'PENDING_APPROVAL' },

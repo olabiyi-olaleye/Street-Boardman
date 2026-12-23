@@ -8,12 +8,14 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Page } from '../../components/ui/page';
 import { BackLink } from '../../components/AuthFrame';
+import AdultConfirm from '../../components/AdultConfirm';
 
 export default function RegisterBoardman() {
   const { t } = useTranslation('auth');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
+  const [adult, setAdult] = useState(false);
   const [businessLocation, setBusinessLocation] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -26,7 +28,7 @@ export default function RegisterBoardman() {
     setError('');
     setSubmitting(true);
     try {
-      const res = await api.post('/auth/register/boardman', { fullName, phone, pin, businessLocation });
+      const res = await api.post('/auth/register/boardman', { fullName, phone, pin, businessLocation, confirmAdult: adult });
       setMessage(res.message);
       await refresh();
       setTimeout(() => navigate('/boardman'), 1200);
@@ -84,6 +86,7 @@ export default function RegisterBoardman() {
             required
           />
         </div>
+        <AdultConfirm id="reg-boardman-adult" checked={adult} onChange={setAdult} />
         <Button variant="primary" className="mb-0 mt-1" disabled={submitting} type="submit">
           {submitting ? t('registerBoardman.submitting') : t('registerBoardman.submit')}
         </Button>

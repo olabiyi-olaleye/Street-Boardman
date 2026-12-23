@@ -33,7 +33,7 @@ describe('Session cookie attributes (TASK-032)', () => {
   it('login issues HttpOnly, SameSite cookies (not Secure outside production)', async () => {
     const res = await request(app)
       .post('/api/auth/register/better')
-      .send({ fullName: 'Cookie Tester', phone: '08099999999', pin: '1234' });
+      .send({ fullName: 'Cookie Tester', phone: '08099999999', pin: '1234', confirmAdult: true });
 
     expect(res.status).toBe(201);
     const setCookie = res.headers['set-cookie'];

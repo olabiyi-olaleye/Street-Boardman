@@ -8,7 +8,7 @@ async function setupBetter() {
   phoneCounter += 1;
   const phone = `0895${String(phoneCounter).padStart(7, '0')}`;
   const agent = request.agent(app);
-  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Kyc Better', phone, pin: '1234' });
+  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Kyc Better', phone, pin: '1234', confirmAdult: true });
   return { agent, userId: res.body.user.id };
 }
 

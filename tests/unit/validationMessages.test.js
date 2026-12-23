@@ -22,7 +22,7 @@ describe('validation messages', () => {
   });
 
   it('still rejects non-https links with the custom message', () => {
-    const base = { fullName: 'Ade', phone: '08011111111', pin: '1234', businessLocation: 'Yaba' };
+    const base = { fullName: 'Ade', phone: '08011111111', pin: '1234', businessLocation: 'Yaba', confirmAdult: true };
     expect(messages(schemas.registerBoardmanSchema, { ...base, kycDocumentUrl: 'http://example.com/id.png' })).toEqual([
       'Links must start with https://',
     ]);

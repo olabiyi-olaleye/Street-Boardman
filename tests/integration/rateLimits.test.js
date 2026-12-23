@@ -14,7 +14,7 @@ let counter = 0;
 async function bettor() {
   counter += 1;
   const agent = request.agent(app);
-  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Limits', phone: `0949000000${counter}`, pin: '1234' });
+  const res = await agent.post('/api/auth/register/better').send({ fullName: 'Limits', phone: `0949000000${counter}`, pin: '1234', confirmAdult: true });
   return { agent, userId: res.body.user.id };
 }
 

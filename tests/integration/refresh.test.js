@@ -14,7 +14,7 @@ afterAll(async () => {
 describe('POST /api/auth/refresh (TASK-009)', () => {
   it('issues a new session for a valid refresh cookie, reflecting the current user record', async () => {
     const agent = request.agent(app);
-    await agent.post('/api/auth/register/better').send({ fullName: 'Refreshable Better', phone: '08041112222', pin: '1234' });
+    await agent.post('/api/auth/register/better').send({ fullName: 'Refreshable Better', phone: '08041112222', pin: '1234', confirmAdult: true });
 
     const res = await agent.post('/api/auth/refresh');
     expect(res.status).toBe(200);
@@ -42,7 +42,7 @@ describe('POST /api/auth/refresh (TASK-009)', () => {
     const agent = request.agent(app);
     const register = await agent
       .post('/api/auth/register/better')
-      .send({ fullName: 'Later Suspended', phone: '08041114444', pin: '1234' });
+      .send({ fullName: 'Later Suspended', phone: '08041114444', pin: '1234', confirmAdult: true });
 
     await prisma.user.update({ where: { id: register.body.user.id }, data: { status: 'SUSPENDED' } });
 

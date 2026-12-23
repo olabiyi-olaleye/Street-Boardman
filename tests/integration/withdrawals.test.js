@@ -11,7 +11,7 @@ async function setupFundedBetter(amount = 20000) {
   const agent = request.agent(app);
   const res = await agent
     .post('/api/auth/register/better')
-    .send({ fullName: 'Wale Better', phone, pin: '1234' });
+    .send({ fullName: 'Wale Better', phone, pin: '1234', confirmAdult: true });
   await agent.post('/api/deposits/demo').send({ amount });
   // Withdrawals require TIER_1 KYC (TASK-027) — these tests are about
   // withdrawal atomicity/behaviour, not KYC gating itself, so treat the

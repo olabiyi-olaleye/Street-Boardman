@@ -7,7 +7,7 @@ const { loginAs, SEED_ACCOUNTS } = require('./fixtures');
 test('Better verifies ID and withdraws; admin pays; Better gets the notification', async ({ page, browser }) => {
   const phone = `081${String(Date.now()).slice(-8)}`;
   const register = await page.request.post('/api/auth/register/better', {
-    data: { fullName: 'Withdraw Tester', phone, pin: '1234' },
+    data: { fullName: 'Withdraw Tester', phone, pin: '1234', confirmAdult: true },
   });
   expect(register.ok()).toBeTruthy();
   expect((await page.request.post('/api/deposits/demo', { data: { amount: 5000 } })).ok()).toBeTruthy();

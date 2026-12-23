@@ -86,7 +86,7 @@ describe('Staff security gate', () => {
   });
 
   it('never applies to bettors', async () => {
-    const res = await request(app).post('/api/auth/register/better').send({ fullName: 'Bettor', phone: '09481000001', pin: '1234' });
+    const res = await request(app).post('/api/auth/register/better').send({ fullName: 'Bettor', phone: '09481000001', pin: '1234', confirmAdult: true });
     expect(res.body.user.staffSecurity).toBeNull();
   });
 });
@@ -123,7 +123,7 @@ describe('Changing a password', () => {
 
   it('lets a bettor change their PIN with the normal 4-character minimum', async () => {
     const agent = request.agent(app);
-    await agent.post('/api/auth/register/better').send({ fullName: 'Bettor', phone: '09481000002', pin: '1234' });
+    await agent.post('/api/auth/register/better').send({ fullName: 'Bettor', phone: '09481000002', pin: '1234', confirmAdult: true });
     expect((await agent.post('/api/auth/password').send({ currentPassword: '1234', newPassword: '5678' })).status).toBe(200);
   });
 });
