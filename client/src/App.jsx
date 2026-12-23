@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ProtectedRoute from './components/ProtectedRoute';
+import PageTitle from './components/PageTitle';
 
 import Landing from './routes/auth/Landing';
 import Login from './routes/auth/Login';
@@ -61,6 +62,7 @@ export default function App() {
   const { t } = useTranslation('common');
   return (
     <Suspense fallback={<div role="status" className="px-4 py-10 text-center text-muted">{t('loading')}</div>}>
+      <PageTitle />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
