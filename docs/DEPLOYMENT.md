@@ -168,7 +168,23 @@ Both are off by default; Docker, compose and AWS are unchanged. Free tiers chang
 - Start: `npx prisma migrate deploy && node server/index.js`
 - Health check path: **leave it empty**. With `/health` set, Render's internal deploy check timed out after 15 minutes and failed the deploy, although the app was listening on `PORT` and answered `/health` publicly in under a second once the check was removed. Render still restarts a crashed instance without it.
 - Environment: `NODE_VERSION=22`, `NODE_ENV=production`, `APP_MODE=DEMO`, `SERVE_CLIENT_DIR=client/dist`, `RUN_JOBS_IN_API=true`, `CLIENT_ORIGIN=https://<service>.onrender.com`, `TRUST_PROXY_HOPS=1`, `DATABASE_URL`, `APP_DATABASE_URL`, and three different `openssl rand -hex 32` values for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_MFA_CHALLENGE_SECRET`.
-- After the first deploy, confirm `TRUST_PROXY_HOPS`: request logs should show testers' own IPs, not one shared proxy IP (if they share one, rate limits and lockouts hit everyone at once).
+- After the first deploy, and after any change to `TRUST_PROXY_HOPS`, run the proxy check below. (Request logs can't show this: their `remoteAddress` is always the proxy.)
+
+#### Check the proxy setting
+
+Rate limits are counted per the client IP the app trusts, and every `/api` response reports the counter in `RateLimit-Remaining`. From one computer:
+
+```bash
+u=https://<service>.onrender.com/api/public/info
+for i in $(seq 1 12); do curl -s -D - -o /dev/null "$u" | grep -i "^ratelimit-remaining"; done
+for i in 1 2 3; do curl -s -D - -o /dev/null -H "X-Forwarded-For: 198.51.100.$i" "$u" | grep -i "^ratelimit-remaining"; done
+```
+
+- **Correct:** the first 12 count down steadily by one, and the forged requests carry on the same count.
+- **Too few hops:** the count jumps back up now and then. The app is seeing rotating proxy addresses, so all users share a few buckets and can lock each other out of logging in. Raise `TRUST_PROXY_HOPS` by one and check again.
+- **Too many hops:** each forged address starts a fresh count, so anyone can dodge rate limits by sending the header. Lower it by one.
+
+On 2026-12-23 the Render demo showed *too few hops* (the count restarted twice in 12 requests).
 
 **Demo accounts.** Seed once from your PC against the new database: `DATABASE_URL=<connection string> NODE_ENV=production ALLOW_PROD_SEED=true SEED_ADMIN_PASSWORD=… SEED_BOARDMAN_PASSWORD=… SEED_BETTER_PASSWORD=… npm run seed` (fresh random passwords; the admin's needs 12+ characters and two-factor is enforced at first login).
 

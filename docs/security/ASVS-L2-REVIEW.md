@@ -13,7 +13,7 @@ This is an internal review done by reading the code and exercising it with tests
 | Issues found and **fixed** in this review | 10 |
 | Money bugs found by the property tests just before this review (TASK-045), fixed | 2 |
 | Open items since resolved (O1–O3, the P1s) | 3 |
-| **Open** items needing a decision or later work | 11 (O4 partly, O5, O6, O8–O15) |
+| **Open** items needing a decision or later work | 10 (O4 partly, O5, O6, O8–O11, O13–O15) |
 
 The most serious finding was **F0**: admin list screens sent other accounts' PIN hashes and MFA secrets to any staff member. Next came **logins and sessions**. A 4-digit PIN had no per-account guessing limit. Logging out didn't actually end a session, and a session could be refreshed forever without logging in again. All three are fixed.
 
@@ -55,9 +55,9 @@ Priority: **P1** before real money goes live · **P2** before scaling or public 
 | O9 | P3 | 2.2.1 | Account existence can be discovered: registration says "already exists", and a locked account says it's locked. | Accepted. Phone-number sign-up makes this hard to avoid, and the lockout message helps real users. |
 | O10 | P3 | 3.4.4 | Cookies don't use the `__Host-` prefix. | Rename to `__Host-sb_access` / `__Host-sb_refresh` in production (requires `Secure`, `Path=/`, no `Domain`). |
 | O11 | P1 | 6.4.1 / 14.1 | **`KYC_HASH_SECRET` is new (FEAT-087) and not yet in Terraform.** Without it, production ID checks return 503 by design. | Add it to Render now and to Secrets Manager + the ECS task definition (TASK-033) before the AWS move. At least 32 random characters; never reuse a JWT secret. |
-| O12 | P2 | 8.3.4 | **The sign-up device check is an unkeyed SHA-256 of IP + user agent.** The input space is small enough to reverse by brute force, so it is effectively personal data for 90 days. | Key it with HMAC like the KYC hash (FEAT-087), or keep only a truncated hash. It is cleared 90 days after sign-up (FEAT-094). |
+| O12 | ~~P2~~ **Resolved** | 8.3.4 | The sign-up device check was an unkeyed SHA-256 of IP + user agent, reversible by brute force. | FEAT-106: now an HMAC with a key derived (HKDF, own label) from `KYC_HASH_SECRET`; old values cleared by migration. Without the secret in production the check is skipped and logged, never stored unkeyed. Tests: `deviceService` (unit), `deviceFingerprint`. |
 | O13 | P2 | 2.5.5 | No out-of-band notice after a PIN reset. An in-app notice would only reach whoever just reset it. | Once Termii is live, text the registered phone "Your PIN was changed" after every reset and PIN change. |
-| O14 | P2 | 1.4 / 7.1 | **`TRUST_PROXY_HOPS` on Render is unverified.** Wrong hops make every client share the proxy's IP (rate limits hit everyone at once) or let clients spoof `X-Forwarded-For`. | Check `req.ip` on the live service against a known client IP and set the value; repeat on AWS behind the ALB. |
+| O14 | **P1 for the pilot** | 1.4 / 7.1 | **`TRUST_PROXY_HOPS` on Render is too low.** Checked 2026-12-23 with the `RateLimit-Remaining` probe in DEPLOYMENT.md: the count restarted twice in 12 requests from one computer, so the app keys limits on rotating proxy addresses. All users share a few buckets, so the login limit (20 per 15 min) can lock a group of testers out. | Raise `TRUST_PROXY_HOPS` on Render one step at a time, rerunning the probe each time, until the count is steady and forged `X-Forwarded-For` values don't start a fresh count. Repeat on AWS behind the ALB. |
 | O15 | P2 | 12.4 | Uploaded photos are type-checked and stripped but not malware-scanned. | Add a scan (e.g. S3 + GuardDuty Malware Protection) when moving to AWS. |
 
 ## Verified: meets L2
