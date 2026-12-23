@@ -13,6 +13,13 @@ const day = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 // FEAT-098: large single movements and large daily totals, for staff
 // review and any AML report. It lists activity to look at; it doesn't
 // say anyone did anything wrong.
+// Field values are encoded, so whatever is typed into a date box can only
+// ever be the value of from/to, never extra query parameters (CodeQL
+// js/xss-through-dom).
+export function csvHref(from, to) {
+  return `/api/admin/reports/large-activity?${new URLSearchParams({ format: 'csv', from, to })}`;
+}
+
 export default function LargeActivity() {
   const { t } = useTranslation('admin');
   const today = new Date();
@@ -46,7 +53,7 @@ export default function LargeActivity() {
           <Label htmlFor="large-to">{t('reports.to')}</Label>
           <Input id="large-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} className="py-2.5" />
         </div>
-        <a className="mb-2.5 text-sm font-semibold" href={`/api/admin/reports/large-activity?format=csv&from=${from}&to=${to}`}>
+        <a className="mb-2.5 text-sm font-semibold" href={csvHref(from, to)}>
           {t('largeActivity.downloadCsv')}
         </a>
       </form>

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import LargeActivity from './LargeActivity';
+import LargeActivity, { csvHref } from './LargeActivity';
 import { api } from '../../api/client';
 
 vi.mock('../../api/client', () => ({ api: { get: vi.fn() } }));
@@ -25,6 +25,13 @@ describe('Large activity (FEAT-098)', () => {
     expect(within(daily).getByText('₦270,000')).toBeInTheDocument();
     expect(within(daily).getByText(/ID not verified/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Download CSV' }).getAttribute('href')).toMatch(/^\/api\/admin\/reports\/large-activity\?format=csv&from=/);
+  });
+
+  it('encodes the dates in the CSV link', () => {
+    expect(csvHref('2026-12-01', '2026-12-23')).toBe('/api/admin/reports/large-activity?format=csv&from=2026-12-01&to=2026-12-23');
+    expect(csvHref('2026-12-01&format=json', 'x"><script>')).toBe(
+      '/api/admin/reports/large-activity?format=csv&from=2026-12-01%26format%3Djson&to=x%22%3E%3Cscript%3E'
+    );
   });
 
   it('says so when nothing reached the thresholds', async () => {
