@@ -101,7 +101,9 @@
       "feedback": "Tester feedback",
       "audit": "Audit logs",
       "security": "Account security",
-      "withdrawals": "Withdrawals"
+      "withdrawals": "Withdrawals",
+      "reports": "Reports",
+      "bets": "Bets"
     }
   },
   "txnType": {

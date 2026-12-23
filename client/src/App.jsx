@@ -49,6 +49,8 @@ const Security = fromRole(admin, 'Security');
 const PilotMetrics = fromRole(admin, 'PilotMetrics');
 const AdminFeedback = fromRole(admin, 'AdminFeedback');
 const AdminWithdrawals = fromRole(admin, 'Withdrawals');
+const Reports = fromRole(admin, 'Reports');
+const AdminBets = fromRole(admin, 'Bets');
 // Every role can send feedback (FEAT-066), so it's its own small chunk.
 const Feedback = lazy(() => import('./routes/Feedback'));
 const Notifications = lazy(() => import('./routes/Notifications'));
@@ -98,6 +100,8 @@ export default function App() {
         <Route path="/admin/security" element={<ProtectedRoute role="ADMIN"><Security /></ProtectedRoute>} />
         <Route path="/admin/pilot" element={<ProtectedRoute role="ADMIN"><PilotMetrics /></ProtectedRoute>} />
         <Route path="/admin/feedback" element={<ProtectedRoute role="ADMIN"><AdminFeedback /></ProtectedRoute>} />
+        <Route path="/admin/reports" element={<ProtectedRoute role="ADMIN"><Reports /></ProtectedRoute>} />
+        <Route path="/admin/bets" element={<ProtectedRoute role="ADMIN"><AdminBets /></ProtectedRoute>} />
         <Route path="/admin/withdrawals" element={<ProtectedRoute role="ADMIN"><AdminWithdrawals /></ProtectedRoute>} />
 
         <Route path="/feedback" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />

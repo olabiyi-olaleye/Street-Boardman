@@ -11,3 +11,5 @@ export { default as Security } from './Security';
 export { default as Settings } from './Settings';
 export { default as Users } from './Users';
 export { default as Withdrawals } from './Withdrawals';
+export { default as Reports } from './Reports';
+export { default as Bets } from './Bets';
