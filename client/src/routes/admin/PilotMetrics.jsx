@@ -11,25 +11,34 @@ const ACTIVITY = ['newBetters', 'newBoardmen', 'activeBetters', 'betsPlaced', 'c
 
 // Each step shows what share of the previous step got that far, so the
 // biggest drop-off in the pilot is visible at a glance (FEAT-064).
+// FEAT-071: drawn as bars against the first step, so the drop-off reads as
+// a shrinking shape; the share-of-previous number stays beside each count.
 function Funnel({ title, steps, counts, labelKey }) {
   const { t } = useTranslation('admin');
+  const top = counts[steps[0]] || 0;
   return (
-    <>
-      <h2 className="mt-6">{title}</h2>
+    <section className="flex flex-col gap-3 rounded-[20px] bg-surface p-5">
+      <h2 className="m-0 text-lg font-bold">{title}</h2>
       {steps.map((step, i) => {
         const previous = i === 0 ? null : counts[steps[i - 1]];
         const share = previous ? Math.round((counts[step] / previous) * 100) : null;
+        const width = top ? Math.max(2, Math.round((counts[step] / top) * 100)) : 0;
         return (
-          <Card key={step}>
-            <span className="text-sm text-muted">{t(`${labelKey}.${step}`)}</span>
-            <strong className="float-right">
-              {counts[step]}
-              {share !== null && <span className="text-sm text-muted font-normal"> ({t('pilot.ofPrevious', { share })})</span>}
-            </strong>
-          </Card>
+          <div key={step}>
+            <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
+              <span>{t(`${labelKey}.${step}`)}</span>
+              <strong className="tabular-nums">
+                {counts[step]}
+                {share !== null && <span className="text-xs font-normal text-muted"> ({t('pilot.ofPrevious', { share })})</span>}
+              </strong>
+            </div>
+            <span aria-hidden="true" className="block h-3 rounded-md bg-line">
+              <span className={`block h-3 rounded-md ${i === 0 ? 'bg-ink' : 'bg-won'}`} style={{ width: `${width}%` }} />
+            </span>
+          </div>
         );
       })}
-    </>
+    </section>
   );
 }
 
@@ -46,11 +55,13 @@ export default function PilotMetrics() {
   return (
     <>
       <AdminLayout title={t('pilot.title')}>
-        <p className="text-sm text-muted">{t('pilot.intro')}</p>
-        <Funnel title={t('pilot.bettersTitle')} steps={BETTER_STEPS} counts={metrics.betters} labelKey="pilot.betters" />
-        <Funnel title={t('pilot.boardmenTitle')} steps={BOARDMAN_STEPS} counts={metrics.boardmen} labelKey="pilot.boardmen" />
+        <p className="mb-4 mt-0 text-sm text-muted">{t('pilot.intro')}</p>
+        <div className="mb-6 grid gap-3 lg:grid-cols-2">
+          <Funnel title={t('pilot.bettersTitle')} steps={BETTER_STEPS} counts={metrics.betters} labelKey="pilot.betters" />
+          <Funnel title={t('pilot.boardmenTitle')} steps={BOARDMAN_STEPS} counts={metrics.boardmen} labelKey="pilot.boardmen" />
+        </div>
 
-        <h2 className="mt-6">{t('pilot.activityTitle')}</h2>
+        <h2 className="mb-3 mt-0 text-lg font-bold">{t('pilot.activityTitle')}</h2>
         <Card>
           <table className="w-full text-sm">
             <thead>
@@ -63,9 +74,9 @@ export default function PilotMetrics() {
             <tbody>
               {ACTIVITY.map((key) => (
                 <tr key={key}>
-                  <th className="text-left font-normal py-1" scope="row">{t(`pilot.activity.${key}`)}</th>
-                  <td className="text-right">{metrics.activity.last7Days[key]}</td>
-                  <td className="text-right">{metrics.activity.last30Days[key]}</td>
+                  <th className="border-t border-line py-2.5 text-left font-normal" scope="row">{t(`pilot.activity.${key}`)}</th>
+                  <td className="border-t border-line py-2.5 text-right tabular-nums">{metrics.activity.last7Days[key]}</td>
+                  <td className="border-t border-line py-2.5 text-right tabular-nums">{metrics.activity.last30Days[key]}</td>
                 </tr>
               ))}
             </tbody>
