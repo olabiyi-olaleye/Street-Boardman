@@ -191,7 +191,20 @@ describe('Retention (FEAT-060)', () => {
       ],
     });
 
-    expect(await privacyService.runRetention({ now })).toEqual({ otpCodesDeleted: 1, notificationsDeleted: 1, feedbackDeleted: 0 });
+    expect(await privacyService.runRetention({ now })).toEqual({ otpCodesDeleted: 1, notificationsDeleted: 1, feedbackDeleted: 0, deviceFingerprintsCleared: 0 });
     expect((await prisma.notification.findMany({ orderBy: { message: 'asc' } })).map((n) => n.message)).toEqual(['old pending', 'recent']);
+  });
+
+  // FEAT-094: the sign-up device hash (IP + browser) used to be kept forever.
+  it('clears device fingerprints older than 90 days, keeping recent ones', async () => {
+    const now = new Date();
+    const old = await register();
+    const recent = await register();
+    await prisma.user.update({ where: { id: old.userId }, data: { createdAt: new Date(now - 91 * 24 * 3600 * 1000) } });
+    expect((await prisma.user.findUnique({ where: { id: old.userId } })).deviceFingerprint).not.toBeNull();
+
+    expect((await privacyService.runRetention({ now })).deviceFingerprintsCleared).toBe(1);
+    expect((await prisma.user.findUnique({ where: { id: old.userId } })).deviceFingerprint).toBeNull();
+    expect((await prisma.user.findUnique({ where: { id: recent.userId } })).deviceFingerprint).not.toBeNull();
   });
 });
