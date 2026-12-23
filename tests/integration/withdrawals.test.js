@@ -2,6 +2,7 @@ const request = require('supertest');
 const app = require('../../server/app');
 const { resetDatabase, prisma } = require('../helpers/reset');
 const withdrawalService = require('../../server/services/withdrawalService');
+const { resetAuthLimiter, staffAgent, fundedBetter } = require('../helpers/fixtures');
 
 let betterPhoneCounter = 0;
 async function setupFundedBetter(amount = 20000) {
@@ -91,5 +92,26 @@ describe('withdrawalService — atomic approve/reject (TASK-002)', () => {
 
     const final = await prisma.withdrawal.findUnique({ where: { id: withdrawal.id } });
     expect(['PROCESSED', 'REJECTED']).toContain(final.status);
+  });
+});
+
+// The reason becomes the ledger note on the user's refund, which the admin
+// screen now sends from a text box (FEAT-077).
+describe('PATCH /api/admin/withdrawals/:id/reject — reason', () => {
+  it('accepts a short text reason and refuses anything else', async () => {
+    await resetAuthLimiter();
+    const finance = await staffAgent('FINANCE');
+    const b = await fundedBetter(5000);
+    await prisma.user.update({ where: { id: b.userId }, data: { kycTier: 'TIER_1' } });
+    const w = await b.agent.post('/api/withdrawals').send({
+      amount: 1000, pin: '1234', destination: { bankName: 'GTBank', accountNumber: '0123456789', accountName: 'Ada' },
+    });
+    const url = `/api/admin/withdrawals/${w.body.withdrawal.id}/reject`;
+
+    expect((await finance.agent.patch(url).send({ reason: { $ne: null } })).status).toBe(422);
+    expect((await finance.agent.patch(url).send({ reason: 'x'.repeat(501) })).status).toBe(422);
+    const ok = await finance.agent.patch(url).send({ reason: 'Account name does not match' });
+    expect(ok.status).toBe(200);
+    expect(ok.body.withdrawal.status).toBe('REJECTED');
   });
 });

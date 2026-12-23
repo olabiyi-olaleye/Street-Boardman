@@ -19,6 +19,7 @@ const VARIANTS = {
   approval: { PENDING_APPROVAL: 'pending', APPROVED: 'open', REJECTED: 'disputed', SUSPENDED: 'disputed' },
   user: { ACTIVE: 'open', SUSPENDED: 'disputed' },
   dispute: { OPEN: 'disputed', UNDER_REVIEW: 'pending', RESOLVED_CONFIRMED: 'open', RESOLVED_CANCELLED: 'closed' },
+  withdrawal: { PENDING: 'pending', APPROVED: 'pending', PROCESSING: 'pending', PROCESSED: 'done', FAILED: 'disputed', REJECTED: 'closed' },
 };
 
 export function StatusBadge({ kind, status, className }) {

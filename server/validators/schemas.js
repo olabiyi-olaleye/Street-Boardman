@@ -161,6 +161,12 @@ const adjustmentRejectSchema = z.object({
   note: z.string().trim().min(5, 'Say why the adjustment is rejected').max(500),
 });
 
+// Optional (body-less PATCHes stay valid), but it becomes the ledger note
+// the user sees on their refund, so it must be short text (FEAT-077).
+const withdrawalRejectSchema = z.object({
+  reason: z.string().trim().min(1).max(500).optional(),
+});
+
 // Public browse query (FEAT-043); strings from the URL are coerced.
 const browseCompetitionsQuery = z.object({
   q: z.string().trim().min(1).max(100).optional(),
@@ -231,6 +237,7 @@ module.exports = {
   adjustmentRequestSchema,
   adjustmentApproveSchema,
   adjustmentRejectSchema,
+  withdrawalRejectSchema,
   updateCompetitionSchema,
   cancelCompetitionSchema,
   placeBetSchema,

@@ -171,5 +171,24 @@
     "BETTER": "Better",
     "BOARDMAN": "Boardman",
     "ADMIN": "Admin"
+  },
+  "withdrawals": {
+    "title": "Withdrawals",
+    "filterLabel": "Show withdrawals",
+    "filter": {
+      "PENDING": "Waiting",
+      "ALL": "All"
+    },
+    "none": "No withdrawals yet.",
+    "noneWaiting": "Nothing waiting. New requests appear here.",
+    "bank": "Bank",
+    "accountNumber": "Account number",
+    "accountName": "Account name",
+    "pay": "Pay now",
+    "payHint": "Sends the money to this bank account. Check the account name matches the user first.",
+    "reasonLabel": "Reason for rejecting",
+    "reasonPlaceholder": "e.g. Account name does not match",
+    "reject": "Reject & Refund",
+    "rejectHint": "The amount goes back to their wallet and they see your reason."
   }
 }

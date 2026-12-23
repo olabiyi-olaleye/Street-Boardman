@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import IdVerification from './IdVerification';
 import { api } from '../api/client';
 
@@ -17,7 +18,7 @@ const fill = (value) => fireEvent.change(screen.getByLabelText('Your BVN (11 dig
 describe('ID verification card (FEAT-076)', () => {
   it('sends the chosen ID type and digits, then reloads the user so withdrawals unlock', async () => {
     api.post.mockResolvedValue({ matched: true, underage: false, kycTier: 'TIER_1' });
-    render(<IdVerification />);
+    render(<MemoryRouter><IdVerification /></MemoryRouter>);
 
     expect(screen.getByText('Not verified')).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('NIN'));
@@ -29,14 +30,14 @@ describe('ID verification card (FEAT-076)', () => {
   });
 
   it('keeps the button off until there are 11 digits', () => {
-    render(<IdVerification />);
+    render(<MemoryRouter><IdVerification /></MemoryRouter>);
     fill('1234');
     expect(screen.getByRole('button', { name: 'Verify my ID' })).toBeDisabled();
   });
 
   it('says why when the number does not match or belongs to a minor', async () => {
     api.post.mockResolvedValueOnce({ matched: false, underage: false, kycTier: 'TIER_0' });
-    render(<IdVerification />);
+    render(<MemoryRouter><IdVerification /></MemoryRouter>);
     fill('00000000000');
     fireEvent.click(screen.getByRole('button', { name: 'Verify my ID' }));
     expect(await screen.findByRole('alert')).toHaveTextContent("couldn't match");
@@ -50,7 +51,7 @@ describe('ID verification card (FEAT-076)', () => {
 
   it('shows only the verified state once the user is TIER_1', () => {
     auth.user = { kycTier: 'TIER_1' };
-    render(<IdVerification />);
+    render(<MemoryRouter><IdVerification /></MemoryRouter>);
     expect(screen.getByText('Verified')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });

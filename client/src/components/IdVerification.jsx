@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -20,6 +21,13 @@ export default function IdVerification() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const verified = user?.kycTier && user.kycTier !== 'TIER_0';
+  const { hash } = useLocation();
+  const sectionRef = useRef(null);
+
+  // The withdraw page links to #verify-id; the router doesn't scroll to it.
+  useEffect(() => {
+    if (hash === '#verify-id') sectionRef.current?.scrollIntoView({ block: 'start' });
+  }, [hash]);
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -39,7 +47,7 @@ export default function IdVerification() {
   };
 
   return (
-    <section id="verify-id" aria-labelledby="verify-id-title" className="mb-3 rounded-[20px] bg-surface p-4">
+    <section ref={sectionRef} id="verify-id" aria-labelledby="verify-id-title" className="mb-3 rounded-[20px] bg-surface p-4">
       <div className="mb-1 flex items-center justify-between gap-3">
         <h2 id="verify-id-title" className="m-0 text-[17px] font-bold">{t('kyc.title')}</h2>
         <Badge variant={verified ? 'open' : 'pending'}>{verified ? t('kyc.verified') : t('kyc.notVerified')}</Badge>
