@@ -25,7 +25,24 @@ const messages = {
     `StreetBoardman: your withdrawal of ${naira(amount)} could not be sent. The money is back in your wallet.`,
   withdrawalRejected: ({ amount }) =>
     `StreetBoardman: your withdrawal of ${naira(amount)} was not approved. The money is back in your wallet.`,
+  // Sent to the registered phone, not just the inbox: whoever changed the
+  // PIN is already signed in, so only an out-of-band text reaches the real
+  // owner (FEAT-107, ASVS O13). No link or code, so it can't be phished.
+  credentialChanged: ({ staff }) =>
+    `StreetBoardman: your ${staff ? 'password' : 'PIN'} was just changed and all devices were signed out. If this wasn't you, contact StreetBoardman support straight away.`,
 };
+
+// Called inside the transaction that changes the credential, so the text
+// exists exactly when the change does. tokenVersion is bumped by every
+// change, which makes it a natural one-per-change dedupe key.
+async function enqueueCredentialChanged(tx, { id, role, tokenVersion }) {
+  await enqueue(tx, {
+    userId: id,
+    type: 'CREDENTIAL_CHANGED',
+    message: messages.credentialChanged({ staff: role === 'ADMIN' }),
+    dedupeKey: `CREDENTIAL_CHANGED:${id}:${tokenVersion}`,
+  });
+}
 
 // ON CONFLICT DO NOTHING rather than catching a unique violation: Postgres
 // aborts the surrounding transaction on any failed statement, which would
@@ -86,4 +103,4 @@ async function markAllRead(userId) {
   return { marked: count };
 }
 
-module.exports = { enqueue, messages, sendPending, listForUser, markAllRead, MAX_ATTEMPTS };
+module.exports = { enqueue, enqueueCredentialChanged, messages, sendPending, listForUser, markAllRead, MAX_ATTEMPTS };

@@ -13,7 +13,7 @@ This is an internal review done by reading the code and exercising it with tests
 | Issues found and **fixed** in this review | 10 |
 | Money bugs found by the property tests just before this review (TASK-045), fixed | 2 |
 | Open items since resolved (O1–O3, the P1s) | 3 |
-| **Open** items needing a decision or later work | 10 (O4 partly, O5, O6, O8–O11, O13–O15) |
+| **Open** items needing a decision or later work | 8 (O4 partly, O5, O6, O8–O10, O15; O14 still to check on AWS) |
 
 The most serious finding was **F0**: admin list screens sent other accounts' PIN hashes and MFA secrets to any staff member. Next came **logins and sessions**. A 4-digit PIN had no per-account guessing limit. Logging out didn't actually end a session, and a session could be refreshed forever without logging in again. All three are fixed.
 
@@ -54,9 +54,9 @@ Priority: **P1** before real money goes live · **P2** before scaling or public 
 | O8 | P3 | 2.2.2 / 3.3 | Logout ends every session for that account, with no per-device session list. | Fine for now. Add a sessions table if "log out this device only" is ever needed. |
 | O9 | P3 | 2.2.1 | Account existence can be discovered: registration says "already exists", and a locked account says it's locked. | Accepted. Phone-number sign-up makes this hard to avoid, and the lockout message helps real users. |
 | O10 | P3 | 3.4.4 | Cookies don't use the `__Host-` prefix. | Rename to `__Host-sb_access` / `__Host-sb_refresh` in production (requires `Secure`, `Path=/`, no `Domain`). |
-| O11 | P1 | 6.4.1 / 14.1 | **`KYC_HASH_SECRET` is new (FEAT-087) and not yet in Terraform.** Without it, production ID checks return 503 by design. | Add it to Render now and to Secrets Manager + the ECS task definition (TASK-033) before the AWS move. At least 32 random characters; never reuse a JWT secret. |
+| O11 | ~~P1~~ **Resolved** | 6.4.1 / 14.1 | `KYC_HASH_SECRET` (FEAT-087) was set on Render but missing from Terraform, so ID checks on AWS would have returned 503. | Set on Render (2026-12-23). Terraform now creates a `kyc-hash-secret` slot in Secrets Manager with a random 48-character value, never overwrites it, and passes it to the API and worker. If an existing database moves to AWS, its old value must be pasted in first (DEPLOYMENT.md, Secrets). |
 | O12 | ~~P2~~ **Resolved** | 8.3.4 | The sign-up device check was an unkeyed SHA-256 of IP + user agent, reversible by brute force. | FEAT-106: now an HMAC with a key derived (HKDF, own label) from `KYC_HASH_SECRET`; old values cleared by migration. Without the secret in production the check is skipped and logged, never stored unkeyed. Tests: `deviceService` (unit), `deviceFingerprint`. |
-| O13 | P2 | 2.5.5 | No out-of-band notice after a PIN reset. An in-app notice would only reach whoever just reset it. | Once Termii is live, text the registered phone "Your PIN was changed" after every reset and PIN change. |
+| O13 | ~~P2~~ **Resolved** | 2.5.5 | No out-of-band notice after a PIN reset. An in-app notice would only reach whoever just reset it. | FEAT-107: every PIN change, Forgot-PIN reset and staff password change queues a text to the registered phone in the same transaction (notification outbox, sent by the worker with retries). No link or code in it. In DEMO without an SMS provider it is logged instead of sent. Tests: `credentialChangedText`. |
 | O14 | ~~P2~~ **Resolved on Render** | 1.4 / 7.1 | `TRUST_PROXY_HOPS` on Render was too low: the logged `clientIp` (request logs now record it) was a Cloudflare address, so visitors shared a few rate-limit buckets. | Render has three proxy hops (Cloudflare, Render's load balancer, a local proxy), so it is now `3` (2026-12-23). The `RateLimit-Remaining` probe (DEPLOYMENT.md) counts down steadily and forged `X-Forwarded-For` values carry on the same count. Still open: repeat both checks on AWS behind the ALB. |
 | O15 | P2 | 12.4 | Uploaded photos are type-checked and stripped but not malware-scanned. | Add a scan (e.g. S3 + GuardDuty Malware Protection) when moving to AWS. |
 
@@ -101,6 +101,8 @@ Security- and privacy-relevant work from FEAT-075 to FEAT-104, each with tests:
 | Platform money limits by tier; ID check above a deposit total; large-activity report (CSV export audited) | FEAT-096–098 |
 | 6-digit PINs for new accounts | FEAT-099 (O4) |
 | PIN reset by SMS code | FEAT-100 (O7) |
+| Text to the registered phone after every PIN or password change | FEAT-107 (O13) |
+| `KYC_HASH_SECRET` in Terraform (Secrets Manager slot, never overwritten) | O11 |
 | Consent tick box and accept-again banner, still off behind `REQUIRE_POLICY_CONSENT`; public `/api/public/info` returns only flags and the business details staff have entered | FEAT-102, FEAT-103 |
 
 ## How to re-run

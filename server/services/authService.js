@@ -8,6 +8,7 @@ const deviceService = require('./deviceService');
 const { ROLES } = require('../config/constants');
 const logger = require('../utils/logger');
 const staffSecurity = require('./staffSecurityService');
+const notificationService = require('./notificationService');
 const { recordAuditLog } = require('../middleware/auditLog');
 
 async function registerBetter({ fullName, phone, pin, acceptPolicies }, fingerprint) {
@@ -176,8 +177,9 @@ async function changePassword(userId, currentPassword, newPassword) {
   }
 
   await prisma.$transaction(async (tx) => {
-    await tx.user.update({
+    const updated = await tx.user.update({
       where: { id: userId },
+      select: { id: true, role: true, tokenVersion: true },
       data: {
         passwordHash: await password.hash(newPassword),
         mustChangePassword: false,
@@ -190,6 +192,7 @@ async function changePassword(userId, currentPassword, newPassword) {
       { actorUserId: userId, action: 'PASSWORD_CHANGED', entityType: 'User', entityId: userId },
       tx
     );
+    await notificationService.enqueueCredentialChanged(tx, updated);
   });
 }
 

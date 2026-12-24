@@ -221,6 +221,7 @@
       "WITHDRAWAL_PAID": "Withdrawal paid",
       "WITHDRAWAL_FAILED": "Withdrawal failed · refunded",
       "WITHDRAWAL_REJECTED": "Withdrawal rejected · refunded",
+      "CREDENTIAL_CHANGED": "Sign-in details changed",
       "OTHER": "Update"
     }
   },
