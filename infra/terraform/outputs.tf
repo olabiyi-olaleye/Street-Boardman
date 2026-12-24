@@ -28,6 +28,11 @@ output "dashboard_url" {
   value = "https://${var.region}.console.aws.amazon.com/cloudwatch/home?region=${var.region}#dashboards:name=${aws_cloudwatch_dashboard.main.dashboard_name}"
 }
 
+output "kyc_hash_secret_name" {
+  description = "Paste the old environment's KYC_HASH_SECRET here before moving an existing database in. Never change it once real IDs are verified."
+  value       = aws_secretsmanager_secret.app["kyc-hash-secret"].name
+}
+
 output "paystack_secret_names" {
   description = "Paste the real Paystack keys into these when moving to APP_MODE=PRODUCTION."
   value       = [aws_secretsmanager_secret.app["paystack-secret-key"].name, aws_secretsmanager_secret.app["paystack-webhook-secret"].name]

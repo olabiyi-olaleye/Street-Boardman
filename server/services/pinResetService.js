@@ -2,6 +2,7 @@ const prisma = require('../config/db');
 const AppError = require('../utils/appError');
 const password = require('../utils/password');
 const otpService = require('./otpService');
+const notificationService = require('./notificationService');
 const logger = require('../utils/logger');
 const { recordAuditLog } = require('../middleware/auditLog');
 
@@ -53,8 +54,9 @@ async function confirmReset(phone, code, newPin) {
 
   const passwordHash = await password.hash(newPin);
   await prisma.$transaction(async (tx) => {
-    await tx.user.update({
+    const updated = await tx.user.update({
       where: { id: user.id },
+      select: { id: true, role: true, tokenVersion: true },
       data: {
         passwordHash,
         shortPin: false,
@@ -66,6 +68,7 @@ async function confirmReset(phone, code, newPin) {
       },
     });
     await recordAuditLog({ actorUserId: user.id, action: 'PIN_RESET', entityType: 'User', entityId: user.id }, tx);
+    await notificationService.enqueueCredentialChanged(tx, updated);
   });
   logger.info({ event: 'auth.pin_reset', userId: user.id }, 'PIN reset by SMS code');
 }

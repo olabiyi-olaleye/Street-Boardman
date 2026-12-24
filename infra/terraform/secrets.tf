@@ -16,8 +16,14 @@ resource "random_password" "jwt" {
 # Real provider credentials are pasted in by hand (docs/DEPLOYMENT.md);
 # Terraform only creates the slot. The placeholder is random rather than
 # empty or "CHANGE_ME": nobody can sign a webhook with a value nobody knows.
+#
+# kyc-hash-secret (FEAT-087, ASVS O11) keys the BVN/NIN hashes and the
+# sign-up device fingerprint. On a fresh database the random value is a fine
+# real key. If an existing database moves here, paste in the old
+# environment's value first: a different key makes every stored ID hash
+# unmatchable. Never change it once real IDs are verified.
 resource "random_password" "placeholder" {
-  for_each = toset(["paystack-secret-key", "paystack-webhook-secret"])
+  for_each = toset(["paystack-secret-key", "paystack-webhook-secret", "kyc-hash-secret"])
   length   = 48
   special  = false
 }
@@ -34,6 +40,7 @@ locals {
   manual_secrets = {
     "paystack-secret-key"     = random_password.placeholder["paystack-secret-key"].result
     "paystack-webhook-secret" = random_password.placeholder["paystack-webhook-secret"].result
+    "kyc-hash-secret"         = random_password.placeholder["kyc-hash-secret"].result
   }
 }
 
@@ -75,6 +82,7 @@ locals {
     { name = "APP_DATABASE_URL", valueFrom = local.secret_arn["database-url-app"] },
     { name = "PAYSTACK_SECRET_KEY", valueFrom = local.secret_arn["paystack-secret-key"] },
     { name = "PAYSTACK_WEBHOOK_SECRET", valueFrom = local.secret_arn["paystack-webhook-secret"] },
+    { name = "KYC_HASH_SECRET", valueFrom = local.secret_arn["kyc-hash-secret"] },
   ]
 
   migrate_container_secrets = [
