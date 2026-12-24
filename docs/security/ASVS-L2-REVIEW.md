@@ -13,7 +13,7 @@ This is an internal review done by reading the code and exercising it with tests
 | Issues found and **fixed** in this review | 10 |
 | Money bugs found by the property tests just before this review (TASK-045), fixed | 2 |
 | Open items since resolved (O1–O3, the P1s) | 3 |
-| **Open** items needing a decision or later work | 8 (O4 partly, O5, O6, O8–O10, O15; O14 still to check on AWS) |
+| **Open** items needing a decision or later work | 7 (O4 partly, O5, O6, O8, O9, O15; O14 still to check on AWS) |
 
 The most serious finding was **F0**: admin list screens sent other accounts' PIN hashes and MFA secrets to any staff member. Next came **logins and sessions**. A 4-digit PIN had no per-account guessing limit. Logging out didn't actually end a session, and a session could be refreshed forever without logging in again. All three are fixed.
 
@@ -53,7 +53,7 @@ Priority: **P1** before real money goes live · **P2** before scaling or public 
 | O7 | ~~P2~~ **Resolved** | 2.5 | There was no PIN-reset flow. | FEAT-100: `POST /auth/pin-reset/request` texts a one-time code (30 s cooldown per phone, 5 tries, 10 min); `/confirm` takes it with a new 6-digit PIN, bumps `tokenVersion`, clears any lockout and is audited. Both steps answer the same for unknown numbers and staff accounts (staff are reset by a super admin). In DEMO without an SMS provider the code is only in the server log, never in a response; staff must confirm who is asking before passing it on. Still open: tell the user by SMS that their PIN changed (O13). Tests: `pinReset`. |
 | O8 | P3 | 2.2.2 / 3.3 | Logout ends every session for that account, with no per-device session list. | Fine for now. Add a sessions table if "log out this device only" is ever needed. |
 | O9 | P3 | 2.2.1 | Account existence can be discovered: registration says "already exists", and a locked account says it's locked. | Accepted. Phone-number sign-up makes this hard to avoid, and the lockout message helps real users. |
-| O10 | P3 | 3.4.4 | Cookies don't use the `__Host-` prefix. | Rename to `__Host-sb_access` / `__Host-sb_refresh` in production (requires `Secure`, `Path=/`, no `Domain`). |
+| O10 | ~~P3~~ **Resolved** | 3.4.4 | Cookies didn't use the `__Host-` prefix. | Wherever cookies are Secure (production, or `COOKIE_SAME_SITE=none`) they are now `__Host-sb_access` / `__Host-sb_refresh`: `Secure`, `Path=/`, no `Domain`, so a sibling subdomain or plain-HTTP hop can't plant or overwrite them. Dev over plain HTTP keeps the old names, which browsers would otherwise drop. The next login clears any old unprefixed cookies. Tests: `hostCookiePrefix`, `env` (unit). |
 | O11 | ~~P1~~ **Resolved** | 6.4.1 / 14.1 | `KYC_HASH_SECRET` (FEAT-087) was set on Render but missing from Terraform, so ID checks on AWS would have returned 503. | Set on Render (2026-12-23). Terraform now creates a `kyc-hash-secret` slot in Secrets Manager with a random 48-character value, never overwrites it, and passes it to the API and worker. If an existing database moves to AWS, its old value must be pasted in first (DEPLOYMENT.md, Secrets). |
 | O12 | ~~P2~~ **Resolved** | 8.3.4 | The sign-up device check was an unkeyed SHA-256 of IP + user agent, reversible by brute force. | FEAT-106: now an HMAC with a key derived (HKDF, own label) from `KYC_HASH_SECRET`; old values cleared by migration. Without the secret in production the check is skipped and logged, never stored unkeyed. Tests: `deviceService` (unit), `deviceFingerprint`. |
 | O13 | ~~P2~~ **Resolved** | 2.5.5 | No out-of-band notice after a PIN reset. An in-app notice would only reach whoever just reset it. | FEAT-107: every PIN change, Forgot-PIN reset and staff password change queues a text to the registered phone in the same transaction (notification outbox, sent by the worker with retries). No link or code in it. In DEMO without an SMS provider it is logged instead of sent. Tests: `credentialChangedText`. |
@@ -103,6 +103,7 @@ Security- and privacy-relevant work from FEAT-075 to FEAT-104, each with tests:
 | PIN reset by SMS code | FEAT-100 (O7) |
 | Text to the registered phone after every PIN or password change | FEAT-107 (O13) |
 | `KYC_HASH_SECRET` in Terraform (Secrets Manager slot, never overwritten) | O11 |
+| `__Host-` prefix on the session cookies wherever they are Secure | O10 |
 | Consent tick box and accept-again banner, still off behind `REQUIRE_POLICY_CONSENT`; public `/api/public/info` returns only flags and the business details staff have entered | FEAT-102, FEAT-103 |
 
 ## How to re-run

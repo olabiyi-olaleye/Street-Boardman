@@ -124,6 +124,8 @@ describe('config/env — cookie SameSite/Secure derivation (TASK-032)', () => {
     const env = loadEnv();
     expect(env.cookies.sameSite).toBe('lax');
     expect(env.cookies.secure).toBe(false);
+    // Browsers drop __Host- cookies over plain HTTP, so dev keeps plain names.
+    expect(env.cookies.names).toEqual({ access: 'sb_access', refresh: 'sb_refresh' });
   });
 
   it('is Secure in production even with the default SameSite=Lax', () => {
@@ -135,6 +137,7 @@ describe('config/env — cookie SameSite/Secure derivation (TASK-032)', () => {
     const env = loadEnv();
     expect(env.cookies.sameSite).toBe('lax');
     expect(env.cookies.secure).toBe(true);
+    expect(env.cookies.names).toEqual({ access: '__Host-sb_access', refresh: '__Host-sb_refresh' });
   });
 
   it('forces Secure whenever SameSite=None, even outside production', () => {
@@ -143,6 +146,7 @@ describe('config/env — cookie SameSite/Secure derivation (TASK-032)', () => {
     const env = loadEnv();
     expect(env.cookies.sameSite).toBe('none');
     expect(env.cookies.secure).toBe(true);
+    expect(env.cookies.names.access).toBe('__Host-sb_access');
   });
 
   it('rejects an invalid COOKIE_SAME_SITE value at startup', () => {
