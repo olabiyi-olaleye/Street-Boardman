@@ -167,7 +167,7 @@ Both are off by default; Docker, compose and AWS are unchanged. Free tiers chang
 - Build: `npm ci --include=dev && npx prisma generate && npm ci --prefix client --include=dev && npm run build --prefix client`
 - Start: `npx prisma migrate deploy && node server/index.js`
 - Health check path: **leave it empty**. With `/health` set, Render's internal deploy check timed out after 15 minutes and failed the deploy, although the app was listening on `PORT` and answered `/health` publicly in under a second once the check was removed. Render still restarts a crashed instance without it.
-- Environment: `NODE_VERSION=22`, `NODE_ENV=production`, `APP_MODE=DEMO`, `SERVE_CLIENT_DIR=client/dist`, `RUN_JOBS_IN_API=true`, `CLIENT_ORIGIN=https://<service>.onrender.com`, `TRUST_PROXY_HOPS=1`, `DATABASE_URL`, `APP_DATABASE_URL`, and three different `openssl rand -hex 32` values for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_MFA_CHALLENGE_SECRET`.
+- Environment: `NODE_VERSION=22`, `NODE_ENV=production`, `APP_MODE=DEMO`, `SERVE_CLIENT_DIR=client/dist`, `RUN_JOBS_IN_API=true`, `CLIENT_ORIGIN=https://<service>.onrender.com`, `TRUST_PROXY_HOPS=3` (see below), `DATABASE_URL`, `APP_DATABASE_URL`, and three different `openssl rand -hex 32` values for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_MFA_CHALLENGE_SECRET`.
 - After the first deploy, and after any change to `TRUST_PROXY_HOPS`, check it. The surest way: open a few pages yourself, look up your own public IP (any "what is my IP" site), and search the service's logs for it. Each request line has `req.clientIp`, the IP the app uses for rate limits; it should be yours. `req.remoteAddress` is always the proxy, so ignore it. The header check below is a quick outside test.
 
 #### Check the proxy setting
@@ -184,7 +184,9 @@ for i in 1 2 3; do curl -s -D - -o /dev/null -H "X-Forwarded-For: 198.51.100.$i"
 - **Too few hops:** the count jumps back up now and then. The app is seeing rotating proxy addresses, so all users share a few buckets and can lock each other out of logging in. Raise `TRUST_PROXY_HOPS` by one and check again.
 - **Too many hops:** each forged address starts a fresh count, so anyone can dodge rate limits by sending the header. Lower it by one.
 
-The header check proves the setting is not spoofable (forged addresses must never start a fresh count), but it cannot prove every visitor gets their own count: two app instances each keep their own counters, which also makes the count jump. Use the `clientIp` log check for that. On the Render demo (2026-12-23) both `1` and `2` showed occasional jumps and no fresh counts for forged addresses; `2` is set while the log check is pending.
+The header check proves the setting is not spoofable (forged addresses must never start a fresh count), but it cannot prove every visitor gets their own count: two app instances each keep their own counters, which also makes the count jump. Use the `clientIp` log check for that.
+
+On the Render demo (checked 2026-12-23) the right value is `3`. A request passes the visitor's address through Cloudflare, then Render's load balancer, then a local proxy inside the service (`remoteAddress` is `::1`). With `1` or `2` the logged `clientIp` was a Cloudflare address (`172.69.x.x`, `172.70.x.x`), and the count jumped because requests reach the app through more than one Cloudflare server, each with its own counter. With `3` the count runs down steadily and forged addresses carry on the same count. Do not use `4`: it would trust an address the visitor can forge. Render could change this chain, so rerun both checks if the jumps come back.
 
 **Demo accounts.** Seed once from your PC against the new database: `DATABASE_URL=<connection string> NODE_ENV=production ALLOW_PROD_SEED=true SEED_ADMIN_PASSWORD=… SEED_BOARDMAN_PASSWORD=… SEED_BETTER_PASSWORD=… npm run seed` (fresh random passwords; the admin's needs 12+ characters and two-factor is enforced at first login).
 
