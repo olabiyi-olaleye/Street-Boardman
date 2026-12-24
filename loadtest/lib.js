@@ -27,11 +27,14 @@ export function ipFor(i) {
 // The stack runs with NODE_ENV=production, so session cookies are Secure.
 // k6's cookie jar won't send Secure cookies over the plain-HTTP hop inside
 // the compose network, so the session is carried as an explicit header.
+// Secure cookies carry the __Host- prefix (ASVS O10).
 export function sessionFrom(res) {
   const cookies = res.cookies || {};
-  const access = cookies.sb_access && cookies.sb_access[0] && cookies.sb_access[0].value;
-  if (!access) return null;
-  return `sb_access=${access}`;
+  for (const name of ['__Host-sb_access', 'sb_access']) {
+    const access = cookies[name] && cookies[name][0] && cookies[name][0].value;
+    if (access) return `${name}=${access}`;
+  }
+  return null;
 }
 
 export function params(ip, session, tags = {}) {

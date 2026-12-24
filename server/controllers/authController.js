@@ -30,11 +30,17 @@ const cookieOptions = {
 
 // authTime defaults to now (a fresh login); /refresh passes the original.
 function issueSession(res, user, authTime) {
-  res.cookie(COOKIE_NAMES.ACCESS, signAccessToken(user), {
+  // Browsers still holding the unprefixed cookies from before ASVS O10
+  // would keep sending them; clearing them on the next login tidies up.
+  if (env.cookies.names.access !== COOKIE_NAMES.ACCESS) {
+    res.clearCookie(COOKIE_NAMES.ACCESS, cookieOptions);
+    res.clearCookie(COOKIE_NAMES.REFRESH, cookieOptions);
+  }
+  res.cookie(env.cookies.names.access, signAccessToken(user), {
     ...cookieOptions,
     maxAge: 15 * 60 * 1000,
   });
-  res.cookie(COOKIE_NAMES.REFRESH, signRefreshToken(user, authTime), {
+  res.cookie(env.cookies.names.refresh, signRefreshToken(user, authTime), {
     ...cookieOptions,
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
@@ -182,8 +188,8 @@ const changePassword = asyncHandler(async (req, res) => {
 
 function userIdFromSessionCookies(req) {
   const attempts = [
-    [req.cookies?.[COOKIE_NAMES.REFRESH], verifyRefreshToken],
-    [req.cookies?.[COOKIE_NAMES.ACCESS], verifyAccessToken],
+    [req.cookies?.[env.cookies.names.refresh], verifyRefreshToken],
+    [req.cookies?.[env.cookies.names.access], verifyAccessToken],
   ];
   for (const [token, verify] of attempts) {
     try {
@@ -201,8 +207,8 @@ function userIdFromSessionCookies(req) {
 // This signs out every device for the account, which for a money app is
 // the safer default.
 function clearSessionCookies(res) {
-  res.clearCookie(COOKIE_NAMES.ACCESS, cookieOptions);
-  res.clearCookie(COOKIE_NAMES.REFRESH, cookieOptions);
+  res.clearCookie(env.cookies.names.access, cookieOptions);
+  res.clearCookie(env.cookies.names.refresh, cookieOptions);
 }
 
 const logout = asyncHandler(async (req, res) => {
@@ -210,8 +216,8 @@ const logout = asyncHandler(async (req, res) => {
   if (userId) {
     await prisma.user.updateMany({ where: { id: userId }, data: { tokenVersion: { increment: 1 } } });
   }
-  res.clearCookie(COOKIE_NAMES.ACCESS, cookieOptions);
-  res.clearCookie(COOKIE_NAMES.REFRESH, cookieOptions);
+  res.clearCookie(env.cookies.names.access, cookieOptions);
+  res.clearCookie(env.cookies.names.refresh, cookieOptions);
   res.json({ ok: true });
 });
 
@@ -221,27 +227,27 @@ const logout = asyncHandler(async (req, res) => {
 // cookies (TASK-009). Tokens issued before the account's last logout or
 // MFA change are rejected via tokenVersion.
 const refresh = asyncHandler(async (req, res) => {
-  const token = req.cookies?.[COOKIE_NAMES.REFRESH];
+  const token = req.cookies?.[env.cookies.names.refresh];
   if (!token) throw new AppError('Not authenticated', 401);
 
   let payload;
   try {
     payload = verifyRefreshToken(token);
   } catch (err) {
-    res.clearCookie(COOKIE_NAMES.ACCESS, cookieOptions);
-    res.clearCookie(COOKIE_NAMES.REFRESH, cookieOptions);
+    res.clearCookie(env.cookies.names.access, cookieOptions);
+    res.clearCookie(env.cookies.names.refresh, cookieOptions);
     throw new AppError('Session expired, please log in again', 401);
   }
 
   const user = await prisma.user.findUnique({ where: { id: payload.sub } });
   if (!user || user.status === 'SUSPENDED' || !isCurrentTokenVersion(payload, user)) {
-    res.clearCookie(COOKIE_NAMES.ACCESS, cookieOptions);
-    res.clearCookie(COOKIE_NAMES.REFRESH, cookieOptions);
+    res.clearCookie(env.cookies.names.access, cookieOptions);
+    res.clearCookie(env.cookies.names.refresh, cookieOptions);
     throw new AppError('Not authenticated', 401);
   }
   if (!isWithinMaxSessionAge(payload, user)) {
-    res.clearCookie(COOKIE_NAMES.ACCESS, cookieOptions);
-    res.clearCookie(COOKIE_NAMES.REFRESH, cookieOptions);
+    res.clearCookie(env.cookies.names.access, cookieOptions);
+    res.clearCookie(env.cookies.names.refresh, cookieOptions);
     throw new AppError('Session expired, please log in again', 401);
   }
 

@@ -131,7 +131,9 @@ that get filtered on often (open competitions, pending disputes).
 ## 4. API Documentation
 
 Base path: `/api`. Auth via `sb_access`/`sb_refresh` httpOnly cookies (set
-by `/auth/login` and the two `/auth/register/*` routes).
+by `/auth/login` and the two `/auth/register/*` routes). Wherever cookies are
+Secure (production, or `COOKIE_SAME_SITE=none`) they are named
+`__Host-sb_access`/`__Host-sb_refresh` (ASVS O10).
 
 ### Auth
 | Method | Path | Auth | Body | Notes |

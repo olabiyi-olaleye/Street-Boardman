@@ -1,5 +1,5 @@
 const { verifyAccessToken, isCurrentTokenVersion } = require('../utils/jwt');
-const { COOKIE_NAMES } = require('../config/constants');
+const env = require('../config/env');
 const prisma = require('../config/db');
 const AppError = require('../utils/appError');
 const asyncHandler = require('../utils/asyncHandler');
@@ -7,7 +7,7 @@ const asyncHandler = require('../utils/asyncHandler');
 // Reads the access token cookie, verifies it, and loads the current user
 // onto req.user. Every route that needs to know "who is calling" uses this.
 const requireAuth = asyncHandler(async (req, res, next) => {
-  const token = req.cookies?.[COOKIE_NAMES.ACCESS];
+  const token = req.cookies?.[env.cookies.names.access];
   if (!token) throw new AppError('Not authenticated', 401);
 
   let payload;

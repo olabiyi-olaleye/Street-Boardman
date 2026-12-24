@@ -5,6 +5,21 @@
 // to stderr on every start, outside the pino log stream.
 require('dotenv').config({ path: process.env.NODE_ENV === 'test' ? '.env.test' : '.env', quiet: true });
 
+const { COOKIE_NAMES } = require('./constants');
+
+// ASVS O10: a __Host- cookie is only accepted by the browser if it is
+// Secure, has Path=/ and no Domain, so a sibling subdomain or a plain-HTTP
+// hop can't plant or overwrite the session. Browsers drop it on plain HTTP,
+// so the prefix goes only where cookies are Secure already.
+function cookieSettings(sameSite, secure) {
+  const prefix = secure ? '__Host-' : '';
+  return {
+    sameSite,
+    secure,
+    names: { access: prefix + COOKIE_NAMES.ACCESS, refresh: prefix + COOKIE_NAMES.REFRESH },
+  };
+}
+
 function required(name, fallback) {
   const value = process.env[name] ?? fallback;
   if (value === undefined) {
@@ -87,10 +102,7 @@ module.exports = {
   // "succeeding" and then every subsequent request being unauthenticated.
   // Forcing secure here whenever sameSite is 'none' (regardless of
   // NODE_ENV) turns that into a loud failure in dev instead (TASK-032).
-  cookies: {
-    sameSite: cookieSameSite,
-    secure: NODE_ENV === 'production' || cookieSameSite === 'none',
-  },
+  cookies: cookieSettings(cookieSameSite, NODE_ENV === 'production' || cookieSameSite === 'none'),
 
   // The running server/worker connect with a least-privilege DB role that
   // can only read/write existing rows, not run DDL (see prisma/roles.sql,
