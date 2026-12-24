@@ -87,6 +87,12 @@ aws secretsmanager put-secret-value --secret-id streetboardman-prod/paystack-sec
 aws secretsmanager put-secret-value --secret-id streetboardman-prod/paystack-webhook-secret --secret-string '...'
 ```
 
+**KYC hash key** (`KYC_HASH_SECRET`, FEAT-087): keys the BVN/NIN hashes and the sign-up device check. Terraform fills the slot with a random value once and never overwrites it, which is right for a fresh database. If you move an existing database in (for example from Render), paste that environment's value in **before** the first deploy, or every stored ID hash stops matching:
+```bash
+aws secretsmanager put-secret-value --secret-id streetboardman-prod/kyc-hash-secret --secret-string '<the old value>'
+```
+Never change it after real IDs have been verified.
+
 **SMS (Termii)**, for OTPs and notifications (won bets, cancellations, withdrawals). Not in Terraform yet: a random placeholder key would make a DEMO environment call Termii and fail. When you have a Termii account and an approved sender ID, add the key as a secret and pass it to the API and worker as `TERMII_API_KEY` (plus `TERMII_SENDER_ID`). Without it, DEMO logs messages instead of sending them and PRODUCTION refuses to send (OTP requests return 501). Notifications are queued in the `Notification` table and sent by the worker every minute, with up to 5 attempts; one that still fails is marked `FAILED` and raises an error-tracking alert.
 
 **Evidence photos.** On AWS they go to a private, KMS-encrypted, versioned S3 bucket (`infra/terraform/uploads.tf`; `UPLOAD_STORAGE=s3`, set on the tasks). Only the API's task role can reach it, and only under `evidence/`; photos are always served through the API. On a single server (Oracle, local Docker) they stay on disk in the `uploads` volume (`UPLOAD_DIR`), which `ops/backup.sh` backs up.
