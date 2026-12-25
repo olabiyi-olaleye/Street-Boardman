@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
+import { Input, PasswordInput } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Page } from '../../components/ui/page';
 import { BackLink } from '../../components/AuthFrame';
@@ -81,7 +81,7 @@ export default function RegisterBoardman() {
         </div>
         <div>
           <Label htmlFor="reg-boardman-pin">{t('registerBoardman.pinLabel')}</Label>
-          <Input id="reg-boardman-pin" inputMode="numeric" pattern="\d{6}" maxLength={6} {...fe.invalid('pin')} value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="new-password" required />
+          <PasswordInput id="reg-boardman-pin" inputMode="numeric" pattern="\d{6}" maxLength={6} {...fe.invalid('pin')} value={pin} onChange={(e) => setPin(e.target.value)} autoComplete="new-password" required />
         </div>
         <div>
           <Label htmlFor="reg-boardman-location">{t('registerBoardman.locationLabel')}</Label>

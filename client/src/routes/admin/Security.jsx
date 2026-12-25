@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import AdminLayout from '../../components/AdminLayout';
 import { Button } from '../../components/ui/button';
 import { Badge } from '../../components/ui/badge';
-import { Input } from '../../components/ui/input';
+import { Input, PasswordInput } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 
 // FEAT-072: each part of the page is one white panel with its own heading.
@@ -68,15 +68,15 @@ function ChangePassword({ required, onChanged }) {
       <form onSubmit={submit} className="flex flex-col gap-3">
         <div>
           <Label htmlFor="current-password">{t('security.currentPasswordLabel')}</Label>
-          <Input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
+          <PasswordInput id="current-password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required kind="password" />
         </div>
         <div>
           <Label htmlFor="new-password">{t('security.newPasswordLabel')}</Label>
-          <Input id="new-password" type="password" autoComplete="new-password" minLength={12} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
+          <PasswordInput id="new-password" autoComplete="new-password" minLength={12} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required kind="password" />
         </div>
         <div>
           <Label htmlFor="confirm-password">{t('security.confirmPasswordLabel')}</Label>
-          <Input id="confirm-password" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+          <PasswordInput id="confirm-password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required kind="password" />
         </div>
         <p className="m-0 rounded-[10px] bg-[#fbebc8] px-3 py-2.5 text-[13px] text-[#7a4f00]">{t('security.signOutWarning')}</p>
         <Button variant="primary" type="submit" disabled={busy} className="mb-0">

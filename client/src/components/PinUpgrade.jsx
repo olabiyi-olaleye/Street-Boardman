@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { Button } from './ui/button';
-import { Input } from './ui/input';
+import { PasswordInput } from './ui/input';
 import { Label } from './ui/label';
 import { useFieldErrors } from '../lib/useFieldErrors';
 
@@ -46,11 +46,11 @@ export default function PinUpgrade() {
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         <div>
           <Label htmlFor="pin-upgrade-current">{t('pinUpgrade.current')}</Label>
-          <Input id="pin-upgrade-current" {...fe.invalid('currentPassword')} type="password" inputMode="numeric" autoComplete="current-password" value={currentPin} onChange={(e) => setCurrentPin(e.target.value)} required />
+          <PasswordInput id="pin-upgrade-current" {...fe.invalid('currentPassword')} inputMode="numeric" autoComplete="current-password" value={currentPin} onChange={(e) => setCurrentPin(e.target.value)} required />
         </div>
         <div>
           <Label htmlFor="pin-upgrade-new">{t('pinUpgrade.new')}</Label>
-          <Input id="pin-upgrade-new" {...fe.invalid('newPassword')} type="password" inputMode="numeric" autoComplete="new-password" pattern="\d{6}" maxLength={6} value={newPin} onChange={(e) => setNewPin(e.target.value)} required />
+          <PasswordInput id="pin-upgrade-new" {...fe.invalid('newPassword')} inputMode="numeric" autoComplete="new-password" pattern="\d{6}" maxLength={6} value={newPin} onChange={(e) => setNewPin(e.target.value)} required />
         </div>
         <Button variant="primary" className="mb-0" type="submit" disabled={submitting}>
           {submitting ? t('pinUpgrade.saving') : t('pinUpgrade.save')}

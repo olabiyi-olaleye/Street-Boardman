@@ -5,7 +5,7 @@ import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { naira } from '../lib/money';
 import { Button } from './ui/button';
-import { Input } from './ui/input';
+import { Input, PasswordInput } from './ui/input';
 import { Label } from './ui/label';
 import { StatusBadge } from './ui/status-badge';
 import { useFieldErrors } from '../lib/useFieldErrors';
@@ -92,7 +92,7 @@ export default function WithdrawForm({ profilePath }) {
           </fieldset>
           <div className="mb-4">
             <Label htmlFor="withdraw-pin">{t('withdrawals.pinLabel')}</Label>
-            <Input id="withdraw-pin" type="password" inputMode="numeric" autoComplete="current-password" value={pin} onChange={(e) => setPin(e.target.value)} {...fe.invalid('pin', 'withdraw-pin-hint')} required />
+            <PasswordInput id="withdraw-pin" inputMode="numeric" autoComplete="current-password" value={pin} onChange={(e) => setPin(e.target.value)} {...fe.invalid('pin', 'withdraw-pin-hint')} required />
             <p id="withdraw-pin-hint" className="mb-0 mt-1.5 text-xs leading-snug text-muted">{t('withdrawals.pinHint')}</p>
           </div>
           <Button variant="money" type="submit" disabled={submitting}>

@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import TopBar from '../components/TopBar';
 import BottomNav from '../components/BottomNav';
 import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
+import { Input, PasswordInput } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Page } from '../components/ui/page';
 
@@ -83,7 +83,7 @@ export default function YourData() {
             <form onSubmit={onDelete}>
               <div className="mb-3">
                 <Label htmlFor="delete-pin">{t('yourData.pinLabel')}</Label>
-                <Input id="delete-pin" type="password" inputMode="numeric" autoComplete="current-password" value={pin} onChange={(e) => setPin(e.target.value)} required />
+                <PasswordInput id="delete-pin" inputMode="numeric" autoComplete="current-password" value={pin} onChange={(e) => setPin(e.target.value)} required />
               </div>
               <div className="mb-3">
                 <Label htmlFor="delete-confirm">{t('yourData.confirmLabel')}</Label>

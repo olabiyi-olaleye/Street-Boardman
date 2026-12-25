@@ -13,3 +13,31 @@ describe('field placeholders', () => {
     }
   });
 });
+
+// FEAT-110: every PIN/password box has an eye button to show what was typed.
+describe('PasswordInput', () => {
+  it('starts hidden and toggles with a labelled, pressed-state button', async () => {
+    const { PasswordInput } = await import('./input');
+    const { fireEvent } = await import('@testing-library/react');
+    render(<><label htmlFor="p">PIN</label><PasswordInput id="p" defaultValue="123456" /></>);
+    const field = screen.getByLabelText('PIN');
+    const toggle = screen.getByRole('button', { name: 'Show PIN' });
+    expect(field).toHaveAttribute('type', 'password');
+    expect(toggle).toHaveAttribute('type', 'button');
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(toggle).toHaveAttribute('aria-controls', 'p');
+
+    fireEvent.click(toggle);
+    expect(field).toHaveAttribute('type', 'text');
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(toggle);
+    expect(field).toHaveAttribute('type', 'password');
+  });
+
+  it('says "password" for staff fields', async () => {
+    const { PasswordInput } = await import('./input');
+    render(<PasswordInput id="s" kind="password" />);
+    expect(screen.getByRole('button', { name: 'Show password' })).toBeInTheDocument();
+  });
+});

@@ -228,6 +228,21 @@
   "profile": {
     "moreLabel": "More settings"
   },
+  "profileEdit": {
+    "edit": "Edit",
+    "title": "Edit your details",
+    "fullName": "Full name",
+    "location": "Business location",
+    "nameLocked": "Your name matches your verified ID, so it can’t be changed here. Contact support if it’s wrong.",
+    "cancel": "Cancel",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Your details were updated."
+  },
+  "passwordToggle": {
+    "pin": "Show PIN",
+    "password": "Show password"
+  },
   "yourData": {
     "link": "Your data: download or delete",
     "title": "Your data",

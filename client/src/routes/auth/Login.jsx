@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
+import { Input, PasswordInput } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { InkScreen, onInkField } from '../../components/AuthFrame';
 import { useFieldErrors } from '../../lib/useFieldErrors';
@@ -133,7 +133,7 @@ export default function Login() {
           </div>
           <div>
             <Label htmlFor="login-pin" className="text-on-ink">{t('login.pinLabel')}</Label>
-            <Input id="login-pin" {...fe.invalid('pin')} value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="current-password" required className={onInkField} />
+            <PasswordInput id="login-pin" {...fe.invalid('pin')} value={pin} onChange={(e) => setPin(e.target.value)} autoComplete="current-password" required className={onInkField} toggleClassName="text-on-ink-muted hover:text-on-ink focus-visible:ring-lime/40" />
           </div>
           <Button variant="money" className="mb-0 focus-visible:outline-lime" disabled={submitting} type="submit">
             {submitting ? t('login.submitting') : t('login.submit')}

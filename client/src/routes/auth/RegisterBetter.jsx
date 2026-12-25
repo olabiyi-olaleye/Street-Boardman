@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
+import { Input, PasswordInput } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Page } from '../../components/ui/page';
 import { BackLink } from '../../components/AuthFrame';
@@ -65,7 +65,7 @@ export default function RegisterBetter() {
         </div>
         <div>
           <Label htmlFor="reg-better-pin">{t('registerBetter.pinLabel')}</Label>
-          <Input id="reg-better-pin" inputMode="numeric" pattern="\d{6}" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value)} type="password" autoComplete="new-password" {...fe.invalid('pin', 'reg-better-pin-hint')} required />
+          <PasswordInput id="reg-better-pin" inputMode="numeric" pattern="\d{6}" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value)} autoComplete="new-password" {...fe.invalid('pin', 'reg-better-pin-hint')} required />
           <p id="reg-better-pin-hint" className="mb-0 mt-1.5 text-xs text-muted">{t('registerBetter.pinHint')}</p>
         </div>
         <AdultConfirm id="reg-better-adult" {...fe.invalid('confirmAdult')} checked={adult} onChange={setAdult} />
