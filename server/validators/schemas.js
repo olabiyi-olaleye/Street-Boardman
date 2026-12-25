@@ -88,6 +88,7 @@ const changePasswordSchema = z.object({
 const updateMeSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name is required').max(100).optional(),
   email: z.string().trim().email('Enter a valid email').max(254).optional(),
+  businessLocation: z.string().trim().min(2, 'Location is required').max(100).optional(),
 });
 
 // Forgot PIN (FEAT-100).

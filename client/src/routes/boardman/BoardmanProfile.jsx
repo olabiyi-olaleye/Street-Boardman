@@ -16,7 +16,7 @@ export default function BoardmanProfile() {
     <>
       <TopBar title={t('profile.title')} />
       <Page>
-        <ProfileView ns="boardman">
+        <ProfileView ns="boardman" editLocation>
           <div className={row}>
             <dt className="text-sm text-muted">{t('profile.location')}</dt>
             <dd className="m-0 text-right text-sm font-semibold">{boardmanProfile?.businessLocation}</dd>

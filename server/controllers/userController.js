@@ -2,6 +2,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const prisma = require('../config/db');
 const { toPublicUser } = require('./authController');
 const kycService = require('../services/kycService');
+const profileService = require('../services/profileService');
 const { recordAuditLog } = require('../middleware/auditLog');
 const consentService = require('../services/consentService');
 const privacyService = require('../services/privacyService');
@@ -17,32 +18,9 @@ const getMe = asyncHandler(async (req, res) => {
   res.json({ user: toPublicUser(req.user), boardmanProfile, consentRequired: consent.required });
 });
 
-// Name changes are audited: the insider-betting check (TASK-014) compares
-// names, so a Boardman renaming themselves to dodge it has to leave a
-// trail an admin can see.
 const updateMe = asyncHandler(async (req, res) => {
-  const { fullName, email } = req.body;
-  const updated = await prisma.$transaction(async (tx) => {
-    const user = await tx.user.update({
-      where: { id: req.user.id },
-      data: { fullName: fullName ?? undefined, email: email ?? undefined },
-    });
-    if (fullName !== undefined && fullName !== req.user.fullName) {
-      await recordAuditLog(
-        {
-          actorUserId: req.user.id,
-          action: 'PROFILE_NAME_CHANGED',
-          entityType: 'User',
-          entityId: req.user.id,
-          beforeState: { fullName: req.user.fullName },
-          afterState: { fullName },
-        },
-        tx
-      );
-    }
-    return user;
-  });
-  res.json({ user: toPublicUser(updated) });
+  const { user, boardmanProfile } = await profileService.updateProfile(req.user, req.body);
+  res.json({ user: toPublicUser(user), boardmanProfile });
 });
 
 const verifyKyc = asyncHandler(async (req, res) => {

@@ -147,7 +147,7 @@ Secure (production, or `COOKIE_SAME_SITE=none`) they are named
 | Method | Path | Auth | Notes |
 |---|---|---|---|
 | GET | `/users/me` | any | Returns user + boardmanProfile if applicable |
-| PATCH | `/users/me` | any | Update fullName/email |
+| PATCH | `/users/me` | any | Update fullName/email, and a Boardman's businessLocation; the name is locked (409 `NAME_LOCKED`) once an ID check has matched (FEAT-109) |
 | GET | `/users/me/gambling-controls` | BETTER | Limits in force (+ queued raises and amount used in the window), self-exclusion, cooling-off |
 | PUT | `/users/me/limits` | BETTER | `{ kind: DEPOSIT\|STAKE, period: DAY\|WEEK\|MONTH, amount\|null }`. Rolling windows (24 h / 7 d / 30 d). Lowering applies now; raising or removing waits 24 h |
 | POST | `/users/me/self-exclusion` | BETTER | `{ period: 7d\|30d\|6m\|permanent, confirm: true }`. Extend-only; no staff override. Blocks bets and deposits (403 `SELF_EXCLUDED`), not login or withdrawals |
