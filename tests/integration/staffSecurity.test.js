@@ -110,8 +110,12 @@ describe('Changing a password', () => {
 
   it('signs out every other device, keeps this one, and records it', async () => {
     const { agent, phone } = await admin(STRONG);
-    const other = request.agent(app);
-    await other.post('/api/auth/login').send({ phone, pin: STRONG });
+    // A second login would itself end this session (FEAT-108), so the other
+    // device holds a valid token for the current session, as a stolen one would.
+    const { signAccessToken } = require('../../server/utils/jwt');
+    const stolen = `sb_access=${signAccessToken(await prisma.user.findUnique({ where: { phone } }))}`;
+    const other = { get: (url) => request(app).get(url).set('Cookie', [stolen]) };
+    expect((await other.get('/api/users/me')).status).toBe(200);
 
     expect((await agent.post('/api/auth/password').send({ currentPassword: STRONG, newPassword: 'another long password' })).status).toBe(200);
 

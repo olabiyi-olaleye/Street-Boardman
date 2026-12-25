@@ -93,7 +93,7 @@ const login = asyncHandler(async (req, res) => {
     return res.json({ mfaRequired: true, mfaToken });
   }
 
-  issueSession(res, user);
+  issueSession(res, await authService.startSingleSession(user.id));
   res.json({ user: toPublicUser(user) });
 });
 
@@ -123,7 +123,7 @@ const mfaVerify = asyncHandler(async (req, res) => {
   }
   await authService.clearFailedAttempts(user);
 
-  issueSession(res, user);
+  issueSession(res, await authService.startSingleSession(user.id));
   res.json({ user: toPublicUser(user) });
 });
 

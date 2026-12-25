@@ -49,9 +49,12 @@ describe('Logout revokes the session server-side (ASVS 3.3.1)', () => {
       data: { role: 'ADMIN', staffRole: 'SUPER_ADMIN', fullName: 'Staff', phone, passwordHash: await password.hash('123456') },
     });
     const thisDevice = request.agent(app);
-    const otherDevice = request.agent(app);
-    await thisDevice.post('/api/auth/login').send({ phone, pin: '123456' });
-    await otherDevice.post('/api/auth/login').send({ phone, pin: '123456' });
+    const login = await thisDevice.post('/api/auth/login').send({ phone, pin: '123456' });
+    // A second login would itself end this session (FEAT-108), so the other
+    // device holds a copy of this one's cookies, as a stolen session would.
+    const stolen = login.headers['set-cookie'].map((c) => c.split(';')[0]).filter((c) => !c.endsWith('='));
+    const otherDevice = { get: (url) => request(app).get(url).set('Cookie', stolen), post: (url) => request(app).post(url).set('Cookie', stolen) };
+    expect((await otherDevice.get('/api/users/me')).status).toBe(200);
 
     const { body: setup } = await thisDevice.post('/api/auth/mfa/setup');
     const code = await totpGenerate({ secret: setup.secret, crypto: cryptoPlugin, base32: base32Plugin });

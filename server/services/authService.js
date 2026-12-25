@@ -148,6 +148,16 @@ async function login({ phone, pin }) {
   return user;
 }
 
+// One device at a time (FEAT-108): a completed login bumps tokenVersion,
+// which ends every session issued before it, so the account is signed in
+// only on the phone that just logged in. Called after the PIN (and, for
+// staff with MFA, the code) has been accepted, never before.
+async function startSingleSession(userId) {
+  const user = await prisma.user.update({ where: { id: userId }, data: { tokenVersion: { increment: 1 } } });
+  logger.info({ event: 'auth.single_session', userId }, 'Login ended any other sessions');
+  return user;
+}
+
 // Re-confirms the PIN before a sensitive action (ASVS 3.7.1) — so a
 // hijacked session, or a phone left unlocked, can't move money out on its
 // own. Wrong PINs here count toward the same lockout as login, otherwise
@@ -201,6 +211,7 @@ module.exports = {
   registerBoardman,
   login,
   verifyPinStepUp,
+  startSingleSession,
   changePassword,
   assertNotLocked,
   recordFailedAttempt,
